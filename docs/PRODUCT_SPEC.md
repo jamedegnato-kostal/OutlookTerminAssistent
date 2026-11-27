@@ -1,0 +1,87 @@
+# Produktanforderungen
+
+## 1. Nutzerproblem
+
+Die Standard-Erinnerung von Outlook kann übersehen werden, wenn sie hinter der gerade verwendeten Anwendung erscheint oder akustisch nicht ausreichend auffällt. Das führt dazu, dass Besprechungen zu spät oder gar nicht besucht werden.
+
+Der Terminassistent soll dieses Risiko reduzieren, indem er vorab erinnert und kurz vor Beginn aktiv Aufmerksamkeit anfordert.
+
+## 2. Zielplattform
+
+- Primär: Windows 10/11 und klassisches Outlook für Microsoft 365 (Desktop).
+- Der Zugriff auf Kalenderdaten muss mit dem tatsächlich angemeldeten Outlook-/Microsoft-365-Profil funktionieren.
+- Andere Outlook-Varianten werden erst nach separater Prüfung unterstützt.
+
+## 3. Muss-Anforderungen (MVP)
+
+### Kalender
+- Termine aus dem Standardkalender erkennen.
+- Neue, geänderte, abgesagte und gelöschte Termine korrekt verarbeiten.
+- Wiederkehrende Termine ohne Duplikate behandeln.
+- Ganztägige Termine standardmäßig nicht als Meeting-Alarm behandeln.
+- Lokale Zeit, Zeitzone und Sommerzeit korrekt berücksichtigen.
+
+### Erinnerungs- und Alarm-Engine
+- Pro Termin mehrere Vorwarnzeiten unterstützen.
+- Alarmregeln zentral und nachvollziehbar konfigurieren.
+- Countdown bis zum Beginn und Anzeige der Überfälligkeit.
+- Snooze in Sekunden und Minuten.
+- Ein Termin darf nicht durch parallele Prüfungen mehrfach denselben Alarm erzeugen.
+- Nach Neustart oder Ruhezustand die nächste Erinnerung korrekt neu berechnen.
+
+### Aufmerksamkeit
+- Großes, gut sichtbares Erinnerungsfenster.
+- Fenster als Topmost anzeigen und Vordergrundaktivierung anfordern.
+- Bei blockierter Fokusübernahme: Taskleistenblinken, wiederholbarer Ton und erneute Aktivierungsversuche.
+- Verhalten beim Verlust des Fokus und beim Minimieren explizit definieren.
+- Kein Versuch, den Windows Secure Desktop oder UAC nachzubilden oder zu umgehen.
+
+### Aktionen
+- Teilnehmen-Schaltfläche nur anzeigen, wenn ein unterstützter Meeting-Link erkannt wurde.
+- Meeting-Link nur nach bewusstem Klick öffnen.
+- Snooze, bewusstes Schließen und Öffnen des Outlook-Termins anbieten.
+- Keine Aktion allein durch versehentliches Drücken von Enter während des Tippens auslösen.
+
+### Diagnose und Konfiguration
+- Testalarm aus den Einstellungen.
+- Diagnoseprotokoll ohne unnötige Kalender- oder Meeting-Inhalte.
+- Verständlicher Status, wenn Outlook/Kalenderverbindung nicht verfügbar ist.
+- Lautstärke, Alarmton, Wiederholung, Erinnerungsstufen und Fokusverhalten konfigurierbar.
+
+## 4. Qualitätsanforderungen
+
+- Stabiler Betrieb über einen normalen Arbeitstag.
+- Niedrige CPU- und Speicherauslastung im Leerlauf.
+- Keine dauerhafte Speicherung von OAuth-Tokens oder Kalenderdetails im Klartext.
+- Bedienbar mit Tastatur und Maus.
+- Unterstützung für mehrere Monitore und Windows-Anzeigeskalierung.
+- Fehler dürfen nicht zum Verlust von bereits geplanten Erinnerungen führen.
+
+## 5. Gewünschtes Eskalationsprofil (Startvorschlag)
+
+Alle Werte müssen in den Einstellungen änderbar sein:
+
+| Zeitpunkt | Vorgeschlagene Reaktion |
+|---|---|
+| 5 Minuten vorher | Kleine Vorwarnung |
+| 1 Minute vorher | Großes Erinnerungsfenster |
+| 30 Sekunden vorher | Wiederholter Alarmton |
+| 10 Sekunden vorher | Deutlichere Alarmstufe |
+| Zum Beginn | Countdown auf „Jetzt“ und Alarm fortsetzen |
+| Nach Beginn | Überfällig anzeigen und in konfigurierbaren Abständen erneut erinnern |
+
+## 6. Nicht-Ziele
+
+- Keine UAC-/Secure-Desktop-Imitation.
+- Kein Umgehen von Windows-Sicherheitsmechanismen oder Fokusregeln.
+- Kein automatischer Beitritt zu Meetings.
+- Kein Ersatz für Outlook-Kalender, E-Mail oder Teams.
+- Keine heimliche Aufzeichnung von Bildschirm, Tastatureingaben oder Audio.
+
+## 7. Offene Produktentscheidungen
+
+- Soll die Erinnerung standardmäßig auf dem aktiven Monitor oder auf allen Monitoren angezeigt werden?
+- Wie lange darf ein Alarm ohne Reaktion wiederholt werden?
+- Welche Aktion beendet eine Eskalation: Teilnehmen, Snooze oder explizites Bestätigen?
+- Wie sollen überlappende Besprechungen priorisiert werden?
+- Welche Ansagen und Töne sollen standardmäßig enthalten sein?

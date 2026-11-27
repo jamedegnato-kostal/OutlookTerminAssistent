@@ -2,65 +2,66 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Status: Konzept- und Architekturphase. Noch kein installierbares Programm.
+> Aktueller Stand: erster Windows-Prototyp (v0.1). Noch nicht auf einem Windows-System mit Outlook praktisch abgenommen.
 
-## Ziel
+## Was bereits im Prototyp enthalten ist
 
-OutlookTerminAssistent soll verhindern, dass Besprechungen übersehen werden, weil eine gewöhnliche Outlook-Erinnerung im Hintergrund bleibt. Bei wichtigen Terminen soll die Anwendung aktiv Aufmerksamkeit anfordern: mit einem gut sichtbaren Erinnerungsfenster, Countdown, wiederholbarem Ton und einer direkten Aktion zum Beitreten.
+- Eigenständige Windows-Anwendung auf .NET 10 und WPF
+- Kalenderlesen über das Outlook Object Model des klassischen Outlooks
+- Erkennung bevorstehender Besprechungen im Standardkalender
+- Standard-Erinnerung 60 Sekunden vor Beginn
+- Mehrbildschirm-Alarm: ein randloses Topmost-Fenster auf jedem angeschlossenen Monitor
+- Dunkle Vollbild-Overlays fangen normale Maus-Klicks auf den abgedeckten Monitoren ab
+- Countdown bis zum Beginn und Anzeige überfälliger Termine
+- Wiederholter System-Alarmton
+- Fokusanforderung beim Anzeigen und erneute Versuche alle zwei Sekunden
+- Snooze für 20 Sekunden oder 1 Minute
+- Direkter Teams-/Zoom-/Webex-Link nur nach bewusstem Klick
+- Sichtbarer Notausstieg und globale Notfall-Tastenkombination Strg + Shift + F12
 
-Das Ziel ist eine **vom Benutzer konfigurierbare, deutliche Unterbrechung** – nicht bloß eine weitere unauffällige Windows-Benachrichtigung.
+## Grenzen
 
-## Geplante Funktionen
+Das sind normale Fenster in der angemeldeten Windows-Sitzung, kein UAC- oder Secure-Desktop. Windows kann eine Vordergrundaktivierung blockieren. Systemfunktionen, Strg + Alt + Entf, Task-Manager, Anmeldebildschirm und geschützte/exklusive Vollbildoberflächen bleiben außerhalb der Kontrolle der Anwendung. Die Anwendung versucht nicht, diese Grenzen zu umgehen.
 
-- Kalendertermine aus dem klassischen Outlook-/Microsoft-365-Profil erkennen
-- Mehrere frei konfigurierbare Erinnerungsstufen pro Termin
-- Großes, zentriertes und stets oben liegendes Erinnerungsfenster
-- Optionaler **Mehrbildschirm-Unterbrechungsmodus**: abgedunkelte Vollbild-Overlays auf allen Monitoren mit synchronisiertem Meeting-Alarm
-- Fokusübernahme versuchen; wenn Windows sie verhindert, auf Taskleistenblinken und wiederholten Alarmton zurückfallen
-- Sichtbarer Countdown bis zum Beginn und Anzeige überfälliger Termine
-- Wiederholbarer Alarmton und optional Sprachansage
-- Direkter Beitritt zu unterstützten Onlinebesprechungen nach ausdrücklichem Klick
-- Snooze in Sekunden und Minuten
-- Unterstützung mehrerer Monitore und verschiedener Windows-Skalierungen
-- Diagnoseprotokoll, Testalarm und verständliche Statusanzeige
-- Einstellungen für Arbeitszeiten, Ausnahmen und Eskalationsstufen
+## Voraussetzungen
 
-## Geplantes Verhalten eines Meeting-Alarms
+- Windows 10 oder Windows 11
+- .NET 10 Desktop Runtime
+- Klassisches Outlook für Windows, geöffnet und mit einem Profil angemeldet
+- Für den Build: .NET 10 SDK oder Visual Studio 2026 mit .NET-Desktopentwicklung
 
-1. Eine frühe Erinnerungsstufe kündigt den Termin an.
-2. Kurz vor Beginn erscheint das große Erinnerungsfenster.
-3. Die Anwendung fordert den Vordergrund an und startet den konfigurierten Alarm.
-4. Falls Windows die Fokusübernahme blockiert, bleiben sichtbare und akustische Fallbacks aktiv.
-5. Der Benutzer kann teilnehmen, snoozen oder die Erinnerung bewusst schließen.
+Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unterstützt.
 
-## Technische und sicherheitsbezogene Grenzen
+## Lokal starten
 
-- Ein normales Windows-Programm kann den geschützten UAC-/Secure-Desktop nicht übernehmen. Diese Anwendung wird **keine UAC-Oberfläche imitieren und keine Windows-Sicherheitsgrenzen umgehen**.
-- Der Mehrbildschirm-Modus kann jeden normalen Desktop-Monitor mit eigenen Topmost-Vollbildfenstern überdecken und Mausinteraktionen mit darunterliegenden Apps verhindern. Betriebssystem-Shortcuts, Secure Desktop, Anmeldebildschirm und bestimmte exklusive Vollbild-/geschützte Inhalte bleiben außerhalb der Kontrolle der Anwendung.
-- Windows kann verhindern, dass ein Programm den Tastaturfokus stiehlt. Deshalb ist ein mehrstufiger Fallback zwingend.
-- Die Anwendung tritt Besprechungen niemals ohne bewusste Benutzeraktion bei.
-- Der Mehrbildschirm-Modus blockiert normale App-Interaktion nur durch eigene Fenster und bietet immer einen sichtbaren Notausstieg sowie eine konfigurierbare Notfall-Tastenkombination.
-- Kalenderinhalte und Meeting-Links sind vertraulich. Zugriff, Speicherung und Protokollierung müssen minimal und transparent sein.
-- Das klassische Outlook ist das primäre Ziel. Neues Outlook und Outlook im Browser sind nicht automatisch eingeschlossen.
+    dotnet restore OutlookTerminAssistent.sln
+    dotnet build OutlookTerminAssistent.sln --configuration Release
+    dotnet run --project src/OutlookTerminAssistent/OutlookTerminAssistent.csproj
 
-## Entwicklungsprinzipien
+In der Oberfläche zuerst TESTALARM AUF ALLEN BILDSCHIRMEN verwenden. Der Testalarm zeigt die Overlays sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
 
-- Kleine, überprüfbare Schritte statt eines großen Rewrite ohne Tests
-- Klare Trennung zwischen Kalenderzugriff, Terminüberwachung, Alarm-Engine und Benutzeroberfläche
-- Keine Zugangsdaten, Tokens oder persönlichen Kalenderinhalte in Git
-- Jede Alarmregel erhält Tests, insbesondere für Zeitzonen, Sommerzeit und geänderte Termine
-- Keine Behauptung „garantiert immer im Vordergrund“: Windows-Sicherheitsgrenzen müssen ehrlich dokumentiert werden
+Danach klassisches Outlook öffnen und Jetzt aktualisieren wählen, um die Kalenderverbindung zu testen.
+
+## Projektstruktur
+
+- src/OutlookTerminAssistent/Services/OutlookCalendarService.cs: Outlook-COM-Kalenderzugriff
+- Services/MultiMonitorOverlayService.cs: Overlay auf allen Monitoren
+- Services/FocusManager.cs: Topmost-/Vordergrundanforderung und Taskleisten-Fallback
+- Views/ReminderOverlayForm.cs: Alarmoberfläche
+- MainWindow.xaml.cs: Polling, Countdown, Alarm, Snooze und Aktionen
 
 ## Herkunft und Danksagung
 
-Die Idee und der Funktionsumfang wurden durch **OutlookBetterReminders von Ben Spiller** inspiriert:
+Die Idee und der Funktionsumfang wurden durch OutlookBetterReminders von Ben Spiller inspiriert:
 
 - Originalprojekt: https://github.com/ben-spiller/OutlookBetterReminders
-- Autor des Originalprojekts: **Ben Spiller**
+- Ursprünglicher Entwickler: **Ben Spiller**
 - Das Originalprojekt ist unter der MIT License veröffentlicht.
 
-Dieses Repository ist eine eigenständige Neuentwicklung und kein Fork. Zum Start wurden keine Quelldateien aus dem Originalprojekt übernommen. Falls künftig Code daraus übernommen oder angepasst wird, müssen die MIT-Lizenzbedingungen und ursprünglichen Copyright-Hinweise für die übernommenen Teile erhalten bleiben.
+Dieses Repository ist eine eigenständige Neuentwicklung und kein Fork. Der aktuelle Prototyp enthält neu geschriebenen Code und übernimmt keine Quelldateien aus dem Originalprojekt. Die ursprüngliche Inspiration und der Entwickler werden ausdrücklich genannt.
 
-## Projektstatus
+## Dokumentation
 
-Siehe [Roadmap](docs/ROADMAP.md), [Produktanforderungen](docs/PRODUCT_SPEC.md) und [technischen Entwurf](docs/TECHNICAL_DESIGN.md).
+- docs/PRODUCT_SPEC.md
+- docs/TECHNICAL_DESIGN.md
+- docs/ROADMAP.md

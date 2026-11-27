@@ -13,11 +13,45 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
       - name: Restore
         run: dotnet restore OutlookTerminAssistent.sln
+
       - name: Build
         run: dotnet build OutlookTerminAssistent.sln --configuration Release --no-restore
+
+      - name: Publish self-contained Windows x64 build
+        run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true --output artifacts/publish
+
+      - name: Add test instructions
+        shell: pwsh
+        run: |
+          @(
+            "OutlookTerminAssistent v0.1 - Test Build",
+            "",
+            "1. Start the classic Outlook desktop application and sign in.",
+            "2. Run OutlookTerminAssistent.exe.",
+            "3. Use TESTALARM AUF ALLEN BILDSCHIRMEN to test the overlays.",
+            "4. Emergency exit: Ctrl + Shift + F12.",
+            "5. The app reads the default Outlook calendar and currently reminds 60 seconds before a meeting.",
+            "",
+            "This is an unsigned development build. It is not an installer.",
+            "The overlays are normal Windows windows, not the UAC secure desktop."
+          ) | Set-Content artifacts/publish/README-TESTEN.txt -Encoding UTF8
+
+      - name: Package ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/OutlookTerminAssistent-v0.1-win-x64.zip -Force
+
+      - name: Upload Windows test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OutlookTerminAssistent-v0.1-win-x64
+          path: artifacts/OutlookTerminAssistent-v0.1-win-x64.zip
+          retention-days: 14

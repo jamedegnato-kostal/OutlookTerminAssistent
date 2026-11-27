@@ -10,6 +10,8 @@ Entwickle einen Windows-Terminassistenten, der wichtige Outlook-Besprechungen au
 - Keine Secrets, Tokens, Kalenderdaten oder Meeting-URLs committen.
 - Keine externen KI-/Cloud-Aufrufe im MVP.
 - Kein automatischer Meeting-Beitritt.
+- Der optionale Mehrbildschirmmodus darf normale App-Interaktion nur durch eigene Vollbild-Overlays abdecken und abfangen. Immer einen sichtbaren Notausstieg und eine Notfall-Tastenkombination bereitstellen und testen.
+- Niemals Strg+Alt+Entf, Windows-Sicherheitsfunktionen, Task-Manager, Secure Desktop oder Anmeldebildschirm blockieren oder nachahmen. Keine systemweiten Input-Blocker, Prozess-Suspensionen oder globalen Hooks zur Unterdrückung von Systemshortcuts implementieren.
 - Keine UAC-Imitation, kein Zugriff auf den Secure Desktop und kein Umgehen von Windows-Sicherheitsgrenzen.
 
 ## Herkunft und Lizenz

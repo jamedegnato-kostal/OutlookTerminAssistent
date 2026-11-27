@@ -127,20 +127,43 @@ public partial class MainWindow : Window
             var now = DateTime.Now;
             var upcoming = _calendar.GetUpcomingMeetings(now, TimeSpan.FromHours(24));
 
+            var nextCandidate = upcoming.FirstOrDefault(meeting =>
+                !_dismissedMeetingIds.Contains(meeting.EntryId));
+
             if (_currentMeeting is not null)
             {
-                var updated = upcoming.FirstOrDefault(meeting =>
-                    string.Equals(meeting.EntryId, _currentMeeting.EntryId, StringComparison.OrdinalIgnoreCase));
+                // Match by Outlook master EntryID so a moved appointment can be refreshed.
+                // For recurring series, choose the occurrence closest to the previously tracked start.
+                var updated = upcoming
+                    .Where(meeting => string.Equals(
+                        meeting.OutlookItemId,
+                        _currentMeeting.OutlookItemId,
+                        StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(meeting => Math.Abs((meeting.StartTime - _currentMeeting.StartTime).Ticks))
+                    .FirstOrDefault();
 
                 if (updated is not null)
                 {
-                    _currentMeeting = updated;
+                    var selected = nextCandidate is not null &&
+                                   nextCandidate.EntryId != updated.EntryId &&
+                                   nextCandidate.StartTime < updated.StartTime
+                        ? nextCandidate
+                        : updated;
+
+                    if (selected.EntryId != _currentMeeting.EntryId ||
+                        selected.StartTime != _currentMeeting.StartTime)
+                    {
+                        _reminderAt = selected.StartTime - ReminderLeadTime;
+                    }
+
+                    _currentMeeting = selected;
                     UpdateDashboard(now);
                     return;
                 }
 
                 if (_currentMeeting.EndTime > now && !_dismissedMeetingIds.Contains(_currentMeeting.EntryId))
                 {
+                    // Keep the current item briefly if Outlook omits it during synchronization.
                     UpdateDashboard(now);
                     return;
                 }
@@ -148,8 +171,7 @@ public partial class MainWindow : Window
                 _currentMeeting = null;
             }
 
-            _currentMeeting = upcoming.FirstOrDefault(meeting =>
-                !_dismissedMeetingIds.Contains(meeting.EntryId));
+            _currentMeeting = nextCandidate;
 
             if (_currentMeeting is not null)
             {
@@ -260,8 +282,10 @@ public partial class MainWindow : Window
     private void TestAlarm_Click(object sender, RoutedEventArgs e)
     {
         var now = DateTime.Now;
+        var testId = $"test-{Guid.NewGuid():N}";
         var testMeeting = new Meeting(
-            $"test-{Guid.NewGuid():N}",
+            testId,
+            testId,
             "TEST – Aufmerksamkeit prüfen",
             now.AddSeconds(35),
             now.AddMinutes(15),

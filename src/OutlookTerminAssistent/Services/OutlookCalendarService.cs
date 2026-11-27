@@ -64,11 +64,15 @@ internal sealed class OutlookCalendarService
                     var subject = Convert.ToString(item.Subject, CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
                     var location = Convert.ToString(item.Location, CultureInfo.CurrentCulture) ?? string.Empty;
                     var body = Convert.ToString(item.Body, CultureInfo.CurrentCulture) ?? string.Empty;
-                    var entryId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture)
-                                  ?? $"{subject}|{start:O}";
+                    var outlookItemId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture)
+                                        ?? $"{subject}|{start:O}";
+                    // Outlook can expose multiple occurrences of one recurring series with
+                    // the same master EntryID. Add the occurrence start to get a stable alarm key.
+                    var entryId = $"{outlookItemId}|{start.Ticks}";
 
                     meetings.Add(new Meeting(
                         entryId,
+                        outlookItemId,
                         subject,
                         start,
                         end,

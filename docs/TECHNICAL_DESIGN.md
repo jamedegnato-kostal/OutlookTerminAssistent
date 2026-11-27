@@ -37,12 +37,18 @@ Die Entscheidung wird erst nach einem kleinen technischen Prototyp getroffen.
 - Aktiviert bei Bedarf Fallbacks: Taskleistenblinken, Ton, erneute Aktivierungsversuche.
 - Darf keine Windows-Sicherheitsgrenzen umgehen.
 
-### 5. Reminder UI
+### 5. Reminder UI und Mehrbildschirm-Unterbrechungsmodus
 - Meeting-Titel, Startzeit und Countdown.
 - Großflächige Teilnahme- und Snooze-Aktionen.
 - Überfällig-Zustand.
 - Skalierung und Monitorwahl.
 - Keine versehentlichen Aktionen durch Standard-Tastaturverhalten.
+- Im optionalen Unterbrechungsmodus pro physischem Monitor ein eigenes randloses Overlay-Fenster erstellen. Alle Fenster teilen denselben Alarmzustand und dieselben Aktionen.
+- Jedes Overlay deckt den vollständigen Monitorbereich ab, einschließlich Taskleistenbereich, und verwendet eine abgedunkelte/transluzente Fläche. Der Hauptdialog wird auf dem aktiven Monitor hervorgehoben; sekundäre Displays zeigen denselben Countdown und die verfügbaren Aktionen.
+- Overlays werden als Topmost-Fenster verwaltet und fangen normale Maus-Klicks ab, damit keine darunterliegenden Apps versehentlich bedient werden.
+- Monitorliste, Koordinaten und Arbeitsflächen müssen dynamisch über Windows-Monitorinformationen ermittelt werden; niemals eine feste Auflösung oder die Annahme eines Ursprungs bei (0,0) verwenden.
+- Beim Display-Wechsel, Docking, Undocking oder DPI-Wechsel Overlays neu aufbauen und ungültige Monitorpositionen beseitigen.
+- Immer einen deutlich sichtbaren Notausstieg sowie eine konfigurierbare globale Notfall-Tastenkombination anbieten. Die Notfallfunktion muss auch bei Fokusproblemen verfügbar bleiben.
 
 ### 6. Settings and Diagnostics
 - Konfiguration für Erinnerungsstufen und Töne.
@@ -69,9 +75,10 @@ Ein normales Desktop-Fenster kann:
 - Vordergrundaktivierung anfordern,
 - regelmäßig erneut versuchen, aktiviert zu werden,
 - über die Taskleiste Aufmerksamkeit anfordern,
-- akustische und visuelle Fallbacks auslösen.
+- akustische und visuelle Fallbacks auslösen,
+- pro Monitor ein randloses Topmost-Vollbild-Overlay anzeigen und damit normale Interaktionen mit darunterliegenden Apps verdecken bzw. abfangen.
 
-Windows kann eine erzwungene Fokusübernahme blockieren. Der UAC Secure Desktop ist ein geschützter Sicherheitsbereich und kein zulässiges Ziel für die Anwendung. Es wird keine UAC-Imitation und kein Umgehen dieser Schutzmechanismen implementiert.
+Windows kann eine erzwungene Fokusübernahme blockieren. Der UAC Secure Desktop ist ein geschützter Sicherheitsbereich und kein zulässiges Ziel für die Anwendung. Es wird keine UAC-Imitation und kein Umgehen dieser Schutzmechanismen implementiert. Die Overlays sind normale Fenster in der interaktiven Benutzersitzung: Systemtastenkombinationen, Strg+Alt+Entf, Task-Manager, Secure Desktop, Anmeldebildschirm sowie geschützte oder exklusive Vollbildoberflächen bleiben erreichbar bzw. können die Overlays überlagern. Die Anwendung darf diese Wege nicht abfangen oder verhindern.
 
 ## Sicherheit und Datenschutz
 
@@ -87,4 +94,5 @@ Windows kann eine erzwungene Fokusübernahme blockieren. Der UAC Secure Desktop 
 - Tests für Sommerzeitwechsel, Zeitzonen und ganztägige Termine.
 - Integrationstests mit klassischem Outlook.
 - Manuelle Fokus-Tests mit Vollbild, mehreren Monitoren, hoher DPI und minimiertem Fenster.
+- Mehrbildschirmtests: unterschiedliche Auflösungen und Skalierungen, Monitor links/oberhalb des Primärbildschirms, Docking/Undocking, Remote Desktop sowie sicherer Notausstieg.
 - Tests nach Standby, Netzwerkverlust und Outlook-Neustart.

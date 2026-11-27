@@ -15,6 +15,7 @@ Das Ziel ist eine **vom Benutzer konfigurierbare, deutliche Unterbrechung** – 
 - Kalendertermine aus dem klassischen Outlook-/Microsoft-365-Profil erkennen
 - Mehrere frei konfigurierbare Erinnerungsstufen pro Termin
 - Großes, zentriertes und stets oben liegendes Erinnerungsfenster
+- Optionaler **Mehrbildschirm-Unterbrechungsmodus**: abgedunkelte Vollbild-Overlays auf allen Monitoren mit synchronisiertem Meeting-Alarm
 - Fokusübernahme versuchen; wenn Windows sie verhindert, auf Taskleistenblinken und wiederholten Alarmton zurückfallen
 - Sichtbarer Countdown bis zum Beginn und Anzeige überfälliger Termine
 - Wiederholbarer Alarmton und optional Sprachansage
@@ -35,8 +36,10 @@ Das Ziel ist eine **vom Benutzer konfigurierbare, deutliche Unterbrechung** – 
 ## Technische und sicherheitsbezogene Grenzen
 
 - Ein normales Windows-Programm kann den geschützten UAC-/Secure-Desktop nicht übernehmen. Diese Anwendung wird **keine UAC-Oberfläche imitieren und keine Windows-Sicherheitsgrenzen umgehen**.
+- Der Mehrbildschirm-Modus kann jeden normalen Desktop-Monitor mit eigenen Topmost-Vollbildfenstern überdecken und Mausinteraktionen mit darunterliegenden Apps verhindern. Betriebssystem-Shortcuts, Secure Desktop, Anmeldebildschirm und bestimmte exklusive Vollbild-/geschützte Inhalte bleiben außerhalb der Kontrolle der Anwendung.
 - Windows kann verhindern, dass ein Programm den Tastaturfokus stiehlt. Deshalb ist ein mehrstufiger Fallback zwingend.
 - Die Anwendung tritt Besprechungen niemals ohne bewusste Benutzeraktion bei.
+- Der Mehrbildschirm-Modus blockiert normale App-Interaktion nur durch eigene Fenster und bietet immer einen sichtbaren Notausstieg sowie eine konfigurierbare Notfall-Tastenkombination.
 - Kalenderinhalte und Meeting-Links sind vertraulich. Zugriff, Speicherung und Protokollierung müssen minimal und transparent sein.
 - Das klassische Outlook ist das primäre Ziel. Neues Outlook und Outlook im Browser sind nicht automatisch eingeschlossen.
 

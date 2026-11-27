@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Media;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using OutlookTerminAssistent.Interop;
 using OutlookTerminAssistent.Models;
@@ -27,6 +28,7 @@ public partial class MainWindow : Window
     private DateTime _nextAlarmAt;
     private DateTime _nextFocusAttemptAt;
     private bool _alarmActive;
+    private bool _calendarPollInProgress;
     private IntPtr _windowHandle;
     private HwndSource? _source;
     private bool _hotKeyRegistered;
@@ -44,7 +46,7 @@ public partial class MainWindow : Window
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         _timer.Start();
-        PollCalendar();
+        _ = PollCalendarAsync();
     }
 
     private void MainWindow_SourceInitialized(object? sender, EventArgs e)
@@ -107,7 +109,7 @@ public partial class MainWindow : Window
 
         if (now >= _nextCalendarPoll)
         {
-            PollCalendar();
+            _ = PollCalendarAsync();
         }
 
         if (_currentMeeting is not null && now >= _reminderAt)
@@ -118,22 +120,30 @@ public partial class MainWindow : Window
         UpdateDashboard(now);
     }
 
-    private void PollCalendar()
+    private async Task PollCalendarAsync()
     {
+        if (_calendarPollInProgress || !IsLoaded)
+        {
+            return;
+        }
+
+        _calendarPollInProgress = true;
         _nextCalendarPoll = DateTime.Now.Add(CalendarPollInterval);
+        FooterStatusText.Text = "Outlook-Kalender wird aktualisiert …";
 
         try
         {
             var now = DateTime.Now;
-            var upcoming = _calendar.GetUpcomingMeetings(now, TimeSpan.FromHours(24));
+            var upcoming = await _calendar.GetUpcomingMeetingsAsync(now, TimeSpan.FromHours(24));
+
+            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(47, 145, 78));
+            OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
 
             var nextCandidate = upcoming.FirstOrDefault(meeting =>
                 !_dismissedMeetingIds.Contains(meeting.EntryId));
 
             if (_currentMeeting is not null)
             {
-                // Match by Outlook master EntryID so a moved appointment can be refreshed.
-                // For recurring series, choose the occurrence closest to the previously tracked start.
                 var updated = upcoming
                     .Where(meeting => string.Equals(
                         meeting.OutlookItemId,
@@ -157,13 +167,14 @@ public partial class MainWindow : Window
                     }
 
                     _currentMeeting = selected;
+                    FooterStatusText.Text = "Kalender erfolgreich aktualisiert.";
                     UpdateDashboard(now);
                     return;
                 }
 
                 if (_currentMeeting.EndTime > now && !_dismissedMeetingIds.Contains(_currentMeeting.EntryId))
                 {
-                    // Keep the current item briefly if Outlook omits it during synchronization.
+                    FooterStatusText.Text = "Outlook ist verbunden. Der aktuelle Termin wird weiterhin überwacht.";
                     UpdateDashboard(now);
                     return;
                 }
@@ -178,22 +189,30 @@ public partial class MainWindow : Window
                 _reminderAt = _currentMeeting.StartTime - ReminderLeadTime;
             }
 
-            OutlookStatusText.Text = "Verbunden mit dem Kalender des klassischen Outlook.";
+            FooterStatusText.Text = upcoming.Count == 0
+                ? "Verbunden. In den nächsten 24 Stunden wurde kein Termin gefunden."
+                : "Kalender erfolgreich aktualisiert.";
             UpdateDashboard(now);
         }
         catch (InvalidOperationException ex)
         {
-            OutlookStatusText.Text = "Outlook nicht verfügbar";
-            NextMeetingText.Text = "Bitte klassisches Outlook öffnen";
+            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(217, 119, 6));
+            OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
+            NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
             MeetingDetailsText.Text = ex.Message;
             CountdownText.Text = "Warte auf Kalenderverbindung …";
-            FooterStatusText.Text = "Kalender konnte nicht gelesen werden.";
+            FooterStatusText.Text = "Outlook prüfen und anschließend erneut aktualisieren.";
         }
         catch (Exception ex)
         {
+            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(220, 75, 75));
             OutlookStatusText.Text = "Kalenderfehler";
             MeetingDetailsText.Text = ex.Message;
-            FooterStatusText.Text = "Bitte Outlook prüfen und erneut aktualisieren.";
+            FooterStatusText.Text = "Unerwarteter Kalenderfehler. Bitte Details prüfen.";
+        }
+        finally
+        {
+            _calendarPollInProgress = false;
         }
     }
 
@@ -242,7 +261,7 @@ public partial class MainWindow : Window
         _currentMeeting = null;
         _nextCalendarPoll = DateTime.MinValue;
         FooterStatusText.Text = "Termin-Erinnerung bestätigt.";
-        PollCalendar();
+        _ = PollCalendarAsync();
     }
 
     private void EmergencyExit()
@@ -257,7 +276,7 @@ public partial class MainWindow : Window
         _currentMeeting = null;
         _nextCalendarPoll = DateTime.MinValue;
         FooterStatusText.Text = "Notausstieg verwendet – der aktuelle Alarm wurde beendet.";
-        PollCalendar();
+        _ = PollCalendarAsync();
     }
 
     private void JoinMeeting()
@@ -298,18 +317,18 @@ public partial class MainWindow : Window
         StartAlarm(testMeeting);
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e)
+    private async void Refresh_Click(object sender, RoutedEventArgs e)
     {
         _nextCalendarPoll = DateTime.MinValue;
-        PollCalendar();
+        await PollCalendarAsync();
     }
 
     private void UpdateDashboard(DateTime now)
     {
         if (_currentMeeting is null)
         {
-            NextMeetingText.Text = "Kein bevorstehender Termin gefunden";
-            MeetingDetailsText.Text = "Der Assistent prüft den Outlook-Kalender automatisch alle 15 Sekunden.";
+            NextMeetingText.Text = "Kein bevorstehender Termin";
+            MeetingDetailsText.Text = "Outlook ist verbunden. Der Assistent prüft die kommenden 24 Stunden automatisch.";
             CountdownText.Text = "Bereit";
             return;
         }

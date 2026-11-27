@@ -48,20 +48,20 @@ internal sealed class ReminderOverlayForm : Form
         ShowInTaskbar = false;
         TopMost = true;
         KeyPreview = true;
-        BackColor = Color.FromArgb(16, 24, 40);
+        BackColor = Color.FromArgb(12, 31, 20);
         Opacity = 0.98;
         DoubleBuffered = true;
 
         _contentPanel = new Panel
         {
-            BackColor = Color.FromArgb(24, 36, 58),
+            BackColor = Color.FromArgb(24, 55, 36),
             Size = new Size(width - 16, height - 16),
             Location = new Point(8, 8),
             BorderStyle = BorderStyle.FixedSingle
         };
         Controls.Add(_contentPanel);
 
-        var eyebrow = CreateLabel("MEETING IN KÜRZE", 10, 18, Color.FromArgb(159, 180, 255), true);
+        var eyebrow = CreateLabel("MEETING IN KÜRZE", 10, 18, Color.FromArgb(164, 230, 178), true);
         var title = CreateLabel(_meeting.Subject, 25, 48, Color.White, true);
         title.Height = 62;
         title.AutoEllipsis = true;
@@ -70,15 +70,15 @@ internal sealed class ReminderOverlayForm : Form
         var details = string.IsNullOrWhiteSpace(_meeting.Location)
             ? startText
             : $"{startText}   ·   {_meeting.Location}";
-        var detailsLabel = CreateLabel(details, 13, 113, Color.FromArgb(190, 202, 220), false);
+        var detailsLabel = CreateLabel(details, 13, 113, Color.FromArgb(202, 224, 207), false);
         detailsLabel.Height = 30;
 
-        _countdownLabel = CreateLabel("00:00", 48, 150, Color.FromArgb(248, 250, 252), true);
+        _countdownLabel = CreateLabel("00:00", 48, 150, Color.FromArgb(226, 250, 231), true);
         _countdownLabel.Height = 76;
         _countdownLabel.TextAlign = ContentAlignment.MiddleCenter;
 
         var status = CreateLabel("Bitte jetzt zum Meeting wechseln.", 12, 228,
-            Color.FromArgb(205, 215, 230), false);
+            Color.FromArgb(210, 230, 215), false);
         status.Height = 28;
         status.TextAlign = ContentAlignment.MiddleCenter;
 
@@ -88,20 +88,20 @@ internal sealed class ReminderOverlayForm : Form
         var buttonY = _contentPanel.Height - 91;
         var buttonWidth = (_contentPanel.Width - horizontalMargin * 2 - gap * 3) / 4;
 
-        var joinButton = CreateButton("TEILNEHMEN", Color.FromArgb(49, 92, 245));
+        var joinButton = CreateButton("TEILNEHMEN", Color.FromArgb(47, 145, 78));
         joinButton.Enabled = !string.IsNullOrWhiteSpace(_meeting.JoinUrl);
         joinButton.SetBounds(horizontalMargin, buttonY, buttonWidth, buttonHeight);
         joinButton.Click += (_, _) => _join();
 
-        var snooze20Button = CreateButton("20 SEK.", Color.FromArgb(55, 69, 91));
+        var snooze20Button = CreateButton("20 SEK.", Color.FromArgb(57, 91, 66));
         snooze20Button.SetBounds(horizontalMargin + buttonWidth + gap, buttonY, buttonWidth, buttonHeight);
         snooze20Button.Click += (_, _) => _snooze20();
 
-        var snooze60Button = CreateButton("1 MIN.", Color.FromArgb(55, 69, 91));
+        var snooze60Button = CreateButton("1 MIN.", Color.FromArgb(57, 91, 66));
         snooze60Button.SetBounds(horizontalMargin + (buttonWidth + gap) * 2, buttonY, buttonWidth, buttonHeight);
         snooze60Button.Click += (_, _) => _snooze60();
 
-        var dismissButton = CreateButton("ERLEDIGT", Color.FromArgb(116, 46, 57));
+        var dismissButton = CreateButton("ERLEDIGT", Color.FromArgb(129, 63, 66));
         dismissButton.SetBounds(horizontalMargin + (buttonWidth + gap) * 3, buttonY, buttonWidth, buttonHeight);
         dismissButton.Click += (_, _) => _dismiss();
 
@@ -110,7 +110,7 @@ internal sealed class ReminderOverlayForm : Form
             Text = "NOTAUSSTIEG  ·  STRG + SHIFT + F12",
             FlatStyle = FlatStyle.Flat,
             BackColor = _contentPanel.BackColor,
-            ForeColor = Color.FromArgb(160, 174, 195),
+            ForeColor = Color.FromArgb(179, 207, 185),
             Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
             Size = new Size(230, 22),
             Location = new Point(_contentPanel.Width - 246, _contentPanel.Height - 31),

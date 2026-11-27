@@ -16,8 +16,8 @@ internal sealed class ScreenDimmerForm : Form
         Bounds = screen.Bounds;
         ShowInTaskbar = false;
         TopMost = true;
-        BackColor = Color.FromArgb(8, 15, 29);
-        Opacity = 0.58;
+        BackColor = Color.FromArgb(9, 24, 14);
+        Opacity = 0.54;
         DoubleBuffered = true;
     }
 }

@@ -2,16 +2,18 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Aktueller Stand: Windows-Prototyp v0.2. Der .NET-10-Build wurde auf einem Windows-GitHub-Runner erfolgreich kompiliert. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
+> Aktueller Stand: Windows-Prototyp v0.3. Der Windows-x64-Release wird als einzelne, selbstenthaltende EXE gebaut. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
 
 ## Funktionen im Prototyp
 
 - Eigenständige Windows-Anwendung auf .NET 10 und WPF
 - Kalenderlesen über das Outlook Object Model des klassischen Outlooks
+- Kalenderzugriff auf einem separaten STA-Thread
+- Wiederholungsversuche bei vorübergehend beschäftigtem Outlook
 - Erkennung bevorstehender Besprechungen im Standardkalender
 - Standard-Erinnerung 60 Sekunden vor Beginn
 - Mehrbildschirm-Alarm: ein transparenter, abdunkelnder Overlay-Layer pro Monitor
-- Kompakter Meeting-Dialog statt riesigem Vollbild-Popup
+- Kompakter Meeting-Dialog mit hellgrünen Büro-Akzenten
 - Normale Maus-Klicks auf darunterliegenden Apps werden während des Alarms abgefangen
 - Countdown bis zum Beginn und Anzeige überfälliger Termine
 - Wiederholter System-Alarmton
@@ -23,14 +25,13 @@
 
 ## Windows-Testbuild herunterladen
 
-Nach einem erfolgreichen GitHub-Actions-Lauf findest du ein ZIP unter:
+Nach einem erfolgreichen GitHub-Actions-Lauf findest du unter **Actions → neuester erfolgreicher Build → Artifacts**:
 
-1. Repository öffnen und auf **Actions** klicken.
-2. Den neuesten erfolgreichen **Build**-Workflow öffnen.
-3. Unter **Artifacts** das Paket **OutlookTerminAssistent-v0.2-win-x64** herunterladen.
-4. ZIP entpacken und OutlookTerminAssistent.exe starten.
+**OutlookTerminAssistent-v0.3-win-x64-single-exe**
 
-Das Paket ist ein selbstenthaltender, unsignierter Entwicklungstest – kein installierbares Produkt. Windows SmartScreen oder Unternehmensrichtlinien können eine Warnung anzeigen. Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
+Das Artefakt enthält nur OutlookTerminAssistent.exe. Es muss kein Anwendungsordner mit DLL-Dateien entpackt werden. Die eingebetteten nativen .NET-Laufzeitbestandteile können beim Start temporär unter %TEMP%\.net entpackt werden.
+
+Der Build ist selbstenthaltend, aber noch nicht digital signiert. Windows SmartScreen kann deshalb weiterhin „Unbekannter Herausgeber“ anzeigen. Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
 
 ## Voraussetzungen
 
@@ -44,11 +45,11 @@ Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unte
 
     dotnet restore OutlookTerminAssistent.sln
     dotnet build OutlookTerminAssistent.sln --configuration Release
-    dotnet run --project src/OutlookTerminAssistent/OutlookTerminAssistent.csproj
+    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded -p:DebugSymbols=false
 
 In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit kompaktem Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
 
-Danach klassisches Outlook öffnen und **Aktualisieren** wählen, um die Kalenderverbindung zu testen.
+Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die Kalenderverbindung zu testen.
 
 ## Herkunft und Danksagung
 

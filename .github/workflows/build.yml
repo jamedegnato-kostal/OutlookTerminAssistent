@@ -21,30 +21,26 @@ jobs:
         run: dotnet restore OutlookTerminAssistent.sln
       - name: Build
         run: dotnet build OutlookTerminAssistent.sln --configuration Release --no-restore
-      - name: Publish self-contained Windows x64 build
-        run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true --output artifacts/publish
-      - name: Add test instructions
+      - name: Publish one self-contained Windows x64 executable
+        run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/publish
+      - name: Verify single executable output
         shell: pwsh
         run: |
-          @(
-            "OutlookTerminAssistent v0.2 - Test Build",
-            "",
-            "1. Start the classic Outlook desktop application and sign in.",
-            "2. Run OutlookTerminAssistent.exe.",
-            "3. Use Testalarm to view compact translucent overlays on all monitors.",
-            "4. Emergency exit: Ctrl + Shift + F12.",
-            "5. The app reads the default Outlook calendar and currently reminds 60 seconds before a meeting.",
-            "",
-            "This is an unsigned development build. It is not an installer.",
-            "The overlays are normal Windows windows, not the UAC secure desktop."
-          ) | Set-Content artifacts/publish/README-TESTEN.txt -Encoding UTF8
-      - name: Package ZIP
-        shell: pwsh
-        run: |
-          Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/OutlookTerminAssistent-v0.2-win-x64.zip -Force
-      - name: Upload Windows test build
+          $exe = "artifacts/publish/OutlookTerminAssistent.exe"
+          if (!(Test-Path $exe)) {
+            throw "OutlookTerminAssistent.exe was not created."
+          }
+          $files = @(Get-ChildItem artifacts/publish -File)
+          if ($files.Count -ne 1 -or $files[0].Name -ne "OutlookTerminAssistent.exe") {
+            $files | Select-Object Name, Length | Format-Table
+            throw "Publish output contains additional files; expected one EXE only."
+          }
+          Write-Host "Single-file build verified:"
+          Get-Item $exe | Select-Object Name, Length | Format-List
+      - name: Upload single EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.2-win-x64
-          path: artifacts/OutlookTerminAssistent-v0.2-win-x64.zip
+          name: OutlookTerminAssistent-v0.3-win-x64-single-exe
+          path: artifacts/publish/OutlookTerminAssistent.exe
+          if-no-files-found: error
           retention-days: 14

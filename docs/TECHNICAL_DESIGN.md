@@ -1,98 +1,80 @@
 # Technischer Entwurf
 
-## Leitidee
+## Architekturentscheidung v0.1
 
-Die Anwendung soll als eigenständiger Windows-Prozess konzipiert werden. Damit kann sie unabhängig vom Outlook-Fenster laufen und ihre Erinnerungsoberfläche getrennt vom Outlook-Hauptfenster verwalten.
+- **Sprache / Runtime:** C# auf .NET 10 LTS
+- **Hauptfenster:** WPF
+- **Mehrbildschirm-Overlays:** WinForms-Fenster, je ein rahmenloses Fenster pro angeschlossenem Monitor
+- **Kalenderzugriff:** Outlook Object Model (COM), an eine bereits laufende klassische Outlook-Instanz gebunden
+- **Alarmplanung:** DispatcherTimer auf dem WPF-STA-Thread im ersten Prototyp
 
-Eine direkte Outlook-Add-in-Oberfläche kann später ergänzt werden, ist aber nicht automatisch die beste Grundlage für eine zuverlässige, anwendungsübergreifende Alarmoberfläche.
+.NET 10 ist am 27. November 2026 eine unterstützte LTS-Version. Die offizielle Support-Richtlinie nennt den 14. November 2028 als Supportende: https://dotnet.microsoft.com/en-us/platform/support/policy
 
-## Vorgeschlagene Komponenten
+Microsoft führt das Outlook Object Model als verfügbar für klassisches Outlook und nicht unterstützt für das neue Outlook: https://support.microsoft.com/en-us/outlook/getstarted/feature-comparison-between-new-outlook-and-classic-outlook
 
-### 1. Calendar Integration
-Verantwortlich für das Lesen von Terminen und Änderungen aus dem Outlook-/Microsoft-365-Kalender.
+## Implementierte Komponenten
 
-Zu prüfen:
-- Outlook Object Model / COM für das klassische Outlook-Profil
-- Microsoft Graph für Microsoft-365-Kalender und moderne Authentifizierung
-- Einschränkungen durch Unternehmensrichtlinien, MFA und lokale Outlook-Profile
+### OutlookCalendarService
+- Verbindet sich über COM mit einer bereits laufenden Instanz von Outlook.Application.
+- Liest den Standardkalender.
+- Sucht Termine im nächsten 24-Stunden-Fenster; laufende Termine der letzten drei Minuten werden beim Scan mit berücksichtigt.
+- Sortiert nach Startzeit und verarbeitet bis zu 200 Treffer.
+- Kalender-Scan alle 15 Sekunden.
+- Alle Outlook-COM-Aufrufe laufen derzeit synchron auf dem WPF-STA-Thread.
 
-Die Entscheidung wird erst nach einem kleinen technischen Prototyp getroffen.
+### MeetingLinkExtractor
+- Extrahiert Teams-, Zoom- und Webex-URLs aus dem Terminkörper.
+- Ein Link wird niemals automatisch geöffnet; der Benutzer muss Teilnehmen anklicken.
 
-### 2. Meeting Monitor
-- Normalisiert Kalendereinträge in ein internes Terminmodell.
-- Erkennt neue, geänderte, abgesagte und gelöschte Termine.
-- Behandelt Wiederholungsserien und Zeitzonen.
-- Verhindert doppelte Alarme.
+### Alarmablauf
+- Standard-Vorwarnzeit: 60 Sekunden.
+- Alarmton wird alle 5 Sekunden wiederholt.
+- Vordergrundaktivierung wird alle 2 Sekunden erneut angefordert.
+- Snooze: 20 Sekunden oder 1 Minute.
+- Nach Dismiss wird dieselbe Termininstanz während der laufenden Anwendung nicht erneut alarmiert.
+- Wiederholungstermine werden anhand einer Kombination aus Outlook-Element-ID und Startzeit getrennt.
 
-### 3. Alarm Engine
-- Berechnet die geplanten Erinnerungsstufen.
-- Verwaltet Snooze und Überfälligkeit.
-- Liefert Ereignisse an die Benutzeroberfläche.
-- Bleibt unabhängig vom Rendering der Fenster.
+### MultiMonitorOverlayService
+- Erstellt auf jedem Screen.AllScreens-Monitor ein eigenes randloses WinForms-Fenster.
+- Fenster werden mit TopMost angezeigt und fangen normale Mausinteraktionen auf dem jeweiligen Monitor ab.
+- Die primäre Anzeige wird zuletzt aktiviert.
+- Ein gemeinsamer Alarmzustand steuert alle Fenster.
 
-### 4. Focus Manager
-- Zeigt das Erinnerungsfenster als Topmost.
-- Fordert Vordergrundaktivierung an, soweit Windows dies gestattet.
-- Erkennt, ob die App den Vordergrund erhalten hat.
-- Aktiviert bei Bedarf Fallbacks: Taskleistenblinken, Ton, erneute Aktivierungsversuche.
-- Darf keine Windows-Sicherheitsgrenzen umgehen.
+### FocusManager
+- Ruft Activate, BringToFront, ShowWindow, BringWindowToTop und SetForegroundWindow auf.
+- Prüft, ob das Overlay tatsächlich das Vordergrundfenster ist.
+- Wenn der Fokuswechsel abgelehnt wird, wird FlashWindowEx als zusätzlicher Hinweis angefordert.
+- Der Alarmton läuft unabhängig davon weiter.
 
-### 5. Reminder UI und Mehrbildschirm-Unterbrechungsmodus
-- Meeting-Titel, Startzeit und Countdown.
-- Großflächige Teilnahme- und Snooze-Aktionen.
-- Überfällig-Zustand.
-- Skalierung und Monitorwahl.
-- Keine versehentlichen Aktionen durch Standard-Tastaturverhalten.
-- Im optionalen Unterbrechungsmodus pro physischem Monitor ein eigenes randloses Overlay-Fenster erstellen. Alle Fenster teilen denselben Alarmzustand und dieselben Aktionen.
-- Jedes Overlay deckt den vollständigen Monitorbereich ab, einschließlich Taskleistenbereich, und verwendet eine abgedunkelte/transluzente Fläche. Der Hauptdialog wird auf dem aktiven Monitor hervorgehoben; sekundäre Displays zeigen denselben Countdown und die verfügbaren Aktionen.
-- Overlays werden als Topmost-Fenster verwaltet und fangen normale Maus-Klicks ab, damit keine darunterliegenden Apps versehentlich bedient werden.
-- Monitorliste, Koordinaten und Arbeitsflächen müssen dynamisch über Windows-Monitorinformationen ermittelt werden; niemals eine feste Auflösung oder die Annahme eines Ursprungs bei (0,0) verwenden.
-- Beim Display-Wechsel, Docking, Undocking oder DPI-Wechsel Overlays neu aufbauen und ungültige Monitorpositionen beseitigen.
-- Immer einen deutlich sichtbaren Notausstieg sowie eine konfigurierbare globale Notfall-Tastenkombination anbieten. Die Notfallfunktion muss auch bei Fokusproblemen verfügbar bleiben.
+### Bedienung und Notausstieg
+- Testalarm über das Hauptfenster.
+- Sichtbarer Button NOTAUSSTIEG auf jedem Overlay.
+- Globale Tastenkombination: Strg + Shift + F12.
+- Die Anwendung registriert nur diese einzelne Tastenkombination. Sie installiert keinen globalen Low-Level-Tastatur- oder Maushook.
 
-### 6. Settings and Diagnostics
-- Konfiguration für Erinnerungsstufen und Töne.
-- Testalarm.
-- Diagnoseprotokoll mit Datenminimierung.
-- Keine Meeting-URLs oder sensiblen Inhalte standardmäßig protokollieren.
+## Fensterverhalten und Sicherheitsgrenzen
 
-## Technologieentscheidung: noch offen
+Die Overlays sind normale Topmost-Fenster in der angemeldeten Windows-Sitzung. Sie decken die Monitorflächen ab und fangen normale Maus-Klicks auf darunterliegenden Apps ab. Sie sind kein UAC-Fenster und kein Secure Desktop.
 
-Vor dem ersten produktiven Code ist ein kurzer Architektur-Prototyp erforderlich. Er soll mindestens Folgendes vergleichen:
+Windows kann eine erzwungene Fokusübernahme blockieren. Die Anwendung darf und kann nicht den UAC Secure Desktop übernehmen. Systemtastenkombinationen, Strg+Alt+Entf, Task-Manager, Anmeldebildschirm sowie geschützte oder exklusive Vollbildoberflächen bleiben außerhalb der Kontrolle der Anwendung. Diese Grenzen werden nicht umgangen.
 
-| Option | Vorteile | Risiken / offene Fragen |
-|---|---|---|
-| C# / .NET Desktop (z. B. WPF) + Outlook COM | Direkter Zugriff auf klassisches Outlook-Profil; Windows-native Fenstersteuerung | Outlook-Prozess/COM-Lebenszyklus; Outlook muss verfügbar sein |
-| C# / .NET Desktop + Microsoft Graph | Microsoft-365-Kalenderzugriff unabhängig vom Outlook-Fenster | OAuth, Berechtigungen, Admin-Consent und Unternehmensrichtlinien |
-| Eigenständige App mit beiden Providern | Flexibler Betrieb für unterschiedliche Profile | Mehr Implementierungs- und Testaufwand |
+## Bekannte Einschränkungen v0.1
 
-Die konkrete .NET-Version und das UI-Framework werden nach Prüfung der aktuellen Support-Lage und einem lauffähigen POC festgelegt.
+- Noch kein Installer und keine automatische Anmeldung beim Windows-Start.
+- Noch keine dauerhafte Benutzereinstellung oder Konfigurationsdatei.
+- Outlook muss laufen, bevor die Kalenderabfrage funktioniert.
+- COM-Kalenderabfragen laufen synchron auf dem UI-Thread; sehr große Kalender könnten die Oberfläche kurzzeitig verzögern.
+- Der Prototyp berücksichtigt zunächst nur den Standardkalender.
+- Mehrere gleichzeitig beginnende Termine werden noch nicht vollständig behandelt.
+- Verpasste Termine nach längerer Abwesenheit oder nach Ruhezustand werden noch nicht zuverlässig rekonstruiert.
+- Fokus- und Mehrmonitorverhalten müssen auf realer Windows-Hardware getestet werden.
+- Ein Windows-CI-Build ist konfiguriert, aber der erste erfolgreiche Build ist noch nicht bestätigt.
 
-## Windows-Fokus: realistische Erwartungen
+## Nächste technische Schritte
 
-Ein normales Desktop-Fenster kann:
-- Topmost gesetzt werden,
-- Vordergrundaktivierung anfordern,
-- regelmäßig erneut versuchen, aktiviert zu werden,
-- über die Taskleiste Aufmerksamkeit anfordern,
-- akustische und visuelle Fallbacks auslösen,
-- pro Monitor ein randloses Topmost-Vollbild-Overlay anzeigen und damit normale Interaktionen mit darunterliegenden Apps verdecken bzw. abfangen.
-
-Windows kann eine erzwungene Fokusübernahme blockieren. Der UAC Secure Desktop ist ein geschützter Sicherheitsbereich und kein zulässiges Ziel für die Anwendung. Es wird keine UAC-Imitation und kein Umgehen dieser Schutzmechanismen implementiert. Die Overlays sind normale Fenster in der interaktiven Benutzersitzung: Systemtastenkombinationen, Strg+Alt+Entf, Task-Manager, Secure Desktop, Anmeldebildschirm sowie geschützte oder exklusive Vollbildoberflächen bleiben erreichbar bzw. können die Overlays überlagern. Die Anwendung darf diese Wege nicht abfangen oder verhindern.
-
-## Sicherheit und Datenschutz
-
-- OAuth-Tokens nur über geeignete Windows-/Microsoft-Token-Speicher verwalten.
-- So wenige Kalenderberechtigungen wie möglich anfordern.
-- Meeting-Links nur für die Teilnahmefunktion aus dem Termin verwenden.
-- Keine Tokens, Einladungsinhalte oder Meeting-URLs in Logs oder Git speichern.
-- Externe KI- oder Cloud-Dienste sind nicht Teil des MVP.
-
-## Teststrategie
-
-- Unit-Tests für Vorwarnzeiten, Snooze und Terminänderungen.
-- Tests für Sommerzeitwechsel, Zeitzonen und ganztägige Termine.
-- Integrationstests mit klassischem Outlook.
-- Manuelle Fokus-Tests mit Vollbild, mehreren Monitoren, hoher DPI und minimiertem Fenster.
-- Mehrbildschirmtests: unterschiedliche Auflösungen und Skalierungen, Monitor links/oberhalb des Primärbildschirms, Docking/Undocking, Remote Desktop sowie sicherer Notausstieg.
-- Tests nach Standby, Netzwerkverlust und Outlook-Neustart.
+1. Windows-Build in GitHub Actions verifizieren und Compilerfehler beheben.
+2. COM-Zugriff mit Microsoft 365 klassischem Outlook praktisch testen.
+3. Mehrmonitor-Tests mit unterschiedlichen Auflösungen und Skalierungen durchführen.
+4. Scheduler und Konfiguration aus dem Hauptfenster in eigene Services auslagern.
+5. Tests für Snooze, Terminänderungen, Zeitzonen und Sommerzeit ergänzen.
+6. COM-Aufrufe aus dem UI-Thread herauslösen, ohne die Outlook-STA-Anforderungen zu verletzen.

@@ -46,21 +46,22 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 - Wenn der Fokuswechsel abgelehnt wird, wird FlashWindowEx als zusätzlicher Hinweis angefordert.
 - Der Alarmton läuft unabhängig davon weiter.
 
-### Bedienung und Notausstieg
+## Bedienung und Notausstieg
 - Testalarm über das Hauptfenster.
 - Sichtbarer Button NOTAUSSTIEG auf jedem Overlay.
 - Globale Tastenkombination: Strg + Shift + F12.
 - Die Anwendung registriert nur diese einzelne Tastenkombination. Sie installiert keinen globalen Low-Level-Tastatur- oder Maushook.
 
-## Fensterverhalten und Sicherheitsgrenzen
+## Windows-Build
+GitHub Actions baut das Projekt auf Windows mit .NET 10. Der Workflow erstellt zusätzlich einen selbstenthaltenden win-x64-Publish-Ordner, packt ihn als ZIP und lädt ihn als 14 Tage verfügbares Workflow-Artefakt hoch. Der Build ist kompiliert; ein echter Lauf mit Outlook und mehreren physischen Monitoren ist noch nicht bestätigt.
 
+## Fensterverhalten und Sicherheitsgrenzen
 Die Overlays sind normale Topmost-Fenster in der angemeldeten Windows-Sitzung. Sie decken die Monitorflächen ab und fangen normale Maus-Klicks auf darunterliegenden Apps ab. Sie sind kein UAC-Fenster und kein Secure Desktop.
 
 Windows kann eine erzwungene Fokusübernahme blockieren. Die Anwendung darf und kann nicht den UAC Secure Desktop übernehmen. Systemtastenkombinationen, Strg+Alt+Entf, Task-Manager, Anmeldebildschirm sowie geschützte oder exklusive Vollbildoberflächen bleiben außerhalb der Kontrolle der Anwendung. Diese Grenzen werden nicht umgangen.
 
 ## Bekannte Einschränkungen v0.1
-
-- Noch kein Installer und keine automatische Anmeldung beim Windows-Start.
+- Noch kein klassischer Installer und keine automatische Anmeldung beim Windows-Start.
 - Noch keine dauerhafte Benutzereinstellung oder Konfigurationsdatei.
 - Outlook muss laufen, bevor die Kalenderabfrage funktioniert.
 - COM-Kalenderabfragen laufen synchron auf dem UI-Thread; sehr große Kalender könnten die Oberfläche kurzzeitig verzögern.
@@ -68,11 +69,9 @@ Windows kann eine erzwungene Fokusübernahme blockieren. Die Anwendung darf und 
 - Mehrere gleichzeitig beginnende Termine werden noch nicht vollständig behandelt.
 - Verpasste Termine nach längerer Abwesenheit oder nach Ruhezustand werden noch nicht zuverlässig rekonstruiert.
 - Fokus- und Mehrmonitorverhalten müssen auf realer Windows-Hardware getestet werden.
-- Ein Windows-CI-Build ist konfiguriert, aber der erste erfolgreiche Build ist noch nicht bestätigt.
 
 ## Nächste technische Schritte
-
-1. Windows-Build in GitHub Actions verifizieren und Compilerfehler beheben.
+1. Self-contained ZIP erzeugen und als Artefakt aus dem Workflow laden.
 2. COM-Zugriff mit Microsoft 365 klassischem Outlook praktisch testen.
 3. Mehrmonitor-Tests mit unterschiedlichen Auflösungen und Skalierungen durchführen.
 4. Scheduler und Konfiguration aus dem Hauptfenster in eigene Services auslagern.

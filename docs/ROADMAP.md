@@ -26,6 +26,9 @@
 - [ ] Erkennen, ob Fokus erlangt wurde
 - [ ] Fallback: Taskleistenblinken, wiederholter Ton und Aktivierungsversuche
 - [ ] Mehrmonitor- und DPI-Unterstützung
+- [ ] Optionaler Unterbrechungsmodus mit synchronen Vollbild-Overlays auf allen Monitoren
+- [ ] Mausinteraktionen mit darunterliegenden Apps während des Alarms abfangen
+- [ ] Sichtbaren Notausstieg und Notfall-Tastenkombination implementieren und testen
 - [ ] Verhalten im Vollbild dokumentieren und testen
 
 ## Phase 4 – Meeting-Aktionen
@@ -44,4 +47,4 @@
 
 ## Abnahmekriterium für das Kernziel
 
-Ein Termin wird rechtzeitig erkannt. Das Alarmfenster wird sichtbar über normalen Anwendungen angezeigt. Wenn Windows die Fokusübernahme blockiert, wird dieser Zustand erkannt und ein klar definierter Fallback ausgelöst. Der Benutzer kann bewusst teilnehmen, snoozen oder schließen.
+Ein Termin wird rechtzeitig erkannt. Im Mehrbildschirm-Unterbrechungsmodus werden alle normalen Desktop-Monitore mit synchronen Alarm-Overlays abgedeckt und darunterliegende App-Klicks abgefangen. Wenn Windows die Fokusübernahme blockiert oder eine Systemoberfläche Vorrang erhält, werden die Grenzen respektiert und Fallbacks ausgelöst. Der Benutzer kann jederzeit den Notausstieg verwenden oder bewusst teilnehmen bzw. snoozen.

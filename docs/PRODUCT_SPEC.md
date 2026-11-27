@@ -31,6 +31,10 @@ Der Terminassistent soll dieses Risiko reduzieren, indem er vorab erinnert und k
 
 ### Aufmerksamkeit
 - Großes, gut sichtbares Erinnerungsfenster.
+- Optionaler Mehrbildschirm-Unterbrechungsmodus: auf jedem angeschlossenen Monitor ein randloses, abgedunkeltes Topmost-Vollbildfenster anzeigen; Countdown und Meeting-Aktionen synchron auf allen Displays darstellen.
+- Die Overlay-Fenster fangen normale Mausinteraktionen auf den abgedeckten Monitoren ab, sodass darunterliegende Anwendungen während des Alarms nicht angeklickt werden können.
+- Einen sichtbaren Notausstieg und eine konfigurierbare Notfall-Tastenkombination bereitstellen; der Notausstieg darf nicht durch normale Alarmaktionen blockiert werden.
+- Monitoränderungen (Anschluss, Trennung, Auflösungs-/DPI-Wechsel) während des Alarms erkennen und die Overlay-Fenster sicher neu anordnen.
 - Fenster als Topmost anzeigen und Vordergrundaktivierung anfordern.
 - Bei blockierter Fokusübernahme: Taskleistenblinken, wiederholbarer Ton und erneute Aktivierungsversuche.
 - Verhalten beim Verlust des Fokus und beim Minimieren explizit definieren.
@@ -74,13 +78,15 @@ Alle Werte müssen in den Einstellungen änderbar sein:
 
 - Keine UAC-/Secure-Desktop-Imitation.
 - Kein Umgehen von Windows-Sicherheitsmechanismen oder Fokusregeln.
+- Keine globale Sperre von Betriebssystem-Shortcuts, Secure Desktop, Strg+Alt+Entf, Task-Manager oder Anmelde-/Sicherheitsbildschirmen.
+- Kein Versuch, andere Prozesse zu suspendieren, Eingabegeräte systemweit zu deaktivieren oder Hooks zur Unterdrückung von Notfall-Tastenkombinationen einzusetzen.
 - Kein automatischer Beitritt zu Meetings.
 - Kein Ersatz für Outlook-Kalender, E-Mail oder Teams.
 - Keine heimliche Aufzeichnung von Bildschirm, Tastatureingaben oder Audio.
 
 ## 7. Offene Produktentscheidungen
 
-- Soll die Erinnerung standardmäßig auf dem aktiven Monitor oder auf allen Monitoren angezeigt werden?
+- Soll der Mehrbildschirm-Unterbrechungsmodus standardmäßig aktiviert sein oder pro Terminprofil eingeschaltet werden?
 - Wie lange darf ein Alarm ohne Reaktion wiederholt werden?
 - Welche Aktion beendet eine Eskalation: Teilnehmen, Snooze oder explizites Bestätigen?
 - Wie sollen überlappende Besprechungen priorisiert werden?

@@ -2,7 +2,7 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Aktueller Stand: erster Windows-Prototyp (v0.1). Noch nicht auf einem Windows-System mit Outlook praktisch abgenommen.
+> Aktueller Stand: Windows-Prototyp v0.1. Der .NET-10-Build wurde auf einem Windows-GitHub-Runner erfolgreich kompiliert. Der reale Outlook- und Mehrmonitorbetrieb ist noch nicht praktisch abgenommen.
 
 ## Was bereits im Prototyp enthalten ist
 
@@ -18,21 +18,28 @@
 - Snooze für 20 Sekunden oder 1 Minute
 - Direkter Teams-/Zoom-/Webex-Link nur nach bewusstem Klick
 - Sichtbarer Notausstieg und globale Notfall-Tastenkombination Strg + Shift + F12
+- Testalarm auf allen Monitoren
 
-## Grenzen
+## Windows-Testbuild herunterladen
 
-Das sind normale Fenster in der angemeldeten Windows-Sitzung, kein UAC- oder Secure-Desktop. Windows kann eine Vordergrundaktivierung blockieren. Systemfunktionen, Strg + Alt + Entf, Task-Manager, Anmeldebildschirm und geschützte/exklusive Vollbildoberflächen bleiben außerhalb der Kontrolle der Anwendung. Die Anwendung versucht nicht, diese Grenzen zu umgehen.
+Nach einem erfolgreichen GitHub-Actions-Lauf findest du ein ZIP unter:
+
+1. Repository öffnen und auf **Actions** klicken.
+2. Den neuesten erfolgreichen **Build**-Workflow öffnen.
+3. Unter **Artifacts** das Paket OutlookTerminAssistent-v0.1-win-x64 herunterladen.
+4. ZIP entpacken und OutlookTerminAssistent.exe starten.
+
+Das Paket ist ein selbstenthaltender, unsignierter Entwicklungstest – kein installierbares Produkt. Windows SmartScreen oder Unternehmensrichtlinien können eine Warnung anzeigen. Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
 
 ## Voraussetzungen
 
-- Windows 10 oder Windows 11
-- .NET 10 Desktop Runtime
+- Windows 10 oder Windows 11 x64
 - Klassisches Outlook für Windows, geöffnet und mit einem Profil angemeldet
-- Für den Build: .NET 10 SDK oder Visual Studio 2026 mit .NET-Desktopentwicklung
+- Zugriff auf den Standardkalender im klassischen Outlook
 
 Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unterstützt.
 
-## Lokal starten
+## Lokal bauen und starten
 
     dotnet restore OutlookTerminAssistent.sln
     dotnet build OutlookTerminAssistent.sln --configuration Release
@@ -50,6 +57,10 @@ Danach klassisches Outlook öffnen und Jetzt aktualisieren wählen, um die Kalen
 - Views/ReminderOverlayForm.cs: Alarmoberfläche
 - MainWindow.xaml.cs: Polling, Countdown, Alarm, Snooze und Aktionen
 
+## Grenzen und Sicherheit
+
+Das sind normale Fenster in der angemeldeten Windows-Sitzung, kein UAC- oder Secure-Desktop. Windows kann eine Vordergrundaktivierung blockieren. Systemfunktionen, Strg + Alt + Entf, Task-Manager, Anmeldebildschirm und geschützte/exklusive Vollbildoberflächen bleiben außerhalb der Kontrolle der Anwendung. Die Anwendung versucht nicht, diese Grenzen zu umgehen.
+
 ## Herkunft und Danksagung
 
 Die Idee und der Funktionsumfang wurden durch OutlookBetterReminders von Ben Spiller inspiriert:
@@ -65,3 +76,4 @@ Dieses Repository ist eine eigenständige Neuentwicklung und kein Fork. Der aktu
 - docs/PRODUCT_SPEC.md
 - docs/TECHNICAL_DESIGN.md
 - docs/ROADMAP.md
+- AGENTS.md

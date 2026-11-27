@@ -6,7 +6,7 @@ using OutlookTerminAssistent.Services;
 namespace OutlookTerminAssistent.Views;
 
 /// <summary>
-/// A normal, topmost WinForms overlay for one monitor. It is intentionally not a secure desktop.
+/// Compact reminder dialog. A separate translucent dimmer covers its monitor.
 /// </summary>
 internal sealed class ReminderOverlayForm : Form
 {
@@ -36,77 +36,84 @@ internal sealed class ReminderOverlayForm : Form
         _dismiss = dismiss;
         _emergencyExit = emergencyExit;
 
+        var width = Math.Min(640, Math.Max(500, screen.Bounds.Width - 48));
+        var height = Math.Min(390, Math.Max(340, screen.Bounds.Height - 48));
+
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
-        Bounds = screen.Bounds;
-        WindowState = FormWindowState.Normal;
+        Size = new Size(width, height);
+        Location = new Point(
+            screen.Bounds.Left + (screen.Bounds.Width - width) / 2,
+            screen.Bounds.Top + (screen.Bounds.Height - height) / 2);
         ShowInTaskbar = false;
         TopMost = true;
         KeyPreview = true;
-        BackColor = Color.FromArgb(7, 12, 24);
-        Opacity = 0.97;
+        BackColor = Color.FromArgb(16, 24, 40);
+        Opacity = 0.98;
         DoubleBuffered = true;
 
         _contentPanel = new Panel
         {
-            BackColor = Color.FromArgb(22, 32, 52),
-            Size = new Size(Math.Min(860, Math.Max(560, screen.Bounds.Width - 48)),
-                            Math.Min(540, Math.Max(440, screen.Bounds.Height - 48))),
+            BackColor = Color.FromArgb(24, 36, 58),
+            Size = new Size(width - 16, height - 16),
+            Location = new Point(8, 8),
             BorderStyle = BorderStyle.FixedSingle
         };
         Controls.Add(_contentPanel);
 
-        var eyebrow = CreateLabel("OUTLOOK TERMIN-ALARM", 26, 22, Color.FromArgb(147, 197, 253), true);
-        var title = CreateLabel(_meeting.Subject, 30, 66, Color.White, true);
-        title.Height = 88;
+        var eyebrow = CreateLabel("MEETING IN KÜRZE", 10, 18, Color.FromArgb(159, 180, 255), true);
+        var title = CreateLabel(_meeting.Subject, 25, 48, Color.White, true);
+        title.Height = 62;
         title.AutoEllipsis = true;
 
-        var startText = _meeting.StartTime.ToString("dddd, dd. MMMM yyyy · HH:mm");
+        var startText = _meeting.StartTime.ToString("dddd, dd. MMMM · HH:mm");
         var details = string.IsNullOrWhiteSpace(_meeting.Location)
             ? startText
             : $"{startText}   ·   {_meeting.Location}";
-        var detailsLabel = CreateLabel(details, 17, 166, Color.FromArgb(203, 213, 225), false);
-        detailsLabel.Height = 38;
+        var detailsLabel = CreateLabel(details, 13, 113, Color.FromArgb(190, 202, 220), false);
+        detailsLabel.Height = 30;
 
-        _countdownLabel = CreateLabel("00:00", 62, 218, Color.FromArgb(248, 250, 252), true);
-        _countdownLabel.Height = 92;
+        _countdownLabel = CreateLabel("00:00", 48, 150, Color.FromArgb(248, 250, 252), true);
+        _countdownLabel.Height = 76;
         _countdownLabel.TextAlign = ContentAlignment.MiddleCenter;
 
-        var status = CreateLabel("Bitte unterbrich deine aktuelle Arbeit und nimm am Termin teil.", 16, 316,
-            Color.FromArgb(226, 232, 240), false);
-        status.Height = 40;
+        var status = CreateLabel("Bitte jetzt zum Meeting wechseln.", 12, 228,
+            Color.FromArgb(205, 215, 230), false);
+        status.Height = 28;
         status.TextAlign = ContentAlignment.MiddleCenter;
 
-        var buttonY = _contentPanel.Height - 104;
-        const int gap = 12;
-        var buttonWidth = (_contentPanel.Width - 48 - gap * 3) / 4;
+        const int horizontalMargin = 18;
+        const int gap = 9;
+        const int buttonHeight = 46;
+        var buttonY = _contentPanel.Height - 91;
+        var buttonWidth = (_contentPanel.Width - horizontalMargin * 2 - gap * 3) / 4;
 
-        var joinButton = CreateButton("JETZT TEILNEHMEN", Color.FromArgb(37, 99, 235));
+        var joinButton = CreateButton("TEILNEHMEN", Color.FromArgb(49, 92, 245));
         joinButton.Enabled = !string.IsNullOrWhiteSpace(_meeting.JoinUrl);
-        joinButton.SetBounds(24, buttonY, buttonWidth, 56);
+        joinButton.SetBounds(horizontalMargin, buttonY, buttonWidth, buttonHeight);
         joinButton.Click += (_, _) => _join();
 
-        var snooze20Button = CreateButton("20 SEK. SNOOZE", Color.FromArgb(71, 85, 105));
-        snooze20Button.SetBounds(24 + buttonWidth + gap, buttonY, buttonWidth, 56);
+        var snooze20Button = CreateButton("20 SEK.", Color.FromArgb(55, 69, 91));
+        snooze20Button.SetBounds(horizontalMargin + buttonWidth + gap, buttonY, buttonWidth, buttonHeight);
         snooze20Button.Click += (_, _) => _snooze20();
 
-        var snooze60Button = CreateButton("1 MIN. SNOOZE", Color.FromArgb(71, 85, 105));
-        snooze60Button.SetBounds(24 + (buttonWidth + gap) * 2, buttonY, buttonWidth, 56);
+        var snooze60Button = CreateButton("1 MIN.", Color.FromArgb(55, 69, 91));
+        snooze60Button.SetBounds(horizontalMargin + (buttonWidth + gap) * 2, buttonY, buttonWidth, buttonHeight);
         snooze60Button.Click += (_, _) => _snooze60();
 
-        var dismissButton = CreateButton("ERLEDIGT", Color.FromArgb(153, 27, 27));
-        dismissButton.SetBounds(24 + (buttonWidth + gap) * 3, buttonY, buttonWidth, 56);
+        var dismissButton = CreateButton("ERLEDIGT", Color.FromArgb(116, 46, 57));
+        dismissButton.SetBounds(horizontalMargin + (buttonWidth + gap) * 3, buttonY, buttonWidth, buttonHeight);
         dismissButton.Click += (_, _) => _dismiss();
 
         var emergencyButton = new Button
         {
-            Text = "NOTAUSSTIEG  ·  Strg + Shift + F12",
+            Text = "NOTAUSSTIEG  ·  STRG + SHIFT + F12",
             FlatStyle = FlatStyle.Flat,
-            BackColor = Color.FromArgb(22, 32, 52),
-            ForeColor = Color.FromArgb(203, 213, 225),
-            Font = new Font("Segoe UI", 9, FontStyle.Regular),
-            Size = new Size(260, 28),
-            Location = new Point(_contentPanel.Width - 284, _contentPanel.Height - 42),
+            BackColor = _contentPanel.BackColor,
+            ForeColor = Color.FromArgb(160, 174, 195),
+            Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
+            Size = new Size(230, 22),
+            Location = new Point(_contentPanel.Width - 246, _contentPanel.Height - 31),
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
             Cursor = Cursors.Hand
         };
@@ -119,7 +126,6 @@ internal sealed class ReminderOverlayForm : Form
             joinButton, snooze20Button, snooze60Button, dismissButton, emergencyButton
         });
 
-        Resize += (_, _) => CenterContent();
         FormClosing += (_, e) =>
         {
             if (!_allowClose)
@@ -127,18 +133,14 @@ internal sealed class ReminderOverlayForm : Form
                 e.Cancel = true;
             }
         };
-        Shown += (_, _) =>
-        {
-            CenterContent();
-            BeginInvoke(new Action(() => FocusManager.RequestForeground(this)));
-        };
+        Shown += (_, _) => BeginInvoke(new Action(() => FocusManager.RequestForeground(this)));
     }
 
     public void UpdateCountdown(DateTime now)
     {
         var remaining = _meeting.StartTime - now;
         _countdownLabel.Text = remaining.TotalSeconds >= 0
-            ? $"BEGINN IN  {FormatDuration(remaining)}"
+            ? $"START IN  {FormatDuration(remaining)}"
             : $"ÜBERFÄLLIG  {FormatDuration(remaining.Duration())}";
     }
 
@@ -146,12 +148,6 @@ internal sealed class ReminderOverlayForm : Form
     {
         _allowClose = true;
         Close();
-    }
-
-    private void CenterContent()
-    {
-        _contentPanel.Left = Math.Max(0, (ClientSize.Width - _contentPanel.Width) / 2);
-        _contentPanel.Top = Math.Max(0, (ClientSize.Height - _contentPanel.Height) / 2);
     }
 
     private static string FormatDuration(TimeSpan span)
@@ -169,8 +165,8 @@ internal sealed class ReminderOverlayForm : Form
             ForeColor = color,
             BackColor = Color.Transparent,
             TextAlign = ContentAlignment.MiddleCenter,
-            Location = new Point(24, y),
-            Size = new Size(_contentPanel.Width - 48, 42),
+            Location = new Point(20, y),
+            Size = new Size(_contentPanel.Width - 40, 36),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
         };
     }
@@ -183,7 +179,7 @@ internal sealed class ReminderOverlayForm : Form
             FlatStyle = FlatStyle.Flat,
             BackColor = color,
             ForeColor = Color.White,
-            Font = new Font("Segoe UI", 10, FontStyle.Bold),
+            Font = new Font("Segoe UI", 9, FontStyle.Bold),
             Cursor = Cursors.Hand
         };
         button.FlatAppearance.BorderSize = 0;

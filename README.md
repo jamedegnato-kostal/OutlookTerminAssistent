@@ -2,16 +2,17 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Aktueller Stand: Windows-Prototyp v0.1. Der .NET-10-Build wurde auf einem Windows-GitHub-Runner erfolgreich kompiliert. Der reale Outlook- und Mehrmonitorbetrieb ist noch nicht praktisch abgenommen.
+> Aktueller Stand: Windows-Prototyp v0.2. Der .NET-10-Build wurde auf einem Windows-GitHub-Runner erfolgreich kompiliert. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
 
-## Was bereits im Prototyp enthalten ist
+## Funktionen im Prototyp
 
 - Eigenständige Windows-Anwendung auf .NET 10 und WPF
 - Kalenderlesen über das Outlook Object Model des klassischen Outlooks
 - Erkennung bevorstehender Besprechungen im Standardkalender
 - Standard-Erinnerung 60 Sekunden vor Beginn
-- Mehrbildschirm-Alarm: ein randloses Topmost-Fenster auf jedem angeschlossenen Monitor
-- Dunkle Vollbild-Overlays fangen normale Maus-Klicks auf den abgedeckten Monitoren ab
+- Mehrbildschirm-Alarm: ein transparenter, abdunkelnder Overlay-Layer pro Monitor
+- Kompakter Meeting-Dialog statt riesigem Vollbild-Popup
+- Normale Maus-Klicks auf darunterliegenden Apps werden während des Alarms abgefangen
 - Countdown bis zum Beginn und Anzeige überfälliger Termine
 - Wiederholter System-Alarmton
 - Fokusanforderung beim Anzeigen und erneute Versuche alle zwei Sekunden
@@ -45,21 +46,9 @@ Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unte
     dotnet build OutlookTerminAssistent.sln --configuration Release
     dotnet run --project src/OutlookTerminAssistent/OutlookTerminAssistent.csproj
 
-In der Oberfläche zuerst TESTALARM AUF ALLEN BILDSCHIRMEN verwenden. Der Testalarm zeigt die Overlays sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
+In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die Overlays sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
 
-Danach klassisches Outlook öffnen und Jetzt aktualisieren wählen, um die Kalenderverbindung zu testen.
-
-## Projektstruktur
-
-- src/OutlookTerminAssistent/Services/OutlookCalendarService.cs: Outlook-COM-Kalenderzugriff
-- Services/MultiMonitorOverlayService.cs: Overlay auf allen Monitoren
-- Services/FocusManager.cs: Topmost-/Vordergrundanforderung und Taskleisten-Fallback
-- Views/ReminderOverlayForm.cs: Alarmoberfläche
-- MainWindow.xaml.cs: Polling, Countdown, Alarm, Snooze und Aktionen
-
-## Grenzen und Sicherheit
-
-Das sind normale Fenster in der angemeldeten Windows-Sitzung, kein UAC- oder Secure-Desktop. Windows kann eine Vordergrundaktivierung blockieren. Systemfunktionen, Strg + Alt + Entf, Task-Manager, Anmeldebildschirm und geschützte/exklusive Vollbildoberflächen bleiben außerhalb der Kontrolle der Anwendung. Die Anwendung versucht nicht, diese Grenzen zu umgehen.
+Danach klassisches Outlook öffnen und **Aktualisieren** wählen, um die Kalenderverbindung zu testen.
 
 ## Herkunft und Danksagung
 
@@ -69,7 +58,7 @@ Die Idee und der Funktionsumfang wurden durch OutlookBetterReminders von Ben Spi
 - Ursprünglicher Entwickler: **Ben Spiller**
 - Das Originalprojekt ist unter der MIT License veröffentlicht.
 
-Dieses Repository ist eine eigenständige Neuentwicklung und kein Fork. Der aktuelle Prototyp enthält neu geschriebenen Code und übernimmt keine Quelldateien aus dem Originalprojekt. Die ursprüngliche Inspiration und der Entwickler werden ausdrücklich genannt.
+Dieses Repository ist eine eigenständige Neuentwicklung und kein Fork. Der aktuelle Prototyp enthält neu geschriebenen Code und übernimmt keine Quelldateien aus dem Originalprojekt.
 
 ## Dokumentation
 

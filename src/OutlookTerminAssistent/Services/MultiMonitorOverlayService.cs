@@ -6,6 +6,7 @@ namespace OutlookTerminAssistent.Services;
 
 internal sealed class MultiMonitorOverlayService
 {
+    private readonly List<ScreenDimmerForm> _dimmers = [];
     private readonly List<ReminderOverlayForm> _forms = [];
 
     public bool IsVisible => _forms.Any(form => !form.IsDisposed && form.Visible);
@@ -20,9 +21,18 @@ internal sealed class MultiMonitorOverlayService
     {
         CloseAll();
 
-        // Show secondary displays first and the primary display last.
         var screens = Screen.AllScreens.OrderBy(screen => screen.Primary).ToArray();
 
+        // First place a translucent shade on each monitor. These windows catch normal
+        // clicks on the covered desktop without disabling system shortcuts.
+        foreach (var screen in screens)
+        {
+            var dimmer = new ScreenDimmerForm(screen);
+            _dimmers.Add(dimmer);
+            dimmer.Show();
+        }
+
+        // Then show a compact, opaque-enough dialog centered on each monitor.
         foreach (var screen in screens)
         {
             var form = new ReminderOverlayForm(
@@ -59,7 +69,15 @@ internal sealed class MultiMonitorOverlayService
                 form.CloseSafely();
             }
         }
-
         _forms.Clear();
+
+        foreach (var dimmer in _dimmers.ToArray())
+        {
+            if (!dimmer.IsDisposed)
+            {
+                dimmer.Close();
+            }
+        }
+        _dimmers.Clear();
     }
 }

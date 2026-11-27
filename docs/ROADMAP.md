@@ -15,11 +15,11 @@
 - [x] Teams-/Zoom-/Webex-Link-Erkennung und bewusste Teilnahme-Aktion implementiert
 - [x] Sichtbaren Notausstieg und globale Notfall-Tastenkombination implementiert
 - [x] Testalarm auf allen Monitoren implementiert
-- [ ] Windows-CI-Build erfolgreich verifizieren
+- [x] Windows-CI-Build erfolgreich kompiliert
+- [ ] Selbstenthaltendes Windows-ZIP erfolgreich erzeugen und herunterladen
 - [ ] Praktischer Test mit Outlook und mehreren Monitoren
 
 ## Phase 1 – Prototyp stabilisieren
-- [ ] Build unter Windows ausführen und Compilerfehler beheben
 - [ ] Microsoft 365 klassisches Outlook praktisch testen
 - [ ] Monitorwechsel, unterschiedliche DPI und Docking testen
 - [ ] Fokusübernahme und Fallback in Browser, Excel, Teams und Vollbild testen

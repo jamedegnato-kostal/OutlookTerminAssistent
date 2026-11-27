@@ -27,7 +27,7 @@ Nach einem erfolgreichen GitHub-Actions-Lauf findest du ein ZIP unter:
 
 1. Repository öffnen und auf **Actions** klicken.
 2. Den neuesten erfolgreichen **Build**-Workflow öffnen.
-3. Unter **Artifacts** das Paket OutlookTerminAssistent-v0.1-win-x64 herunterladen.
+3. Unter **Artifacts** das Paket **OutlookTerminAssistent-v0.2-win-x64** herunterladen.
 4. ZIP entpacken und OutlookTerminAssistent.exe starten.
 
 Das Paket ist ein selbstenthaltender, unsignierter Entwicklungstest – kein installierbares Produkt. Windows SmartScreen oder Unternehmensrichtlinien können eine Warnung anzeigen. Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
@@ -46,7 +46,7 @@ Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unte
     dotnet build OutlookTerminAssistent.sln --configuration Release
     dotnet run --project src/OutlookTerminAssistent/OutlookTerminAssistent.csproj
 
-In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die Overlays sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
+In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit kompaktem Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
 
 Danach klassisches Outlook öffnen und **Aktualisieren** wählen, um die Kalenderverbindung zu testen.
 

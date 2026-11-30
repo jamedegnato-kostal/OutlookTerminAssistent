@@ -2,7 +2,7 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Aktueller Stand: Windows-Prototyp v0.6. Der Windows-x64-Release bietet eine schnelle Framework-dependent Einzel-EXE sowie eine portable selbstenthaltende Einzel-EXE. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
+> Aktueller Stand: Windows-Prototyp v0.7. Der Windows-x64-Release bietet eine schnelle Framework-dependent Einzel-EXE sowie eine portable selbstenthaltende Einzel-EXE. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
 
 ## Funktionen im Prototyp
 
@@ -27,17 +27,19 @@
 - Optionaler Tray-Hintergrundbetrieb: das Hauptfenster bleibt verborgen und öffnet sich erst zur ausgewählten Terminerinnerung
 - Optionaler Windows-Autostart direkt im Hintergrund
 - Eigenes grünes Kalender-App-Icon für EXE, Taskleiste und Infobereich
+- Authenticode-Signatur mit selbstsigniertem Herausgeber-Subjekt „Jeff Amedegnato“ (nicht CA-verifiziert)
+- Digitaler Countdown mit klar getrennten Zeit-Ziffern, Status und Erinnerungs-Vorlaufzeit
 
 ## Windows-Testbuild herunterladen
 
 Nach einem erfolgreichen GitHub-Actions-Lauf findest du unter **Actions → neuester erfolgreicher Build → Artifacts** zwei Varianten:
 
-- **OutlookTerminAssistent-v0.6-win-x64-fast-start-dotnet10** – empfohlen für schnellen Start. Einzelne EXE, benötigt einmalig die **.NET 10 Desktop Runtime x64** auf dem PC. Siehe [offizieller Microsoft-Download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
-- **OutlookTerminAssistent-v0.6-win-x64-self-contained** – portable Einzel-EXE ohne separat installierte .NET-Laufzeit. Sie enthält native Laufzeitbibliotheken, die beim Start vor Ausführung des App-Codes temporär unter %TEMP%\.net entpackt werden können.
+- **OutlookTerminAssistent-v0.7-win-x64-fast-start-dotnet10** – empfohlen für schnellen Start. Einzelne EXE, benötigt einmalig die **.NET 10 Desktop Runtime x64** auf dem PC. Siehe [offizieller Microsoft-Download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+- **OutlookTerminAssistent-v0.7-win-x64-self-contained** – portable Einzel-EXE ohne separat installierte .NET-Laufzeit. Sie enthält native Laufzeitbibliotheken, die beim Start vor Ausführung des App-Codes temporär unter %TEMP%\.net entpackt werden können.
 
 Die Fast-Start-Variante ist Framework-dependent: sie verwendet die bereits installierte .NET 10 Desktop Runtime für WPF und Windows Forms. Dafür muss diese Laufzeit einmalig vorhanden sein. Die portable Variante bleibt vollständig selbstenthaltend, benötigt aber diesen Extraktionsschritt. Die Single-File-Komprimierung bleibt deaktiviert, ReadyToRun ist nicht standardmäßig aktiv.
 
-Eine Authenticode-Signatur wird im GitHub-Build nur dann gesetzt, wenn die Secrets `WINDOWS_SIGNING_CERTIFICATE_BASE64` und `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` hinterlegt sind; ohne Zertifikat bleiben beide EXEs unsigniert. Hinweise dazu stehen in [RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md). Die Artefakte werden nach 14 Tagen automatisch aus GitHub Actions entfernt.
+Beide EXEs werden im GitHub-Build selbstsigniert mit dem Zertifikat-Subjekt **Jeff Amedegnato**. Das Zertifikat wird temporär auf dem CI-Runner erstellt; der private Schlüssel wird weder im Repository gespeichert noch im Artefakt ausgeliefert. Da es selbstsigniert ist, ist der Name nicht durch eine Zertifizierungsstelle bestätigt: Windows kann weiterhin „Unbekannter Herausgeber“ und SmartScreen eine Warnung anzeigen. Ein öffentlich vertrauenswürdiges PFX-Zertifikat kann später über die Actions-Secrets `WINDOWS_SIGNING_CERTIFICATE_BASE64` und `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` verwendet werden. Hinweise dazu stehen in [RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md). Die Artefakte werden nach 14 Tagen automatisch aus GitHub Actions entfernt.
 
 ## Voraussetzungen
 

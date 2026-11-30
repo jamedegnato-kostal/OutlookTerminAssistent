@@ -235,23 +235,60 @@
                     </StackPanel>
 
                     <Border Grid.Row="1" Grid.Column="1"
-                            Background="#E8F3EB" BorderBrush="#D4E8D9"
-                            BorderThickness="1" CornerRadius="28"
-                            Padding="22" VerticalAlignment="Center">
-                        <StackPanel>
-                            <TextBlock Text="BEGINNT IN"
-                                       Style="{StaticResource Eyebrow}"
-                                       Foreground="#4D805D"/>
-                            <TextBlock x:Name="CountdownText"
-                                       Text="Warte auf Kalenderdaten …"
-                                       FontSize="23" FontWeight="Bold"
-                                       Foreground="#267746" TextWrapping="Wrap"
-                                       Margin="0,10,0,5"/>
-                            <TextBlock x:Name="ReminderLeadDescriptionText"
-                                       Text="Erinnerung 1 Minute vor Beginn"
-                                       FontSize="10" Foreground="#66816F"
-                                       TextWrapping="Wrap"/>
-                        </StackPanel>
+                            Background="#EAF4EC" BorderBrush="#D4E8D9"
+                            BorderThickness="1" CornerRadius="26"
+                            Padding="20" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="7" Height="7" Fill="#55A96D"
+                                             Margin="0,0,8,0"/>
+                                    <TextBlock Text="MEETING TIMER"
+                                               Style="{StaticResource Eyebrow}"
+                                               Foreground="#4D805D"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="#D9EBDD"
+                                        CornerRadius="8" Padding="8,4">
+                                    <TextBlock Text="LIVE" FontSize="8"
+                                               FontWeight="Bold" Foreground="#347A4B"/>
+                                </Border>
+                            </Grid>
+
+                            <StackPanel Grid.Row="1" Margin="0,12,0,10">
+                                <TextBlock x:Name="CountdownText"
+                                           Text="--:--"
+                                           FontSize="46" FontWeight="Bold"
+                                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                                           Foreground="#267746"
+                                           TextWrapping="NoWrap"
+                                           Margin="-2,0,0,0"/>
+                                <TextBlock x:Name="CountdownStateText"
+                                           Text="BIS ZUM MEETING"
+                                           FontSize="9" FontWeight="Bold"
+                                           Foreground="#66816F"
+                                           Margin="1,0,0,0"/>
+                            </StackPanel>
+
+                            <Border Grid.Row="2" Background="#DDEEE1"
+                                    CornerRadius="11" Padding="11,8">
+                                <TextBlock x:Name="ReminderLeadDescriptionText"
+                                           Text="Erinnerung 1 Minute vorher"
+                                           FontSize="10" FontWeight="SemiBold"
+                                           Foreground="#426E4E"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+                        </Grid>
                     </Border>
 
                     <Border Grid.Row="2" Grid.ColumnSpan="2"

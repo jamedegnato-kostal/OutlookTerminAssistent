@@ -74,7 +74,7 @@ internal sealed class ReminderOverlayForm : Form
             "●   KOSTAL EDITION · MEETING-ERINNERUNG",
             9.5f,
             FontStyle.Bold,
-            KostalPalette.BlueDark,
+            KostalPalette.Text,
             new Rectangle(34, 22, _contentPanel.Width - 68, 22));
 
         var heading = CreateLabel(
@@ -119,7 +119,7 @@ internal sealed class ReminderOverlayForm : Form
             "BEGINNT IN",
             9,
             FontStyle.Bold,
-            KostalPalette.BlueDark,
+            KostalPalette.Text,
             new Rectangle(22, 14, 180, 18));
         _countdownLabel = CreateLabel(
             "00:00",

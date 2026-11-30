@@ -134,9 +134,9 @@ jobs:
           }
           finally {
             if (-not [string]::IsNullOrWhiteSpace($selfSignedThumbprint)) {
-              Remove-Item "Cert:\CurrentUser\Root\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
-              Remove-Item "Cert:\CurrentUser\TrustedPublisher\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
-              Remove-Item "Cert:\CurrentUser\My\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\CurrentUser\Root\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\CurrentUser\TrustedPublisher\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\CurrentUser\My\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
             }
 
             if ($certificatePath) {

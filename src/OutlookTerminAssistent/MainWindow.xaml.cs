@@ -47,6 +47,9 @@ public partial class MainWindow : Window
         _settings = settings;
         _runInBackground = settings.RunInBackground;
         InitializeComponent();
+        BackgroundModeButton.Content = _runInBackground
+            ? "Hintergrund deaktivieren"
+            : "Im Hintergrund weiterlaufen";
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += Timer_Tick;
         SourceInitialized += MainWindow_SourceInitialized;
@@ -70,11 +73,11 @@ public partial class MainWindow : Window
 
         if (_runInBackground)
         {
-            Dispatcher.BeginInvoke(() =>
+            Dispatcher.BeginInvoke(new Action(() =>
             {
                 Hide();
                 Opacity = 1;
-            }, DispatcherPriority.ContextIdle);
+            }), DispatcherPriority.ContextIdle);
         }
     }
 

@@ -11,7 +11,7 @@ internal sealed class AppSettings
 
 internal static class AppSettingsStore
 {
-    private const string StartupRegistryPath = @"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    private const string StartupRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string StartupValueName = "OutlookTerminAssistent";
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 

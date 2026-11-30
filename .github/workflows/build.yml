@@ -61,7 +61,7 @@ jobs:
               -Type CodeSigningCert `
               -Subject "CN=Jeff Amedegnato" `
               -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
-              -CertStoreLocation "Cert:\\CurrentUser\\My" `
+              -CertStoreLocation "Cert:\CurrentUser\My" `
               -KeyAlgorithm RSA `
               -KeyLength 3072 `
               -HashAlgorithm SHA256 `
@@ -69,8 +69,8 @@ jobs:
 
             $publicCertificatePath = Join-Path $env:RUNNER_TEMP "jeff-amedegnato-self-signed.cer"
             Export-Certificate -Cert $certificate -FilePath $publicCertificatePath | Out-Null
-            Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\\CurrentUser\\Root" | Out-Null
-            Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\\CurrentUser\\TrustedPublisher" | Out-Null
+            Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\CurrentUser\Root" | Out-Null
+            Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\CurrentUser\TrustedPublisher" | Out-Null
 
             "OUTLOOK_SIGN_CERT_THUMBPRINT=$($certificate.Thumbprint)" >> $env:GITHUB_ENV
             "OUTLOOK_SIGN_CERT_PUBLIC_PATH=$publicCertificatePath" >> $env:GITHUB_ENV
@@ -167,9 +167,9 @@ jobs:
         shell: pwsh
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERT_THUMBPRINT)) {
-            Remove-Item "Cert:\\CurrentUser\\Root\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
-            Remove-Item "Cert:\\CurrentUser\\TrustedPublisher\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
-            Remove-Item "Cert:\\CurrentUser\\My\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\CurrentUser\Root\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\CurrentUser\TrustedPublisher\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\CurrentUser\My\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
           }
 
           if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERTIFICATE_PATH)) {

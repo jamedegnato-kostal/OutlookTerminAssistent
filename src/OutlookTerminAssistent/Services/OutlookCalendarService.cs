@@ -7,43 +7,57 @@ namespace OutlookTerminAssistent.Services;
 
 /// <summary>
 /// Reads appointments from the currently running classic Outlook profile.
-/// Each query runs on a dedicated STA thread because the Outlook Object Model is COM/STA based.
+/// All Outlook Object Model calls are serialized on one long-lived STA dispatcher.
 /// </summary>
-internal sealed class OutlookCalendarService
+internal sealed class OutlookCalendarService : IDisposable
 {
     private const int OlFolderCalendar = 9;
     private const int MaximumItemsToRead = 200;
 
+    private readonly OutlookStaDispatcher _dispatcher = new();
+    private bool _disposed;
+
     public Task<IReadOnlyList<Meeting>> GetUpcomingMeetingsAsync(DateTime now, TimeSpan lookAhead)
     {
-        var completion = new TaskCompletionSource<IReadOnlyList<Meeting>>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
+        if (_disposed)
+        {
+            return Task.FromException<IReadOnlyList<Meeting>>(
+                new ObjectDisposedException(nameof(OutlookCalendarService)));
+        }
+
         var culture = CultureInfo.CurrentCulture;
         var uiCulture = CultureInfo.CurrentUICulture;
 
-        var thread = new Thread(() =>
+        return _dispatcher.InvokeAsync(() =>
         {
-            CultureInfo.CurrentCulture = culture;
-            CultureInfo.CurrentUICulture = uiCulture;
+            var previousCulture = CultureInfo.CurrentCulture;
+            var previousUiCulture = CultureInfo.CurrentUICulture;
 
             try
             {
-                using var messageFilter = OutlookComMessageFilter.Install();
-                completion.TrySetResult(GetUpcomingMeetingsCore(now, lookAhead));
-            }
-            catch (Exception ex)
-            {
-                completion.TrySetException(ex);
-            }
-        })
-        {
-            IsBackground = true,
-            Name = "Outlook calendar STA"
-        };
+                CultureInfo.CurrentCulture = culture;
+                CultureInfo.CurrentUICulture = uiCulture;
 
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        return completion.Task;
+                using var messageFilter = OutlookComMessageFilter.Install();
+                return GetUpcomingMeetingsCore(now, lookAhead);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+                CultureInfo.CurrentUICulture = previousUiCulture;
+            }
+        });
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _dispatcher.Dispose();
     }
 
     private static IReadOnlyList<Meeting> GetUpcomingMeetingsCore(DateTime now, TimeSpan lookAhead)

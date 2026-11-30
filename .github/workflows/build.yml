@@ -26,17 +26,11 @@ jobs:
 
       - name: Publish fast-start single EXE (requires .NET 10 Desktop Runtime)
         run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/fast-start
-      - name: Sign executables as Jeff Amedegnato
+      - name: Prepare temporary code-signing certificate
         shell: pwsh
         env:
           CODE_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
-          CODE_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
         run: |
-          $executables = @(
-            "artifacts/publish/OutlookTerminAssistent.exe",
-            "artifacts/fast-start/OutlookTerminAssistent.exe"
-          )
-
           $sdkRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits/10/bin"
           $signTool = Get-ChildItem -Path $sdkRoot -Directory |
             Sort-Object Name -Descending |
@@ -47,100 +41,145 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($signTool)) {
             throw "Windows SDK SignTool was not found."
           }
+          "OUTLOOK_SIGNTOOL_PATH=$signTool" >> $env:GITHUB_ENV
 
-          $certificatePath = $null
-          $publicCertificatePath = $null
-          $selfSignedCertificate = $null
-          $selfSignedThumbprint = $null
-          $usingRepositoryCertificate = -not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_BASE64)
+          if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_BASE64)) {
+            Write-Host "Using the repository-provided code-signing PFX."
+            $certificatePath = Join-Path $env:RUNNER_TEMP "outlook-termin-assistent-signing.pfx"
+            [System.IO.File]::WriteAllBytes(
+              $certificatePath,
+              [Convert]::FromBase64String($env:CODE_SIGNING_CERTIFICATE_BASE64)
+            )
+            "OUTLOOK_SIGN_CERTIFICATE_PATH=$certificatePath" >> $env:GITHUB_ENV
+            "OUTLOOK_SIGN_USE_SELF_SIGNED=false" >> $env:GITHUB_ENV
+          }
+          else {
+            Write-Host "Creating temporary self-signed Code Signing certificate: Jeff Amedegnato."
+            Write-Warning "The publisher name is self-declared, not CA-verified. Windows may still show Unknown Publisher or a SmartScreen warning."
 
-          try {
-            if ($usingRepositoryCertificate) {
-              Write-Host "Using the repository-provided code-signing certificate."
-              $certificatePath = Join-Path $env:RUNNER_TEMP "outlook-termin-assistent-signing.pfx"
-              [System.IO.File]::WriteAllBytes(
-                $certificatePath,
-                [Convert]::FromBase64String($env:CODE_SIGNING_CERTIFICATE_BASE64)
-              )
-            }
-            else {
-              Write-Host "Creating a temporary self-signed Code Signing certificate: Jeff Amedegnato."
-              Write-Warning "This is a self-declared name, not a CA-verified identity. Windows machines that do not trust this certificate may still show Unknown Publisher or a SmartScreen warning."
+            $certificate = New-SelfSignedCertificate `
+              -Type CodeSigningCert `
+              -Subject "CN=Jeff Amedegnato" `
+              -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
+              -CertStoreLocation "Cert:\\CurrentUser\\My" `
+              -KeyAlgorithm RSA `
+              -KeyLength 3072 `
+              -HashAlgorithm SHA256 `
+              -NotAfter (Get-Date).AddYears(5)
 
-              $selfSignedCertificate = New-SelfSignedCertificate `
-                -Type CodeSigningCert `
-                -Subject "CN=Jeff Amedegnato" `
-                -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
-                -CertStoreLocation "Cert:\CurrentUser\My" `
-                -KeyAlgorithm RSA `
-                -KeyLength 3072 `
-                -HashAlgorithm SHA256 `
-                -NotAfter (Get-Date).AddYears(5)
+            $publicCertificatePath = Join-Path $env:RUNNER_TEMP "jeff-amedegnato-self-signed.cer"
+            Export-Certificate -Cert $certificate -FilePath $publicCertificatePath | Out-Null
+            Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\\CurrentUser\\Root" | Out-Null
+            Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\\CurrentUser\\TrustedPublisher" | Out-Null
 
-              $selfSignedThumbprint = $selfSignedCertificate.Thumbprint
-              $publicCertificatePath = Join-Path $env:RUNNER_TEMP "jeff-amedegnato-self-signed.cer"
-              Export-Certificate -Cert $selfSignedCertificate -FilePath $publicCertificatePath | Out-Null
+            "OUTLOOK_SIGN_CERT_THUMBPRINT=$($certificate.Thumbprint)" >> $env:GITHUB_ENV
+            "OUTLOOK_SIGN_CERT_PUBLIC_PATH=$publicCertificatePath" >> $env:GITHUB_ENV
+            "OUTLOOK_SIGN_USE_SELF_SIGNED=true" >> $env:GITHUB_ENV
+            Write-Host "Temporary self-signed publisher certificate prepared: $($certificate.Subject)"
+          }
 
-              # Trust this temporary certificate only on the ephemeral CI runner
-              # so SignTool can perform a full Authenticode verification.
-              Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\CurrentUser\Root" | Out-Null
-              Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\CurrentUser\TrustedPublisher" | Out-Null
-            }
+      - name: Sign portable self-contained EXE
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          $exe = "artifacts/publish/OutlookTerminAssistent.exe"
+          $signArgs = @(
+            "sign",
+            "/fd", "SHA256",
+            "/d", "Outlook Termin Assistent",
+            "/du", "https://github.com/jamedegnato-kostal/OutlookTerminAssistent"
+          )
 
-            foreach ($exe in $executables) {
-              $signArgs = @(
-                "sign",
-                "/fd", "SHA256",
-                "/d", "Outlook Termin Assistent",
-                "/du", "https://github.com/jamedegnato-kostal/OutlookTerminAssistent"
-              )
-
-              if ($usingRepositoryCertificate) {
-                # A CA-issued certificate receives a trusted RFC 3161 timestamp.
-                $signArgs += @(
-                  "/tr", "http://timestamp.digicert.com",
-                  "/td", "SHA256",
-                  "/f", $certificatePath
-                )
-                if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_PASSWORD)) {
-                  $signArgs += @("/p", $env:CODE_SIGNING_CERTIFICATE_PASSWORD)
-                }
-              }
-              else {
-                $signArgs += @("/sha1", $selfSignedThumbprint, "/s", "My")
-              }
-
-              $signArgs += $exe
-              & $signTool @signArgs
-              if ($LASTEXITCODE -ne 0) {
-                throw "SignTool sign failed for $exe with exit code $LASTEXITCODE."
-              }
-
-              & $signTool verify /pa /v $exe
-              if ($LASTEXITCODE -ne 0) {
-                throw "SignTool verification failed for $exe with exit code $LASTEXITCODE."
-              }
-
-              Write-Host "Signed and verified by SignTool: $exe"
-              if (-not $usingRepositoryCertificate) {
-                Write-Host "Self-signed publisher: $($selfSignedCertificate.Subject)"
-              }
+          if ($env:OUTLOOK_SIGN_USE_SELF_SIGNED -eq "true") {
+            $signArgs += @("/sha1", $env:OUTLOOK_SIGN_CERT_THUMBPRINT, "/s", "My")
+          }
+          else {
+            $signArgs += @(
+              "/tr", "http://timestamp.digicert.com",
+              "/td", "SHA256",
+              "/f", $env:OUTLOOK_SIGN_CERTIFICATE_PATH
+            )
+            if (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)) {
+              $signArgs += @("/p", $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)
             }
           }
-          finally {
-            if (-not [string]::IsNullOrWhiteSpace($selfSignedThumbprint)) {
-              Remove-Item "Cert:\CurrentUser\Root\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
-              Remove-Item "Cert:\CurrentUser\TrustedPublisher\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
-              Remove-Item "Cert:\CurrentUser\My\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
-            }
 
-            if ($certificatePath) {
-              Remove-Item $certificatePath -Force -ErrorAction SilentlyContinue
-            }
-            if ($publicCertificatePath) {
-              Remove-Item $publicCertificatePath -Force -ErrorAction SilentlyContinue
+          $signArgs += $exe
+          & $env:OUTLOOK_SIGNTOOL_PATH @signArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool could not sign the portable EXE. Exit code: $LASTEXITCODE"
+          }
+
+      - name: Verify portable EXE signature
+        shell: pwsh
+        run: |
+          $exe = "artifacts/publish/OutlookTerminAssistent.exe"
+          & $env:OUTLOOK_SIGNTOOL_PATH verify /pa /v $exe
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool could not verify the portable EXE. Exit code: $LASTEXITCODE"
+          }
+
+      - name: Sign fast-start EXE
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          $exe = "artifacts/fast-start/OutlookTerminAssistent.exe"
+          $signArgs = @(
+            "sign",
+            "/fd", "SHA256",
+            "/d", "Outlook Termin Assistent",
+            "/du", "https://github.com/jamedegnato-kostal/OutlookTerminAssistent"
+          )
+
+          if ($env:OUTLOOK_SIGN_USE_SELF_SIGNED -eq "true") {
+            $signArgs += @("/sha1", $env:OUTLOOK_SIGN_CERT_THUMBPRINT, "/s", "My")
+          }
+          else {
+            $signArgs += @(
+              "/tr", "http://timestamp.digicert.com",
+              "/td", "SHA256",
+              "/f", $env:OUTLOOK_SIGN_CERTIFICATE_PATH
+            )
+            if (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)) {
+              $signArgs += @("/p", $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)
             }
           }
+
+          $signArgs += $exe
+          & $env:OUTLOOK_SIGNTOOL_PATH @signArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool could not sign the fast-start EXE. Exit code: $LASTEXITCODE"
+          }
+
+      - name: Verify fast-start EXE signature
+        shell: pwsh
+        run: |
+          $exe = "artifacts/fast-start/OutlookTerminAssistent.exe"
+          & $env:OUTLOOK_SIGNTOOL_PATH verify /pa /v $exe
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool could not verify the fast-start EXE. Exit code: $LASTEXITCODE"
+          }
+
+      - name: Clean up temporary signing certificate
+        if: always()
+        shell: pwsh
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERT_THUMBPRINT)) {
+            Remove-Item "Cert:\\CurrentUser\\Root\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\\CurrentUser\\TrustedPublisher\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\\CurrentUser\\My\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+          }
+
+          if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERTIFICATE_PATH)) {
+            Remove-Item $env:OUTLOOK_SIGN_CERTIFICATE_PATH -Force -ErrorAction SilentlyContinue
+          }
+
+          if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERT_PUBLIC_PATH)) {
+            Remove-Item $env:OUTLOOK_SIGN_CERT_PUBLIC_PATH -Force -ErrorAction SilentlyContinue
+          }
+
       - name: Verify single executable output
         shell: pwsh
         run: |

@@ -119,9 +119,10 @@ public partial class MainWindow : Window
         _trayIconImage = !string.IsNullOrWhiteSpace(executable)
             ? System.Drawing.Icon.ExtractAssociatedIcon(executable)
             : null;
+        _trayIconImage ??= (System.Drawing.Icon)System.Drawing.SystemIcons.Application.Clone();
         _trayIcon = new System.Windows.Forms.NotifyIcon
         {
-            Icon = _trayIconImage ?? (System.Drawing.Icon)System.Drawing.SystemIcons.Application.Clone(),
+            Icon = _trayIconImage,
             Text = "Outlook Termin Assistent",
             ContextMenuStrip = menu,
             Visible = true

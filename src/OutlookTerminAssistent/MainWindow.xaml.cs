@@ -478,8 +478,8 @@ public partial class MainWindow : Window
                 _reminderAt = _currentMeeting.StartTime - ReminderLeadTime;
             }
 
-            FooterStatusText.Text = upcoming.Count == 0
-                ? "Verbunden. In den nächsten 24 Stunden wurde kein Termin gefunden."
+            FooterStatusText.Text = _currentMeeting is null
+                ? "Verbunden. Kein weiterer nicht erledigter Termin in den nächsten 24 Stunden."
                 : "Kalender erfolgreich aktualisiert.";
             UpdateDashboard(now);
         }

@@ -87,17 +87,20 @@ jobs:
         shell: pwsh
         run: |
           $certificatePath = $env:OUTLOOK_SIGN_CERT_PUBLIC_PATH
-          & certutil.exe -user -addstore -f Root $certificatePath
-          if ($LASTEXITCODE -ne 0) {
-            throw "Could not add the temporary certificate to the CI Root store."
+          Import-Certificate -FilePath $certificatePath -CertStoreLocation "Cert:\\CurrentUser\\Root" -ErrorAction Stop | Out-Null
+          Import-Certificate -FilePath $certificatePath -CertStoreLocation "Cert:\\CurrentUser\\TrustedPublisher" -ErrorAction Stop | Out-Null
+
+          $thumbprint = $env:OUTLOOK_SIGN_CERT_THUMBPRINT
+          $trustedRoot = Get-ChildItem "Cert:\\CurrentUser\\Root" |
+            Where-Object { $_.Thumbprint -eq $thumbprint }
+          $trustedPublisher = Get-ChildItem "Cert:\\CurrentUser\\TrustedPublisher" |
+            Where-Object { $_.Thumbprint -eq $thumbprint }
+
+          if ($null -eq $trustedRoot -or $null -eq $trustedPublisher) {
+            throw "The temporary code-signing certificate could not be verified in the CurrentUser trust stores."
           }
 
-          & certutil.exe -user -addstore -f TrustedPublisher $certificatePath
-          if ($LASTEXITCODE -ne 0) {
-            throw "Could not add the temporary certificate to the CI TrustedPublisher store."
-          }
-
-          Write-Host "Temporary self-signed certificate trusted only for CI verification."
+          Write-Host "Temporary self-signed certificate trusted only for CI verification: $thumbprint"
       - name: Sign portable self-contained EXE
         shell: pwsh
         env:

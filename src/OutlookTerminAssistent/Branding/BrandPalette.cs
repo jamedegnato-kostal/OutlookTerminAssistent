@@ -20,7 +20,7 @@ internal static class BrandPalette
     public static readonly DrawingColor GrayMedium = DrawingColor.FromArgb(200, 205, 205);
     public static readonly DrawingColor GrayLight = DrawingColor.FromArgb(235, 237, 237);
 
-    // Dark neutral text is used on pale brand surfaces to preserve WCAG AA contrast.
+    // Dark neutral text is used on pale neutral surfaces to preserve WCAG AA contrast.
     public static readonly DrawingColor Text = DrawingColor.FromArgb(31, 42, 52);
     public static readonly DrawingColor MutedText = DrawingColor.FromArgb(80, 92, 102);
 

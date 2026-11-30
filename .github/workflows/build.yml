@@ -87,20 +87,17 @@ jobs:
         shell: pwsh
         run: |
           $certificatePath = $env:OUTLOOK_SIGN_CERT_PUBLIC_PATH
-          Import-Certificate -FilePath $certificatePath -CertStoreLocation "Cert:\\CurrentUser\\Root" -ErrorAction Stop | Out-Null
-          Import-Certificate -FilePath $certificatePath -CertStoreLocation "Cert:\\CurrentUser\\TrustedPublisher" -ErrorAction Stop | Out-Null
-
-          $thumbprint = $env:OUTLOOK_SIGN_CERT_THUMBPRINT
-          $trustedRoot = Get-ChildItem "Cert:\\CurrentUser\\Root" |
-            Where-Object { $_.Thumbprint -eq $thumbprint }
-          $trustedPublisher = Get-ChildItem "Cert:\\CurrentUser\\TrustedPublisher" |
-            Where-Object { $_.Thumbprint -eq $thumbprint }
-
-          if ($null -eq $trustedRoot -or $null -eq $trustedPublisher) {
-            throw "The temporary code-signing certificate could not be verified in the CurrentUser trust stores."
+          & certutil.exe -user -addstore -f Root $certificatePath
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not add the temporary certificate to the CI Root store."
           }
 
-          Write-Host "Temporary self-signed certificate trusted only for CI verification: $thumbprint"
+          & certutil.exe -user -addstore -f TrustedPublisher $certificatePath
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not add the temporary certificate to the CI TrustedPublisher store."
+          }
+
+          Write-Host "Temporary self-signed certificate trusted only for CI verification."
       - name: Sign portable self-contained EXE
         shell: pwsh
         env:
@@ -191,16 +188,14 @@ jobs:
         run: |
           $thumbprint = $env:OUTLOOK_SIGN_CERT_THUMBPRINT
           if (-not [string]::IsNullOrWhiteSpace($thumbprint)) {
-            # certutil avoids the certificate-provider UI prompt when deleting
-            # from CurrentUser Root in a non-interactive GitHub runner.
             & certutil.exe -user -delstore Root $thumbprint
             if ($LASTEXITCODE -ne 0) {
-              Write-Warning "Could not remove the temporary Root certificate (it will disappear with the ephemeral runner)."
+              Write-Warning "Could not remove temporary Root certificate; it will be discarded with the ephemeral runner."
             }
 
             & certutil.exe -user -delstore TrustedPublisher $thumbprint
             if ($LASTEXITCODE -ne 0) {
-              Write-Warning "Could not remove the temporary TrustedPublisher certificate."
+              Write-Warning "Could not remove temporary TrustedPublisher certificate."
             }
 
             Remove-Item "Cert:\\CurrentUser\\My\\$thumbprint" -Force -ErrorAction SilentlyContinue

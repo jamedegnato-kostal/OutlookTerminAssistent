@@ -18,14 +18,24 @@ internal sealed class OutlookCalendarService : IDisposable
     private readonly OutlookStaDispatcher _dispatcher = new();
     private bool _disposed;
 
-    public Task<IReadOnlyList<Meeting>> GetUpcomingMeetingsAsync(DateTime now, TimeSpan lookAhead)
+    public Task<IReadOnlyList<Meeting>> GetUpcomingMeetingsAsync(
+        DateTime now,
+        TimeSpan lookAhead,
+        IReadOnlySet<string> dismissedEntryIds,
+        string? preferredOutlookItemId)
     {
+        ArgumentNullException.ThrowIfNull(dismissedEntryIds);
+
         if (_disposed)
         {
             return Task.FromException<IReadOnlyList<Meeting>>(
                 new ObjectDisposedException(nameof(OutlookCalendarService)));
         }
 
+        // Snapshot caller-owned state before crossing to the Outlook STA thread.
+        var dismissedSnapshot = new HashSet<string>(
+            dismissedEntryIds,
+            StringComparer.OrdinalIgnoreCase);
         var culture = CultureInfo.CurrentCulture;
         var uiCulture = CultureInfo.CurrentUICulture;
 
@@ -40,7 +50,11 @@ internal sealed class OutlookCalendarService : IDisposable
                 CultureInfo.CurrentUICulture = uiCulture;
 
                 using var messageFilter = OutlookComMessageFilter.Install();
-                return GetUpcomingMeetingsCore(now, lookAhead);
+                return GetUpcomingMeetingsCore(
+                    now,
+                    lookAhead,
+                    dismissedSnapshot,
+                    preferredOutlookItemId);
             }
             finally
             {
@@ -61,7 +75,11 @@ internal sealed class OutlookCalendarService : IDisposable
         _dispatcher.Dispose();
     }
 
-    private static IReadOnlyList<Meeting> GetUpcomingMeetingsCore(DateTime now, TimeSpan lookAhead)
+    private static IReadOnlyList<Meeting> GetUpcomingMeetingsCore(
+        DateTime now,
+        TimeSpan lookAhead,
+        IReadOnlySet<string> dismissedEntryIds,
+        string? preferredOutlookItemId)
     {
         object? outlook = null;
         object? session = null;
@@ -106,7 +124,13 @@ internal sealed class OutlookCalendarService : IDisposable
             restricted = RequireOutlookObject(
                 calendarItems.Restrict(filter), "gefilterte Kalender-Terminsammlung", stage);
             dynamic matchingItems = restricted;
-            var meetings = new List<Meeting>(20);
+
+            // The UI only needs the earliest non-dismissed meeting and, when one is
+            // already selected, a refreshed copy of that same Outlook item. Avoid
+            // materializing the full calendar result or reading every appointment body.
+            Meeting? nextCandidate = null;
+            Meeting? preferredMeeting = null;
+            var needsPreferredMeeting = !string.IsNullOrWhiteSpace(preferredOutlookItemId);
 
             // Use Outlook's own collection cursor instead of Item(index). In a
             // calendar that is being synchronized, an indexed lookup can return
@@ -128,22 +152,61 @@ internal sealed class OutlookCalendarService : IDisposable
                     if (!(bool)item.AllDayEvent)
                     {
                         var start = Convert.ToDateTime(item.Start, CultureInfo.CurrentCulture);
-                        var end = Convert.ToDateTime(item.End, CultureInfo.CurrentCulture);
-                        var subject = Convert.ToString(item.Subject, CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
-                        var location = Convert.ToString(item.Location, CultureInfo.CurrentCulture) ?? string.Empty;
-                        var body = Convert.ToString(item.Body, CultureInfo.CurrentCulture) ?? string.Empty;
-                        var outlookItemId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture)
-                                            ?? $"{subject}|{start:O}";
-                        var entryId = $"{outlookItemId}|{start.Ticks}";
+                        var outlookItemId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture);
 
-                        meetings.Add(new Meeting(
-                            entryId,
-                            outlookItemId,
-                            subject,
-                            start,
-                            end,
-                            location,
-                            MeetingLinkExtractor.Extract(body)));
+                        // EntryID should normally be present. Keep the old fallback for
+                        // unusual Outlook providers, accepting one extra Subject read there.
+                        if (string.IsNullOrWhiteSpace(outlookItemId))
+                        {
+                            var fallbackSubject = Convert.ToString(
+                                item.Subject,
+                                CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
+                            outlookItemId = $"{fallbackSubject}|{start:O}";
+                        }
+
+                        var entryId = $"{outlookItemId}|{start.Ticks}";
+                        var isPreferred = needsPreferredMeeting &&
+                                          string.Equals(
+                                              outlookItemId,
+                                              preferredOutlookItemId,
+                                              StringComparison.OrdinalIgnoreCase);
+                        var isNextCandidate = nextCandidate is null &&
+                                              !dismissedEntryIds.Contains(entryId);
+
+                        if (isPreferred || isNextCandidate)
+                        {
+                            // Body is the potentially large property. Read it only for
+                            // the one or two records that the reminder scheduler needs.
+                            var end = Convert.ToDateTime(item.End, CultureInfo.CurrentCulture);
+                            var subject = Convert.ToString(
+                                item.Subject,
+                                CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
+                            var location = Convert.ToString(
+                                item.Location,
+                                CultureInfo.CurrentCulture) ?? string.Empty;
+                            var body = Convert.ToString(
+                                item.Body,
+                                CultureInfo.CurrentCulture) ?? string.Empty;
+
+                            var meeting = new Meeting(
+                                entryId,
+                                outlookItemId,
+                                subject,
+                                start,
+                                end,
+                                location,
+                                MeetingLinkExtractor.Extract(body));
+
+                            if (isNextCandidate)
+                            {
+                                nextCandidate = meeting;
+                            }
+
+                            if (isPreferred)
+                            {
+                                preferredMeeting = meeting;
+                            }
+                        }
                     }
                 }
                 catch (COMException ex) when (!OutlookComMessageFilter.IsTransient(ex))
@@ -160,6 +223,15 @@ internal sealed class OutlookCalendarService : IDisposable
                     ReleaseComObject(appointment);
                 }
 
+                // Items are sorted by Start ascending, so the first non-dismissed
+                // record is the next alarm candidate. Continue only to refresh the
+                // currently selected Outlook item, if it is a different record.
+                if (nextCandidate is not null &&
+                    (!needsPreferredMeeting || preferredMeeting is not null))
+                {
+                    break;
+                }
+
                 if (index >= MaximumItemsToRead)
                 {
                     break;
@@ -169,7 +241,22 @@ internal sealed class OutlookCalendarService : IDisposable
                 appointment = matchingItems.GetNext();
             }
 
-            return meetings.OrderBy(meeting => meeting.StartTime).ToArray();
+            var result = new List<Meeting>(2);
+            if (nextCandidate is not null)
+            {
+                result.Add(nextCandidate);
+            }
+
+            if (preferredMeeting is not null &&
+                !string.Equals(
+                    preferredMeeting.EntryId,
+                    nextCandidate?.EntryId,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                result.Add(preferredMeeting);
+            }
+
+            return result;
         }
         catch (RuntimeBinderException ex)
         {

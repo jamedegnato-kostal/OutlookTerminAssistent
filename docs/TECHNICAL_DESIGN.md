@@ -23,7 +23,8 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 - Liest den Standardkalender.
 - Sucht Termine im nächsten 24-Stunden-Fenster; laufende Termine der letzten drei Minuten werden beim Scan mit berücksichtigt.
 - Datumsfilter werden in lokalem Windows-Datums-/Zeitformat an Outlook übergeben.
-- Sortiert nach Startzeit und verarbeitet bis zu 200 Treffer.
+- Sortiert nach Startzeit und begrenzt die Traversierung auf maximal 200 Einträge pro Scan.
+- Der Scheduler materialisiert nur den frühesten nicht erledigten Termin und – falls erforderlich – den zuvor überwachten Outlook-Eintrag. Der Terminkörper (`Body`) und der Meeting-Link werden nur für diese maximal zwei Termine gelesen, nicht für jeden Kalendereintrag.
 - Kalender-Scan alle 15 Sekunden; parallele Scans werden verhindert.
 - COM-Fehler zeigen Verbindungsschritt, HRESULT-Code und eine passende Handlungsanweisung. Unerwartete Ausnahmen werden im Hauptfenster mit Fehlertyp, Meldung, HRESULT und bis zu drei Ebenen innerer Ausnahmen dargestellt; auch bei leerer Ausnahmemeldung bleibt der Fehlertyp sichtbar.
 - Vor dem Lesen wird geprüft, ob `OUTLOOK.EXE` läuft. Die Verbindung zur Running Object Table (ROT) wiederholt `MK_E_UNAVAILABLE` bis zu acht Sekunden, da Office die laufende COM-Instanz verzögert registrieren kann.

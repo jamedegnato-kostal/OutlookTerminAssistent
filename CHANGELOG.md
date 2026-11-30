@@ -4,7 +4,11 @@ Alle für Anwender relevanten Änderungen werden hier nach Version dokumentiert.
 
 ## Unreleased
 
-Noch keine veröffentlichten Änderungen.
+### Performance
+- Kalender-Scans lesen Terminkörper und Meeting-Links nur noch für den nächsten nicht erledigten Termin und den aktuell überwachten Termin.
+- Im Tray-Hintergrundbetrieb werden keine unsichtbaren Dashboard-Elemente sekündlich aktualisiert.
+- Countdown-Farben werden als eingefrorene WPF-Ressourcen wiederverwendet; Overlay-Status wird nur beim Wechsel zwischen bevorstehendem und überfälligem Termin geändert.
+
 
 ## 0.7.0 – 2026-11-30
 

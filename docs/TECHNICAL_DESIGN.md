@@ -9,7 +9,9 @@
 - Ziel: Windows 10/11 x64 und klassisches Outlook für Windows
 - Nicht unterstützt: neues Outlook für Windows und Outlook im Browser
 
-Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. Sie bindet sich an die in der Windows Running Object Table registrierte Instanz von `Outlook.Application`.
+Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil.
+Sie bindet sich an die in der Windows Running Object Table registrierte Instanz
+von `Outlook.Application`.
 
 ## Architektur
 
@@ -92,14 +94,23 @@ Gespeichert werden:
 Der optionale Windows-Autostart verwendet den benutzerbezogenen Registry-Pfad
 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` und benötigt keine Administratorrechte.
 
-Die KOSTAL-Edition schreibt die Einstellungen zunächst in eine temporäre Datei im selben Verzeichnis und ersetzt anschließend die Zieldatei. Damit wird ein teilweise geschriebener JSON-Zustand bei einem Prozessabbruch vermieden. Ein versioniertes Konfigurationsschema und automatische Migrationen sind noch offen.
+Die KOSTAL-Ausgabe schreibt die Einstellungen zunächst in eine temporäre
+Datei im selben Verzeichnis und ersetzt anschließend die Zieldatei. Damit wird
+ein teilweise geschriebener JSON-Zustand bei einem Prozessabbruch vermieden.
+Ein versioniertes Konfigurationsschema und automatische Migrationen sind noch
+offen.
 
-Die KOSTAL-Edition verwendet eine editionsspezifische lokale Mutex-Sperre
-`Local\\OutlookTerminAssistent.KostalEdition`. Ein zweiter Start zeigt einen Hinweis an und beendet den zusätzlichen Prozess, damit keine doppelten Countdown- und Alarmprozesse entstehen. Der Mutex-Name ist von der allgemeinen Ausgabe getrennt.
+Die App verwendet eine lokale Mutex-Sperre
+`Local\\OutlookTerminAssistent.KostalEdition`. Ein zweiter Start zeigt einen
+Hinweis an und beendet den zusätzlichen Prozess, damit keine doppelten
+Countdown- und Alarmprozesse entstehen.
 
-## KOSTAL-Edition – visuelles System
+## KOSTAL-Edition – visuelles System in main
 
-Die allgemeine Ausgabe auf `main` bleibt unverändert. Die KOSTAL-Variante wird getrennt auf `brand/kostal-edition` geführt.
+Die KOSTAL-Farbgestaltung und das eigenständige Kalender-Symbol wurden in PR
+#23 geprüft und am 30. November 2026 nach `main` gemergt. Die vor dem Branding
+veröffentlichte Release-Version `v0.8.0` bleibt unverändert und enthält diese
+visuellen Änderungen nicht.
 
 | Farbe | HEX | Verwendung |
 |---|---:|---|
@@ -114,10 +125,11 @@ Die allgemeine Ausgabe auf `main` bleibt unverändert. Die KOSTAL-Variante wird 
 Für kleine Texte werden kontraststarke neutrale Textfarben verwendet:
 `#1F2A34` und `#505C66`. Weißer Text auf KOSTAL-Blau dunkel erreicht
 4,89:1 Kontrast. Die Farb- und Kontrastregeln sind in
-[docs/KOSTAL_BRAND.md](KOSTAL_BRAND.md) dokumentiert.
+[KOSTAL_BRAND.md](KOSTAL_BRAND.md) dokumentiert.
 
 Das App-Symbol ist ein eigenständiges Kalender-Symbol in dieser Farbpalette;
-es verwendet kein offizielles KOSTAL-Unternehmenslogo.
+es verwendet kein offizielles KOSTAL-Unternehmenslogo und stellt keine
+offizielle Freigabe oder Unterstützung durch KOSTAL dar.
 
 ## Build und Verteilung
 
@@ -126,7 +138,7 @@ es verwendet kein offizielles KOSTAL-Unternehmenslogo.
 - Self-contained-Ausgabe enthält die .NET-Laufzeit.
 - CI baut beide Varianten, signiert sie und prüft die Authenticode-Signaturen.
 - Ohne öffentlich vertrauenswürdiges Zertifikat kann Windows weiterhin „Unbekannter Herausgeber“ bzw. eine SmartScreen-Warnung anzeigen.
-- Die KOSTAL-Edition besitzt derzeit noch keinen eigenen veröffentlichten Release. Der allgemeine Release `v0.8.0` auf `main` enthält das KOSTAL-Branding nicht.
+- Der Release `v0.8.0` bleibt der vorherige Stand ohne KOSTAL-Branding. Ein neuer KOSTAL-Release erfordert noch praktische Tests mit klassischem Outlook, mehreren Monitoren und DPI-Skalierung.
 
 ## Bekannte Einschränkungen und nächste technische Schritte
 
@@ -138,4 +150,6 @@ es verwendet kein offizielles KOSTAL-Unternehmenslogo.
 6. Standby/Wiederaufnahme, Uhrzeitänderung und lange Synchronisationsunterbrechungen benötigen Tests auf Zielgeräten.
 7. Monitorwechsel, unterschiedliche DPI-Skalierung und Fokusverhalten müssen auf realer Windows-Hardware geprüft werden.
 
-Ein erfolgreicher CI-Build belegt Kompilierung, Publish und Signaturprüfung. Er belegt ausdrücklich keinen erfolgreichen Outlook-COM-Laufzeittest auf einem bestimmten Benutzer-PC.
+Ein erfolgreicher CI-Build belegt Kompilierung, Publish und Signaturprüfung. Er
+belegt ausdrücklich keinen erfolgreichen Outlook-COM-Laufzeittest auf einem
+bestimmten Benutzer-PC.

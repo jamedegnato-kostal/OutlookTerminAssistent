@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+  <title id="title">Outlook Termin Assistent</title>
+  <desc id="desc">Grünes, modernes Banner mit Kalender- und Countdown-Symbolik.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071b13"/>
+      <stop offset=".55" stop-color="#0b3020"/>
+      <stop offset="1" stop-color="#145c35"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".045"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a7f36a"/>
+      <stop offset="1" stop-color="#36c978"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="520" rx="34" fill="url(#bg)"/>
+  <circle cx="1330" cy="85" r="220" fill="#42db83" opacity=".12" filter="url(#shadow)"/>
+  <circle cx="1480" cy="450" r="250" fill="#a7f36a" opacity=".08" filter="url(#shadow)"/>
+  <path d="M0 390 C360 300 560 570 930 410 S1370 270 1600 350 V520 H0Z" fill="#ffffff" opacity=".025"/>
+  <g transform="translate(1040 82)">
+    <rect x="0" y="0" width="360" height="350" rx="38" fill="url(#glass)" stroke="#b8ffd2" stroke-opacity=".28" stroke-width="2"/>
+    <rect x="42" y="48" width="276" height="250" rx="24" fill="#071b13" fill-opacity=".72" stroke="#8be6ac" stroke-opacity=".28"/>
+    <path d="M42 110 H318" stroke="#8be6ac" stroke-opacity=".25" stroke-width="2"/>
+    <rect x="78" y="28" width="18" height="42" rx="9" fill="#a7f36a"/>
+    <rect x="264" y="28" width="18" height="42" rx="9" fill="#a7f36a"/>
+    <g fill="#d9ffe5" opacity=".8">
+      <rect x="78" y="142" width="38" height="34" rx="8"/><rect x="136" y="142" width="38" height="34" rx="8"/><rect x="194" y="142" width="38" height="34" rx="8"/><rect x="252" y="142" width="38" height="34" rx="8"/>
+      <rect x="78" y="194" width="38" height="34" rx="8"/><rect x="136" y="194" width="38" height="34" rx="8"/><rect x="194" y="194" width="38" height="34" rx="8"/><rect x="252" y="194" width="38" height="34" rx="8"/>
+    </g>
+    <rect x="194" y="194" width="38" height="34" rx="8" fill="url(#accent)"/>
+    <circle cx="270" cy="278" r="64" fill="#0b3020" stroke="#a7f36a" stroke-width="8"/>
+    <path d="M270 236 V280 L299 296" fill="none" stroke="#d9ffe5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="270" cy="278" r="7" fill="#a7f36a"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="112" y="170" fill="#a7f36a" font-size="24" font-weight="700" letter-spacing="5">WINDOWS · OUTLOOK · MEETING FOCUS</text>
+    <text x="108" y="265" fill="#f3fff6" font-size="76" font-weight="750">Outlook Termin</text>
+    <text x="108" y="350" fill="#f3fff6" font-size="76" font-weight="750">Assistent</text>
+    <text x="112" y="415" fill="#c6e8d1" font-size="27">Wichtige Besprechungen. Im Blick. Zur richtigen Zeit.</text>
+    <rect x="112" y="452" width="172" height="5" rx="2.5" fill="url(#accent)"/>
+  </g>
+</svg>

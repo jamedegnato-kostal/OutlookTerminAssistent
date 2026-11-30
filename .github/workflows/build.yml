@@ -26,7 +26,7 @@ jobs:
 
       - name: Publish fast-start single EXE (requires .NET 10 Desktop Runtime)
         run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/fast-start
-      - name: Sign executable if a certificate is configured
+      - name: Sign executables as Jeff Amedegnato
         shell: pwsh
         env:
           CODE_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
@@ -36,41 +36,77 @@ jobs:
             "artifacts/publish/OutlookTerminAssistent.exe",
             "artifacts/fast-start/OutlookTerminAssistent.exe"
           )
-          if ([string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_BASE64)) {
-            Write-Host "No code-signing certificate configured; both builds will remain unsigned."
-            exit 0
+
+          $sdkRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits/10/bin"
+          $signTool = Get-ChildItem $sdkRoot -Filter signtool.exe -Recurse |
+            Where-Object { $_.FullName -match "\\x64\\signtool\.exe$" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+
+          if ([string]::IsNullOrWhiteSpace($signTool)) {
+            throw "Windows SDK SignTool was not found."
           }
 
-          $certificatePath = Join-Path $env:RUNNER_TEMP "outlook-termin-assistent-signing.pfx"
-          [System.IO.File]::WriteAllBytes(
-            $certificatePath,
-            [Convert]::FromBase64String($env:CODE_SIGNING_CERTIFICATE_BASE64)
-          )
+          $certificatePath = $null
+          $publicCertificatePath = $null
+          $selfSignedCertificate = $null
+          $selfSignedThumbprint = $null
+          $usingRepositoryCertificate = -not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_BASE64)
 
           try {
-            $sdkRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits/10/bin"
-            $signTool = Get-ChildItem $sdkRoot -Filter signtool.exe -Recurse |
-              Where-Object { $_.FullName -match "\\x64\\signtool\.exe$" } |
-              Sort-Object FullName -Descending |
-              Select-Object -First 1 -ExpandProperty FullName
+            if ($usingRepositoryCertificate) {
+              Write-Host "Using the repository-provided code-signing certificate."
+              $certificatePath = Join-Path $env:RUNNER_TEMP "outlook-termin-assistent-signing.pfx"
+              [System.IO.File]::WriteAllBytes(
+                $certificatePath,
+                [Convert]::FromBase64String($env:CODE_SIGNING_CERTIFICATE_BASE64)
+              )
+            }
+            else {
+              Write-Host "Creating a temporary self-signed Code Signing certificate: Jeff Amedegnato."
+              Write-Warning "This is a self-declared name, not a CA-verified identity. Windows machines that do not trust this certificate may still show Unknown Publisher or a SmartScreen warning."
 
-            if ([string]::IsNullOrWhiteSpace($signTool)) {
-              throw "Windows SDK SignTool was not found."
+              $selfSignedCertificate = New-SelfSignedCertificate `
+                -Type CodeSigningCert `
+                -Subject "CN=Jeff Amedegnato" `
+                -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
+                -CertStoreLocation "Cert:\\CurrentUser\\My" `
+                -KeyAlgorithm RSA `
+                -KeyLength 3072 `
+                -HashAlgorithm SHA256 `
+                -NotAfter (Get-Date).AddYears(5)
+
+              $selfSignedThumbprint = $selfSignedCertificate.Thumbprint
+              $publicCertificatePath = Join-Path $env:RUNNER_TEMP "jeff-amedegnato-self-signed.cer"
+              Export-Certificate -Cert $selfSignedCertificate -FilePath $publicCertificatePath | Out-Null
+
+              # Trust this temporary certificate only on the ephemeral CI runner
+              # so SignTool can perform a full Authenticode verification.
+              Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\\CurrentUser\\Root" | Out-Null
+              Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\\CurrentUser\\TrustedPublisher" | Out-Null
             }
 
             foreach ($exe in $executables) {
               $signArgs = @(
                 "sign",
-                "/f", $certificatePath,
                 "/fd", "SHA256",
                 "/tr", "http://timestamp.digicert.com",
-                "/td", "SHA256"
+                "/td", "SHA256",
+                "/d", "Outlook Termin Assistent",
+                "/du", "https://github.com/jamedegnato-kostal/OutlookTerminAssistent"
               )
-              if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_PASSWORD)) {
-                $signArgs += @("/p", $env:CODE_SIGNING_CERTIFICATE_PASSWORD)
-              }
-              $signArgs += $exe
 
+              if ($usingRepositoryCertificate) {
+                $signArgs += @("/f", $certificatePath)
+                if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_PASSWORD)) {
+                  $signArgs += @("/p", $env:CODE_SIGNING_CERTIFICATE_PASSWORD)
+                }
+              }
+              else {
+                $signArgs += @("/sha1", $selfSignedThumbprint, "/s", "My")
+              }
+
+              $signArgs += $exe
               & $signTool @signArgs
               if ($LASTEXITCODE -ne 0) {
                 throw "SignTool sign failed for $exe with exit code $LASTEXITCODE."
@@ -80,10 +116,35 @@ jobs:
               if ($LASTEXITCODE -ne 0) {
                 throw "SignTool verification failed for $exe with exit code $LASTEXITCODE."
               }
+
+              $signature = Get-AuthenticodeSignature -FilePath $exe
+              if ($signature.Status -ne "Valid") {
+                throw "Authenticode signature status for $exe is $($signature.Status)."
+              }
+              if (-not $usingRepositoryCertificate -and
+                  $signature.SignerCertificate.Subject -notlike "*CN=Jeff Amedegnato*") {
+                throw "Unexpected self-signed publisher: $($signature.SignerCertificate.Subject)"
+              }
+
+              Write-Host "Signed and verified: $exe"
+              if (-not $usingRepositoryCertificate) {
+                Write-Host "Self-signed publisher: $($signature.SignerCertificate.Subject)"
+              }
             }
           }
           finally {
-            Remove-Item $certificatePath -Force -ErrorAction SilentlyContinue
+            if (-not [string]::IsNullOrWhiteSpace($selfSignedThumbprint)) {
+              Remove-Item "Cert:\\CurrentUser\\Root\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\\CurrentUser\\TrustedPublisher\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\\CurrentUser\\My\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+            }
+
+            if ($certificatePath) {
+              Remove-Item $certificatePath -Force -ErrorAction SilentlyContinue
+            }
+            if ($publicCertificatePath) {
+              Remove-Item $publicCertificatePath -Force -ErrorAction SilentlyContinue
+            }
           }
       - name: Verify single executable output
         shell: pwsh

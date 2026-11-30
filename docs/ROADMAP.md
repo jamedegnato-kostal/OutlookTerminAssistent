@@ -1,6 +1,6 @@
 # Roadmap – Outlook Termin Assistent
 
-## Bereits umgesetzt (Basis v0.8.0)
+## Bereits umgesetzt (Basis v0.8.0 plus KOSTAL-Branding in main)
 
 - [x] Eigenständiges Repository und klare technische Abgrenzung zum Inspirationsprojekt
 - [x] C#/.NET 10 Windows-Anwendung mit WPF-Dashboard und WinForms-Overlays
@@ -16,9 +16,12 @@
 - [x] Lokale Benutzereinstellungen unter `%LOCALAPPDATA%\\OutlookTerminAssistent\\settings.json`
 - [x] Zwei Windows-x64-Einzel-EXE-Varianten: Fast-Start mit .NET 10 Desktop Runtime und self-contained
 - [x] CI-Build, Authenticode-Signierung und Signaturprüfung
-- [x] KOSTAL-Edition auf separatem Branch mit Blau/Grau-Design, eigenem Kalender-Icon und Kontrastregeln
-- [x] KOSTAL-spezifische Ein-Instanz-Sperre gegen doppelte Countdown- und Alarmprozesse
-- [x] Atomare Speicherung der Benutzereinstellungen in der KOSTAL-Edition
+- [x] KOSTAL-Blau/Grau-Farbgestaltung in WPF-Dashboard, WinForms-Alarm und Mehrmonitor-Dimmer
+- [x] Eigenständiges KOSTAL-farbenes Kalender-App-Icon ohne Unternehmenslogo
+- [x] Tastatur-Fokuszustände, Kontrastregeln und Mindesthöhen für Hauptaktionen verbessert
+- [x] Ein-Instanz-Sperre gegen doppelte Countdown- und Alarmprozesse
+- [x] Atomare Speicherung der Benutzereinstellungen
+- [x] KOSTAL-Änderungen in PR #23 geprüft und am 30.11.2026 nach main gemergt
 
 ## Priorität 1 – Stabilität auf echten Zielgeräten
 
@@ -57,10 +60,18 @@ Vor einer größeren Erweiterung sollte die Kernlogik ohne laufendes Outlook tes
 - [ ] Updatekonzept mit nachvollziehbarem Rollback
 - [ ] Konfigurationsschema versionieren und Migrationen bereitstellen
 
-## KOSTAL-Edition – getrennte Auslieferung
+## Nächster Release-Schritt
 
-Die KOSTAL-Farbvariante bleibt auf `brand/kostal-edition`; die allgemeine Ausgabe auf `main` wird nicht automatisch umgestaltet. Ein eigener Release wird erst nach Windows-CI und praktischem Outlook-/Mehrmonitor-Test erstellt.
+Die KOSTAL-Farbgestaltung ist bereits Bestandteil von `main`. Der bestehende
+Release `v0.8.0` bleibt unverändert. Ein eigener neuer Release wird erst
+erstellt, wenn der Push-Build auf `main` erfolgreich abgeschlossen ist und
+praktische Outlook-, Mehrmonitor- und DPI-Tests durchgeführt wurden.
 
 ## Abnahmekriterium für das Kernziel
 
-Ein Termin wird zuverlässig erkannt. Im Mehrbildschirm-Modus erscheinen synchronisierte Alarmfenster auf allen normalen Desktop-Monitoren. Normale Klicks auf die abgedeckten Anwendungen werden abgefangen. Wenn Windows eine Fokusübernahme blockiert oder eine geschützte Systemoberfläche Vorrang hat, werden die Grenzen respektiert und Fallbacks ausgelöst. Der Benutzer kann jederzeit den Notausstieg verwenden oder bewusst teilnehmen bzw. snoozen.
+Ein Termin wird zuverlässig erkannt. Im Mehrbildschirm-Modus erscheinen
+synchronisierte Alarmfenster auf allen normalen Desktop-Monitoren. Normale
+Klicks auf die abgedeckten Anwendungen werden abgefangen. Wenn Windows eine
+Fokusübernahme blockiert oder eine geschützte Systemoberfläche Vorrang hat,
+werden die Grenzen respektiert und Fallbacks ausgelöst. Der Benutzer kann
+jederzeit den Notausstieg verwenden oder bewusst teilnehmen bzw. snoozen.

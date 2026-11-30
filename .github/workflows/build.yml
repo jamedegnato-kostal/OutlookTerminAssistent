@@ -10,6 +10,9 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+      WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,7 +69,7 @@ jobs:
             -Type CodeSigningCert `
             -Subject "CN=Jeff Amedegnato" `
             -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
-            -CertStoreLocation "Cert:\\CurrentUser\\My" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
             -KeyAlgorithm RSA `
             -KeyLength 2048 `
             -HashAlgorithm SHA256 `
@@ -84,12 +87,12 @@ jobs:
         shell: pwsh
         run: |
           $certificatePath = $env:OUTLOOK_SIGN_CERT_PUBLIC_PATH
-          & certutil.exe -addstore -f Root $certificatePath
+          & certutil.exe -user -addstore -f Root $certificatePath
           if ($LASTEXITCODE -ne 0) {
             throw "Could not add the temporary certificate to the CI Root store."
           }
 
-          & certutil.exe -addstore -f TrustedPublisher $certificatePath
+          & certutil.exe -user -addstore -f TrustedPublisher $certificatePath
           if ($LASTEXITCODE -ne 0) {
             throw "Could not add the temporary certificate to the CI TrustedPublisher store."
           }

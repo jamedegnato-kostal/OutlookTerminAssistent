@@ -2,9 +2,22 @@
 
 Alle für Anwender relevanten Änderungen werden hier nach Version dokumentiert. Interne Refactorings und reine Repository-Wartung werden nur aufgenommen, wenn sie das Nutzungsverhalten beeinflussen.
 
-## Unreleased
+## Unreleased – KOSTAL Edition
 
-Noch keine veröffentlichten Änderungen.
+### Branding und Bedienung
+- KOSTAL-Blau und Grauabstufungen in Hauptfenster, Countdown, Meeting-Overlay und Mehrmonitor-Dimmer übernommen.
+- Eigenständiges Kalender-App-Symbol in der KOSTAL-Farbpalette ergänzt; kein offizielles KOSTAL-Unternehmenslogo.
+- Tastatur-Fokuszustände, Farbkontrast und Mindestgrößen der Hauptaktionen verbessert.
+
+### Stabilität
+- Benutzereinstellungen werden über eine temporäre Datei atomar gespeichert.
+- Zweiter Prozess derselben KOSTAL-Ausgabe wird durch eine lokale Mutex-Sperre abgefangen, um doppelte Alarme zu verhindern.
+
+### Status
+- PR #23 am 30.11.2026 nach `main` gemergt.
+- Windows-CI auf dem PR-Kopfstand erfolgreich: Restore, Build, beide Publish-Varianten, Signierung, Signaturprüfung und Einzel-EXE-Prüfung.
+- Praktischer Outlook-/Mehrmonitor-/DPI-Test auf dem Zielgerät noch ausstehend.
+- Der veröffentlichte Release `v0.8.0` bleibt unverändert und enthält das KOSTAL-Branding nicht.
 
 ## 0.8.0 – 2026-11-30
 

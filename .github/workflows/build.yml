@@ -15,6 +15,7 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      - "tests/**"
       - "*.sln"
       - "Directory.*"
       - "global.json"
@@ -24,6 +25,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "tests/**"
       - "*.sln"
       - "Directory.*"
       - "global.json"
@@ -60,7 +62,11 @@ jobs:
         run: |
           $project = Get-Content "src/OutlookTerminAssistent/OutlookTerminAssistent.csproj" -Raw
           $match = [regex]::Match($project, '<Version>([^<]+)</Version>')
-          if (-not $match.Success -or $match.Groups[1].Value -notmatch '^\d+\.\d+\.\d+      - name: Publish portable self-contained single EXE
+          if (-not $match.Success -or $match.Groups[1].Value -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Could not read a valid application version from the project file."
+          }
+          "value=$($match.Groups[1].Value)" >> $env:GITHUB_OUTPUT
+
         run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/publish
 
       - name: Publish fast-start single EXE (requires .NET 10 Desktop Runtime)

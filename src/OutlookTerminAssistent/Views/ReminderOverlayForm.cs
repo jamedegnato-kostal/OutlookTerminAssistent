@@ -30,7 +30,8 @@ internal sealed class ReminderOverlayForm : Form
         Action snooze1,
         Action snooze5,
         Action dismiss,
-        Action emergencyExit)
+        Action emergencyExit,
+        bool emergencyHotKeyAvailable)
     {
         _meeting = meeting;
         _join = join;
@@ -205,7 +206,9 @@ internal sealed class ReminderOverlayForm : Form
             Color.FromArgb(131, 148, 136),
             new Rectangle(34, _contentPanel.Height - 36, _contentPanel.Width - 300, 18));
 
-        const string emergencyText = "Notausstieg  ·  Strg + Shift + T";
+        var emergencyText = emergencyHotKeyAvailable
+            ? "Notausstieg  ·  Strg + Shift + T"
+            : "Notausstieg";
         var emergencyLink = new LinkLabel
         {
             Text = emergencyText,

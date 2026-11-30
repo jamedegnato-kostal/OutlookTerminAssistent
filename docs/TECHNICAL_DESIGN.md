@@ -55,9 +55,11 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 
 ## Bedienung und Notausstieg
 - Testalarm über das Hauptfenster.
-- Sichtbarer Button NOTAUSSTIEG auf jedem Overlay.
-- Globale Tastenkombination: Strg + Shift + F12.
-- Die Anwendung registriert nur diese einzelne Tastenkombination. Sie installiert keinen globalen Low-Level-Tastatur- oder Maushook.
+- Dezenter, kleiner Textlink „Notausstieg“ am unteren Rand jedes Alarmfensters.
+- Globale Tastenkombination: Strg + Shift + T.
+- Die Tastenkombination wird nur während eines aktiven Alarms registriert und nach Snooze, Bestätigung oder Notausstieg wieder freigegeben.
+- Ist die Tastenkombination bereits belegt, bleibt der anklickbare Textlink verfügbar.
+- Die Anwendung installiert keinen globalen Low-Level-Tastatur- oder Maushook.
 
 ## Windows-Build – einzelne EXE
 - Windows-x64, self-contained, PublishSingleFile.

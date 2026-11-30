@@ -48,6 +48,10 @@ Die Benutzereinstellungen liegen in:
 
 Der Autostart-Eintrag ist benutzerbezogen und benötigt keine Administratorrechte. Er kann jederzeit über das Tray-Kontextmenü entfernt werden.
 
+In der getrennten KOSTAL-Edition werden die Einstellungen über eine temporäre Datei im selben Verzeichnis gespeichert und anschließend atomar ersetzt. Das schützt vor einer teilweise geschriebenen JSON-Datei bei einem Prozessabbruch. Ein fehlerhaftes oder nicht lesbares Settings-JSON führt derzeit weiterhin zu Standardwerten; Backup und Schema-Migration sind noch offen.
+
+Die KOSTAL-Edition verwendet außerdem einen eigenen lokalen Mutex. Wird dieselbe Edition ein zweites Mal gestartet, erscheint ein Hinweis und der zweite Prozess wird beendet. Dadurch können nicht zwei Instanzen parallel dieselbe Kalendererinnerung auslösen.
+
 ## Konfigurierbare Erinnerung
 
 Die Erinnerung vor einem Meeting kann auf 1, 2, 5, 10, 15 oder 30 Minuten gesetzt werden. Die Auswahl wird in `%LOCALAPPDATA%\\OutlookTerminAssistent\\settings.json` gespeichert und nach einem Neustart wiederhergestellt. Eine Änderung während ein Meeting überwacht wird, berechnet den Erinnerungszeitpunkt neu; ein bereits laufender Alarm wird nicht zurückgesetzt.

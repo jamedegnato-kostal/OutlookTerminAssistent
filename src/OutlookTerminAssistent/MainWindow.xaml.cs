@@ -370,7 +370,7 @@ public partial class MainWindow : Window
                 _nextFocusAttemptAt = now.Add(FocusRetryInterval);
             }
 
-            CountdownText.Text = FormatCountdown(_currentMeeting.StartTime - now);
+            UpdateCountdownDisplay(_currentMeeting.StartTime - now);
             return;
         }
 
@@ -474,7 +474,7 @@ public partial class MainWindow : Window
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
             NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
-            CountdownText.Text = "Warte auf Kalenderverbindung …";
+            SetCountdownUnavailable("WARTE AUF OUTLOOK");
             FooterStatusText.Text = "Outlook prüfen und anschließend erneut aktualisieren.";
             if (notifyBackground)
             {
@@ -489,7 +489,7 @@ public partial class MainWindow : Window
             OutlookStatusText.Text = "Kalenderfehler";
             NextMeetingText.Text = "Unerwarteter Kalenderfehler";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
-            CountdownText.Text = "Fehlerdetails siehe links";
+            SetCountdownUnavailable("KALENDERFEHLER");
             FooterStatusText.Text = $"Fehler: {ex.GetType().Name} · HRESULT 0x{ex.HResult:X8}";
             if (notifyBackground)
             {
@@ -638,7 +638,7 @@ public partial class MainWindow : Window
         {
             NextMeetingText.Text = "Kein bevorstehender Termin";
             MeetingDetailsText.Text = "Outlook ist verbunden. Der Assistent prüft die kommenden 24 Stunden automatisch.";
-            CountdownText.Text = "Bereit";
+            SetCountdownUnavailable("BEREIT FÜR DEN NÄCHSTEN TERMIN");
             return;
         }
 
@@ -646,7 +646,7 @@ public partial class MainWindow : Window
         MeetingDetailsText.Text =
             $"{_currentMeeting.StartTime:dddd, dd. MMMM yyyy · HH:mm}  ·  {_currentMeeting.Location}".TrimEnd(' ', '·');
 
-        CountdownText.Text = FormatCountdown(_currentMeeting.StartTime - now);
+        UpdateCountdownDisplay(_currentMeeting.StartTime - now);
     }
 
     private static string FormatExceptionDetails(Exception exception)
@@ -679,11 +679,29 @@ public partial class MainWindow : Window
         return string.Join(Environment.NewLine, details);
     }
 
+    private void UpdateCountdownDisplay(TimeSpan remaining)
+    {
+        var overdue = remaining.TotalSeconds < 0;
+        CountdownText.Text = FormatCountdown(remaining);
+        CountdownStateText.Text = overdue ? "ÜBERFÄLLIG" : "BIS ZUM MEETING";
+        CountdownText.Foreground = new SolidColorBrush(
+            overdue ? Color.FromRgb(164, 86, 63) : Color.FromRgb(38, 119, 70));
+        CountdownStateText.Foreground = new SolidColorBrush(
+            overdue ? Color.FromRgb(164, 86, 63) : Color.FromRgb(102, 129, 111));
+    }
+
+    private void SetCountdownUnavailable(string status)
+    {
+        CountdownText.Text = "--:--";
+        CountdownStateText.Text = status;
+        CountdownText.Foreground = new SolidColorBrush(Color.FromRgb(123, 143, 128));
+        CountdownStateText.Foreground = new SolidColorBrush(Color.FromRgb(123, 143, 128));
+    }
+
     private static string FormatCountdown(TimeSpan remaining)
     {
-        var prefix = remaining.TotalSeconds >= 0 ? "Beginn in " : "Überfällig um ";
         var totalSeconds = Math.Abs((int)remaining.TotalSeconds);
-        return $"{prefix}{totalSeconds / 60:00}:{totalSeconds % 60:00}";
+        return $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
     }
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)

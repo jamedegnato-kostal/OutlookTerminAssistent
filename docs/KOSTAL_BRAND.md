@@ -54,6 +54,9 @@ verwenden dunkle neutrale Schrift.
 
 ## Umgesetzte Bereiche
 
+Die weiße Overlay-Inhaltsfläche ist als eigener Token `KostalPalette.Surface` in
+`#FFFFFF` definiert, damit alle verwendeten Oberflächen zentral benannt sind.
+
 - WPF-Hauptfenster: KOSTAL-Blau/Grau, helle neutrale Karten und sichtbare
   Tastatur-Fokusrahmen.
 - WinForms-Meeting-Overlay: dieselbe Palette und dieselbe Text-Hierarchie.

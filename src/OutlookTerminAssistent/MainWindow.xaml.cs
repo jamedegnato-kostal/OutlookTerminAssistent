@@ -408,7 +408,7 @@ public partial class MainWindow : Window
             var upcoming = await calendar.GetUpcomingMeetingsAsync(now, TimeSpan.FromHours(24));
             _calendarErrorActive = false;
 
-            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(47, 140, 82));
+            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.System.Windows.Media.Color.FromRgb(47, 140, 82));
             OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
 
             var nextCandidate = upcoming.FirstOrDefault(meeting =>
@@ -470,7 +470,7 @@ public partial class MainWindow : Window
         {
             var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
-            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 153, 54));
+            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.System.Windows.Media.Color.FromRgb(217, 153, 54));
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
             NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
@@ -485,7 +485,7 @@ public partial class MainWindow : Window
         {
             var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
-            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 71, 71));
+            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.System.Windows.Media.Color.FromRgb(198, 71, 71));
             OutlookStatusText.Text = "Kalenderfehler";
             NextMeetingText.Text = "Unerwarteter Kalenderfehler";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
@@ -685,17 +685,17 @@ public partial class MainWindow : Window
         CountdownText.Text = FormatCountdown(remaining);
         CountdownStateText.Text = overdue ? "ÜBERFÄLLIG" : "BIS ZUM MEETING";
         CountdownText.Foreground = new SolidColorBrush(
-            overdue ? Color.FromRgb(164, 86, 63) : Color.FromRgb(38, 119, 70));
+            overdue ? System.Windows.Media.Color.FromRgb(164, 86, 63) : System.Windows.Media.Color.FromRgb(38, 119, 70));
         CountdownStateText.Foreground = new SolidColorBrush(
-            overdue ? Color.FromRgb(164, 86, 63) : Color.FromRgb(102, 129, 111));
+            overdue ? System.Windows.Media.Color.FromRgb(164, 86, 63) : System.Windows.Media.Color.FromRgb(102, 129, 111));
     }
 
     private void SetCountdownUnavailable(string status)
     {
         CountdownText.Text = "--:--";
         CountdownStateText.Text = status;
-        CountdownText.Foreground = new SolidColorBrush(Color.FromRgb(123, 143, 128));
-        CountdownStateText.Foreground = new SolidColorBrush(Color.FromRgb(123, 143, 128));
+        CountdownText.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(123, 143, 128));
+        CountdownStateText.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(123, 143, 128));
     }
 
     private static string FormatCountdown(TimeSpan remaining)

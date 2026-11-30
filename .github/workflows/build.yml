@@ -189,10 +189,21 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERT_THUMBPRINT)) {
-            Remove-Item "Cert:\CurrentUser\Root\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
-            Remove-Item "Cert:\CurrentUser\TrustedPublisher\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
-            Remove-Item "Cert:\CurrentUser\My\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+          $thumbprint = $env:OUTLOOK_SIGN_CERT_THUMBPRINT
+          if (-not [string]::IsNullOrWhiteSpace($thumbprint)) {
+            # certutil avoids the certificate-provider UI prompt when deleting
+            # from CurrentUser Root in a non-interactive GitHub runner.
+            & certutil.exe -user -delstore Root $thumbprint
+            if ($LASTEXITCODE -ne 0) {
+              Write-Warning "Could not remove the temporary Root certificate (it will disappear with the ephemeral runner)."
+            }
+
+            & certutil.exe -user -delstore TrustedPublisher $thumbprint
+            if ($LASTEXITCODE -ne 0) {
+              Write-Warning "Could not remove the temporary TrustedPublisher certificate."
+            }
+
+            Remove-Item "Cert:\\CurrentUser\\My\\$thumbprint" -Force -ErrorAction SilentlyContinue
           }
 
           if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERTIFICATE_PATH)) {

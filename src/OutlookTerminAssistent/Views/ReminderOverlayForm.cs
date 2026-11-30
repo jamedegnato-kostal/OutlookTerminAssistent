@@ -205,14 +205,14 @@ internal sealed class ReminderOverlayForm : Form
             Color.FromArgb(131, 148, 136),
             new Rectangle(34, _contentPanel.Height - 36, _contentPanel.Width - 300, 18));
 
-        var emergencyButton = new RoundedActionButton
+        var emergencyButton = new RoundedActionButton(
+            Color.FromArgb(250, 252, 250),
+            Color.FromArgb(239, 246, 240),
+            Color.FromArgb(226, 239, 229))
         {
             Text = "Notausstieg  ·  Strg + Shift + F12",
             Font = new Font("Segoe UI", 8, FontStyle.Bold),
             ForeColor = Color.FromArgb(111, 132, 117),
-            BaseColor = Color.FromArgb(250, 252, 250),
-            HoverColor = Color.FromArgb(239, 246, 240),
-            PressedColor = Color.FromArgb(226, 239, 229),
             Size = new Size(270, 26),
             Location = new Point(_contentPanel.Width - 286, _contentPanel.Height - 40),
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
@@ -228,7 +228,9 @@ internal sealed class ReminderOverlayForm : Form
             joinButton, snooze1Button, snooze5Button, dismissButton, footerText, emergencyButton
         });
 
-        AcceptButton = joinButton.Enabled ? joinButton : dismissButton;
+        AcceptButton = null;
+        CancelButton = null;
+        ActiveControl = joinButton.Enabled ? joinButton : snooze1Button;
 
         FormClosing += (_, e) =>
         {
@@ -311,14 +313,11 @@ internal sealed class ReminderOverlayForm : Form
         Color hover,
         Color pressed)
     {
-        return new RoundedActionButton
+        return new RoundedActionButton(background, hover, pressed)
         {
             Text = text,
             Font = new Font("Segoe UI", 8.7f, FontStyle.Bold),
             ForeColor = foreground,
-            BaseColor = background,
-            HoverColor = hover,
-            PressedColor = pressed,
             Cursor = Cursors.Hand,
             Padding = new Padding(5, 0, 5, 0),
             TextAlign = ContentAlignment.MiddleCenter,
@@ -350,13 +349,15 @@ internal sealed class ReminderOverlayForm : Form
     {
         private bool _hovered;
         private bool _pressed;
+        private readonly Color _baseColor;
+        private readonly Color _hoverColor;
+        private readonly Color _pressedColor;
 
-        public Color BaseColor { get; set; }
-        public Color HoverColor { get; set; }
-        public Color PressedColor { get; set; }
-
-        public RoundedActionButton()
+        public RoundedActionButton(Color baseColor, Color hoverColor, Color pressedColor)
         {
+            _baseColor = baseColor;
+            _hoverColor = hoverColor;
+            _pressedColor = pressedColor;
             FlatStyle = FlatStyle.Flat;
             UseVisualStyleBackColor = false;
             SetStyle(
@@ -383,9 +384,9 @@ internal sealed class ReminderOverlayForm : Form
             using var path = CreateRoundedPath(bounds, Math.Min(18, bounds.Height / 2));
             var fill = !Enabled
                 ? Color.FromArgb(226, 232, 227)
-                : _pressed ? PressedColor
-                : _hovered ? HoverColor
-                : BaseColor;
+                : _pressed ? _pressedColor
+                : _hovered ? _hoverColor
+                : _baseColor;
 
             using (var brush = new SolidBrush(fill))
             {

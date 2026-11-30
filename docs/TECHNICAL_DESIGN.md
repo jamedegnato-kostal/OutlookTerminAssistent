@@ -1,6 +1,6 @@
 # Technischer Entwurf
 
-## Architekturentscheidung v0.3
+## Architekturentscheidung v0.4
 
 - **Sprache / Runtime:** C# auf .NET 10 LTS
 - **Hauptfenster:** WPF
@@ -35,7 +35,7 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 - Standard-Vorwarnzeit: 60 Sekunden.
 - Alarmton wird alle 5 Sekunden wiederholt.
 - Vordergrundaktivierung wird alle 2 Sekunden erneut angefordert.
-- Snooze: 20 Sekunden oder 1 Minute.
+- Snooze: 1 Minute oder 5 Minuten.
 - Nach Dismiss wird dieselbe Termininstanz während der laufenden Anwendung nicht erneut alarmiert.
 - Wiederholungstermine werden anhand einer Kombination aus Outlook-Element-ID und Startzeit getrennt.
 
@@ -63,6 +63,7 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 - Managed Abhängigkeiten und .NET-Runtime werden in OutlookTerminAssistent.exe gebündelt.
 - Native Laufzeitbibliotheken werden mit IncludeNativeLibrariesForSelfExtract ebenfalls in die EXE eingebettet und beim Programmstart in einen temporären .NET-Ordner entpackt.
 - Der veröffentlichte Ordner enthält nur die EXE; das GitHub-Actions-Artefakt wird als einzelnes EXE-Artefakt bereitgestellt.
+- Die Single-File-Komprimierung ist deaktiviert, um Dekomprimierungsarbeit beim Start zu vermeiden; die ausführbare Datei kann dadurch größer sein.
 - Die EXE ist noch nicht digital signiert; SmartScreen kann weiterhin einen unbekannten Herausgeber melden.
 
 ## Fensterverhalten und Sicherheitsgrenzen
@@ -70,7 +71,7 @@ Die Overlays sind normale Topmost-Fenster in der angemeldeten Windows-Sitzung. S
 
 Windows kann eine erzwungene Fokusübernahme blockieren. Die Anwendung darf und kann nicht den UAC Secure Desktop übernehmen. Systemtastenkombinationen, Strg+Alt+Entf, Task-Manager, Anmeldebildschirm sowie geschützte oder exklusive Vollbildoberflächen bleiben außerhalb der Kontrolle der Anwendung. Diese Grenzen werden nicht umgangen.
 
-## Bekannte Einschränkungen v0.3
+## Bekannte Einschränkungen v0.4
 - Noch kein klassischer Installer und keine automatische Anmeldung beim Windows-Start.
 - Noch keine dauerhafte Benutzereinstellung oder Konfigurationsdatei.
 - Outlook muss laufen, bevor die Kalenderabfrage funktioniert.

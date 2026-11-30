@@ -14,7 +14,7 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
 
         // A second process would create duplicate countdowns and duplicate alarms.
-        // Keep this guard edition-specific so the generic and KOSTAL builds can coexist.
+        // The application uses one stable identity and must never start a second alarm process.
         _instanceMutex = new Mutex(
             initiallyOwned: true,
             name: InstanceMutexName,
@@ -63,7 +63,14 @@ public partial class App : System.Windows.Application
         if (e.Args.Any(argument => string.Equals(argument, "--background", StringComparison.OrdinalIgnoreCase)))
         {
             settings.RunInBackground = true;
-            AppSettingsStore.Save(settings);
+            try
+            {
+                AppSettingsStore.Save(settings);
+            }
+            catch (Exception ex)
+            {
+                DiagnosticsLog.Write("InitialBackgroundModeSaveFailed", ex);
+            }
         }
 
         // Create the window immediately. The Outlook STA dispatcher is initialized

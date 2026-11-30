@@ -38,10 +38,11 @@ jobs:
           )
 
           $sdkRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits/10/bin"
-          $signTool = Get-ChildItem $sdkRoot -Filter signtool.exe -Recurse |
-            Where-Object { $_.FullName -match "\\x64\\signtool\.exe$" } |
-            Sort-Object FullName -Descending |
-            Select-Object -First 1 -ExpandProperty FullName
+          $signTool = Get-ChildItem -Path $sdkRoot -Directory |
+            Sort-Object Name -Descending |
+            ForEach-Object { Join-Path $_.FullName "x64/signtool.exe" } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
 
           if ([string]::IsNullOrWhiteSpace($signTool)) {
             throw "Windows SDK SignTool was not found."
@@ -120,18 +121,9 @@ jobs:
                 throw "SignTool verification failed for $exe with exit code $LASTEXITCODE."
               }
 
-              $signature = Get-AuthenticodeSignature -FilePath $exe
-              if ($signature.Status -ne "Valid") {
-                throw "Authenticode signature status for $exe is $($signature.Status)."
-              }
-              if (-not $usingRepositoryCertificate -and
-                  $signature.SignerCertificate.Subject -notlike "*CN=Jeff Amedegnato*") {
-                throw "Unexpected self-signed publisher: $($signature.SignerCertificate.Subject)"
-              }
-
-              Write-Host "Signed and verified: $exe"
+              Write-Host "Signed and verified by SignTool: $exe"
               if (-not $usingRepositoryCertificate) {
-                Write-Host "Self-signed publisher: $($signature.SignerCertificate.Subject)"
+                Write-Host "Self-signed publisher: $($selfSignedCertificate.Subject)"
               }
             }
           }

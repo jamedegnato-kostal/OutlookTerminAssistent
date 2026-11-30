@@ -1,51 +1,54 @@
 # Authenticode-Signatur für Windows
 
-## Was die Signatur bewirkt
+## Signatur in v0.7
 
-Eine gültige, öffentlich vertrauenswürdige Authenticode-Codesignatur sorgt dafür, dass Windows den bestätigten Herausgeber der EXE anzeigen kann und Änderungen an der Datei erkannt werden. Das Signieren entfernt nicht automatisch jede SmartScreen-Warnung: Microsoft bewertet zusätzlich die Reputation des Herausgebers und des konkreten Datei-Hashes. Neue Releases können deshalb trotz gültiger Signatur zunächst weiterhin eine SmartScreen-Warnung zeigen.
+Beide Windows-EXEs werden im GitHub-Actions-Build signiert. Wenn keine extern bereitgestellte PFX-Datei in den Repository-Secrets hinterlegt ist, erzeugt der CI-Runner ein temporäres selbstsigniertes Code-Signing-Zertifikat mit dem Subjekt:
 
-Ein Zeitstempel allein stellt keinen Herausgeber fest und ersetzt kein Codesignatur-Zertifikat. `signtool /a` wählt nur ein bereits installiertes, geeignetes Zertifikat aus dem Zertifikatsspeicher aus; es beschafft kein Zertifikat.
+`CN=Jeff Amedegnato`
 
-## Manuelles Signieren auf Windows
+Die EXEs werden mit SHA-256 signiert und mit dem RFC-3161-Zeitstempel von DigiCert versehen. Der Build installiert das Zertifikat nur vorübergehend in den Zertifikatsspeicher des Wegwerf-CI-Runners, damit SignTool die Signatur prüfen kann. Danach werden Zertifikat und privater Schlüssel vom Runner entfernt. Der private Schlüssel wird weder in das Repository geschrieben noch als Build-Artefakt hochgeladen.
 
-Benötigt wird ein gültiges, öffentlich vertrauenswürdiges Code-Signing-Zertifikat (beispielsweise von DigiCert oder einer anderen anerkannten Zertifizierungsstelle) mit privatem Schlüssel. Auf einem Rechner, auf dem das Zertifikat im Zertifikatsspeicher verfügbar ist, lautet der DigiCert-RFC-3161-Zeitstempel-Endpunkt:
+**Wichtig:** „Jeff Amedegnato“ ist bei diesem selbstsignierten Zertifikat ein selbst gewählter Zertifikatsname. Eine öffentliche Zertifizierungsstelle bestätigt damit keine Identität. Auf einem Windows-PC, der dieses Zertifikat nicht selbst als vertrauenswürdig installiert hat, können weiterhin „Unbekannter Herausgeber“ und eine SmartScreen-Warnung erscheinen. Das ist bei einem selbstsignierten Zertifikat erwartetes Verhalten.
+
+Das Zertifikat wird pro CI-Lauf neu erzeugt. Dadurch hat jeder Build einen neuen Fingerabdruck; die gleichbleibende Subjektbezeichnung allein schafft keine dauerhaft vertrauenswürdige Herausgeberidentität.
+
+## Ein eigenes Zertifikat einer Zertifizierungsstelle verwenden
+
+Ein öffentlich vertrauenswürdiges Code-Signing-Zertifikat kann den temporären selbstsignierten Fallback ersetzen. Dafür ein exportierbares PFX-Zertifikat verwenden und in GitHub unter **Settings → Secrets and variables → Actions** zwei Repository-Secrets eintragen:
+
+- `WINDOWS_SIGNING_CERTIFICATE_BASE64`: Base64-Inhalt der PFX-Datei.
+- `WINDOWS_SIGNING_CERTIFICATE_PASSWORD`: Kennwort der PFX-Datei.
+
+Base64 lokal mit PowerShell erzeugen:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Zertifikate\codesigning.pfx"))
+```
+
+Der Workflow verwendet dieses Zertifikat, signiert beide EXEs und prüft die Signatur mit `signtool verify /pa /v`. Zertifikat und Kennwort niemals in das Git-Repository oder in den Chat hochladen.
+
+## SignTool-Parameter
+
+Die Pipeline verwendet SHA-256 für Datei- und Zeitstempeldigest sowie den DigiCert-RFC-3161-Endpunkt:
 
 `http://timestamp.digicert.com`
 
-Beispiel mit einem Zertifikat im Windows-Zertifikatsspeicher:
+Ein Zeitstempel allein stellt keine Herausgeberidentität her und ersetzt kein Code-Signing-Zertifikat. Für manuelles Signieren mit einem bereits im Windows-Zertifikatsspeicher vorhandenen Zertifikat:
 
 ```powershell
 signtool sign /a /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "C:\Pfad\OutlookTerminAssistent.exe"
 signtool verify /pa /v "C:\Pfad\OutlookTerminAssistent.exe"
 ```
 
-Der Zeitstempel-Endpunkt ist **nicht** `http://digicert.com`, sondern `http://timestamp.digicert.com`.
+## SmartScreen und Herausgeberanzeige
 
-## Signieren in GitHub Actions
+Ein selbstsigniertes Zertifikat wird von Windows nicht standardmäßig als vertrauenswürdig eingestuft. SmartScreen kann deshalb weiterhin warnen oder die Ausführung blockieren, bis der Benutzer die Datei bewusst freigibt oder das Zertifikat auf dem Gerät selbst als vertrauenswürdig installiert wird. Ein selbstsignierter Zertifikatsname ist keine durch eine Zertifizierungsstelle bestätigte Identität.
 
-Der Build-Workflow unterstützt optional ein exportierbares PFX-Zertifikat. Das Zertifikat und sein Kennwort dürfen niemals in das Git-Repository oder in den Chat hochgeladen werden.
-
-1. In GitHub das private Repository öffnen: **Settings → Secrets and variables → Actions**.
-2. Zwei Repository-Secrets anlegen:
-   - `WINDOWS_SIGNING_CERTIFICATE_BASE64`: Inhalt der PFX-Datei Base64-kodiert.
-   - `WINDOWS_SIGNING_CERTIFICATE_PASSWORD`: Kennwort der PFX-Datei.
-3. Den Build erneut ausführen. Die Pipeline importiert die PFX-Datei temporär in den SignTool-Aufruf, signiert mit SHA-256 und versieht die Signatur mit dem DigiCert-Zeitstempel. Danach wird die Signatur mit `signtool verify /pa /v` geprüft; die temporäre PFX-Datei wird entfernt.
-
-Base64 für das PFX kann lokal in PowerShell erzeugt werden:
-
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Zertifikate\codesigning.pfx"))
-```
-
-Das PFX-Kennwort als separates Secret speichern. Ist kein Zertifikat-Secret hinterlegt, wird der Build bewusst unsigniert erstellt und als solcher gekennzeichnet.
-
-Nicht exportierbare Hardware-Token- oder HSM-Zertifikate benötigen einen dazu passenden Remote-/Cloud-Signing-Prozess; der oben beschriebene PFX-Weg funktioniert damit nicht ohne Weiteres. Bei einem Firmenzertifikat sollte die Freigabe und sichere Verwahrung mit der IT abgestimmt werden.
-
-## SmartScreen
-
-Eine gültige Signatur ändert den angezeigten Herausgeber von „Unbekannter Herausgeber“ auf den im Zertifikat bestätigten Namen. Sie garantiert nicht, dass SmartScreen bei einem neuen oder wenig verbreiteten Build keine Warnung zeigt. Selbst EV-Zertifikate umgehen die SmartScreen-Reputationsprüfung nicht mehr automatisch.
+Für eine bestätigte Herausgeberidentität ist ein öffentlich vertrauenswürdiges Code-Signing-Zertifikat erforderlich. SmartScreen-Reputation kann auch bei gültiger Signatur weiterhin eine Rolle spielen.
 
 Weiterführende Microsoft-Dokumentation:
 
+- [Selbstsignierte Zertifikate mit PowerShell](https://learn.microsoft.com/de-de/powershell/module/microsoft.powershell.core/about/about_signing?view=powershell-7.6)
+- [Code-Signing-Optionen für Windows-Apps](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)
+- [New-SelfSignedCertificate](https://learn.microsoft.com/de-de/powershell/module/pki/new-selfsignedcertificate?view=windowsserver2025-ps)
 - [SignTool und Signaturbefehle](https://learn.microsoft.com/en-us/windows/win32/seccrypto/using-signtool-to-sign-a-file)
-- [SmartScreen-Reputation für Windows-Apps](https://learn.microsoft.com/de-de/windows/apps/package-and-deploy/smartscreen-reputation)

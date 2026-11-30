@@ -11,7 +11,7 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException += (_, args) =>
         {
             System.Windows.MessageBox.Show(
-                $"Unerwarteter Fehler:\\n{args.Exception.Message}",
+                $"Unerwarteter Fehler:\n{args.Exception.Message}",
                 "Outlook Termin Assistent",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

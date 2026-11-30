@@ -38,9 +38,9 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und erinnert zum ko
 | Windows-CI | Erfolgreich für den aktuellen KOSTAL-Anwendungsstand |
 | Build-Ausgaben | Zwei signierte Einzel-EXE-Varianten |
 | Praxistest | Outlook-Profil, mehrere Monitore und DPI auf Zielgeräten noch zu prüfen |
-| Release | Der bisherige Release `v0.8.0` ist **noch nicht** die KOSTAL-Ausgabe |
+| Release | **v0.9.0 KOSTAL Edition** ist veröffentlicht; beide Windows-x64-Downloads sind verfügbar |
 
-Der [erfolgreiche Main-Build](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/runs/46432401195) hat Restore, Build, beide Publish-Varianten, Signierung, Signaturprüfung und die Prüfung auf jeweils eine einzelne EXE abgeschlossen.
+Der [erfolgreiche v0.9.0-Build](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/runs/46434924905) hat Restore, Build, beide Publish-Varianten, Signierung, Signaturprüfung und die Prüfung auf jeweils eine einzelne EXE abgeschlossen.
 
 ## Funktionen
 
@@ -58,25 +58,21 @@ Der [erfolgreiche Main-Build](https://github.com/jamedegnato-kostal/OutlookTermi
 
 ## Download & Installation
 
-<sub>Die KOSTAL-Ausgabe liegt derzeit als CI-Testartefakt vor. Ein eigener, dauerhafter KOSTAL-Release wird erst nach den praktischen Zielgerätetests erstellt.</sub>
+**[KOSTAL Release v0.9.0 – alle Downloads](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.9.0)**
 
-**[Aktuelle KOSTAL-Builds öffnen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/runs/46432401195)**
+| Paket | Download | Voraussetzung |
+|---|---|---|
+| **Self-contained** | [EXE herunterladen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/download/v0.9.0/OutlookTerminAssistent-0.9.0-win-x64-self-contained.exe) | Portable Einzel-EXE; keine separate .NET-Installation erforderlich |
+| **Fast-Start** | [EXE herunterladen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/download/v0.9.0/OutlookTerminAssistent-0.9.0-win-x64-fast-start-dotnet10.exe) | Benötigt die .NET 10 Desktop Runtime für Windows x64 |
 
-Im Abschnitt **Artifacts** des Build-Laufs stehen zwei Pakete zur Verfügung:
+Der Build wurde erfolgreich geprüft: [GitHub Actions – v0.9.0](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/runs/46434924905).
 
-| Paket | Voraussetzung |
-|---|---|
-| **Self-contained** | Portable Einzel-EXE; keine separate .NET-Installation erforderlich |
-| **Fast-Start** | Einzel-EXE; benötigt die .NET 10 Desktop Runtime für Windows x64 |
-
-GitHub-Actions-Artefakte werden nach 14 Tagen gelöscht. Für die spätere dauerhafte Bereitstellung ist ein eigener KOSTAL-Release vorgesehen.
-
-> **Achtung:** Der bestehende [Release v0.8.0](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.8.0) ist ein älterer Stand ohne das neue KOSTAL-Design. Er ist nicht der aktuelle KOSTAL-Build.
+Der frühere [Release v0.8.0](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.8.0) bleibt unverändert als Vorgängerversion verfügbar.
 
 ### Schnellstart
 
 1. Das **klassische Outlook für Windows** starten und warten, bis der Kalender geladen ist.
-2. Eine der beiden EXE-Dateien aus dem aktuellen Build-Artefakt herunterladen.
+2. Eine der beiden EXE-Dateien aus dem Release v0.9.0 herunterladen.
 3. Den Assistenten starten und zuerst **Testalarm** auslösen.
 4. Über **Jetzt aktualisieren** den Kalenderzugriff prüfen.
 5. Erinnerungs-Vorlaufzeit einstellen. Der Tray- und Autostart-Betrieb sind optional.
@@ -106,7 +102,7 @@ Die Oberfläche verwendet die bereitgestellte KOSTAL-Blau- und Graupalette. Farb
 
 Details: [KOSTAL-Farb- und UI-System](docs/KOSTAL_BRAND.md).
 
-Die Anwendung nutzt die Farbpalette, aber kein offizielles KOSTAL-Unternehmenslogo. Das Projekt ist eigenständig und stellt keine offizielle Freigabe, Partnerschaft oder Unterstützung durch KOSTAL dar.
+Die GitHub-Projektseite zeigt die unveränderte KOSTAL-Wortmarke, die direkt von der offiziellen KOSTAL-Website geladen wird. Das eigenständige Projekt verwendet die bereitgestellte Farbpalette, ist aber kein offizielles KOSTAL-Produkt. Markenrechte bleiben bei der Leopold Kostal GmbH & Co. KG; eine Freigabe, Partnerschaft oder Unterstützung durch KOSTAL wird nicht behauptet.
 
 ## Dokumentation
 

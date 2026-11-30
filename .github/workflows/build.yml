@@ -26,7 +26,7 @@ jobs:
 
       - name: Publish fast-start single EXE (requires .NET 10 Desktop Runtime)
         run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/fast-start
-      - name: Prepare temporary code-signing certificate
+      - name: Locate SignTool and stage optional PFX
         shell: pwsh
         env:
           CODE_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
@@ -54,30 +54,47 @@ jobs:
             "OUTLOOK_SIGN_USE_SELF_SIGNED=false" >> $env:GITHUB_ENV
           }
           else {
-            Write-Host "Creating temporary self-signed Code Signing certificate: Jeff Amedegnato."
-            Write-Warning "The publisher name is self-declared, not CA-verified. Windows may still show Unknown Publisher or a SmartScreen warning."
-
-            $certificate = New-SelfSignedCertificate `
-              -Type CodeSigningCert `
-              -Subject "CN=Jeff Amedegnato" `
-              -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
-              -CertStoreLocation "Cert:\CurrentUser\My" `
-              -KeyAlgorithm RSA `
-              -KeyLength 3072 `
-              -HashAlgorithm SHA256 `
-              -NotAfter (Get-Date).AddYears(5)
-
-            $publicCertificatePath = Join-Path $env:RUNNER_TEMP "jeff-amedegnato-self-signed.cer"
-            Export-Certificate -Cert $certificate -FilePath $publicCertificatePath | Out-Null
-            Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\CurrentUser\Root" | Out-Null
-            Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\CurrentUser\TrustedPublisher" | Out-Null
-
-            "OUTLOOK_SIGN_CERT_THUMBPRINT=$($certificate.Thumbprint)" >> $env:GITHUB_ENV
-            "OUTLOOK_SIGN_CERT_PUBLIC_PATH=$publicCertificatePath" >> $env:GITHUB_ENV
+            Write-Host "No repository PFX configured; a temporary Jeff Amedegnato certificate will be generated."
             "OUTLOOK_SIGN_USE_SELF_SIGNED=true" >> $env:GITHUB_ENV
-            Write-Host "Temporary self-signed publisher certificate prepared: $($certificate.Subject)"
           }
 
+      - name: Create temporary Jeff Amedegnato certificate
+        if: env.WINDOWS_SIGNING_CERTIFICATE_BASE64 == ''
+        shell: pwsh
+        run: |
+          $certificate = New-SelfSignedCertificate `
+            -Type CodeSigningCert `
+            -Subject "CN=Jeff Amedegnato" `
+            -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
+            -CertStoreLocation "Cert:\\CurrentUser\\My" `
+            -KeyAlgorithm RSA `
+            -KeyLength 2048 `
+            -HashAlgorithm SHA256 `
+            -NotAfter (Get-Date).AddYears(5)
+
+          $publicCertificatePath = Join-Path $env:RUNNER_TEMP "jeff-amedegnato-self-signed.cer"
+          Export-Certificate -Cert $certificate -FilePath $publicCertificatePath | Out-Null
+
+          "OUTLOOK_SIGN_CERT_THUMBPRINT=$($certificate.Thumbprint)" >> $env:GITHUB_ENV
+          "OUTLOOK_SIGN_CERT_PUBLIC_PATH=$publicCertificatePath" >> $env:GITHUB_ENV
+          Write-Host "Created self-signed publisher certificate: $($certificate.Subject)"
+
+      - name: Trust temporary certificate on the CI runner
+        if: env.WINDOWS_SIGNING_CERTIFICATE_BASE64 == ''
+        shell: pwsh
+        run: |
+          $certificatePath = $env:OUTLOOK_SIGN_CERT_PUBLIC_PATH
+          & certutil.exe -addstore -f Root $certificatePath
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not add the temporary certificate to the CI Root store."
+          }
+
+          & certutil.exe -addstore -f TrustedPublisher $certificatePath
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not add the temporary certificate to the CI TrustedPublisher store."
+          }
+
+          Write-Host "Temporary self-signed certificate trusted only for CI verification."
       - name: Sign portable self-contained EXE
         shell: pwsh
         env:

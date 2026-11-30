@@ -70,7 +70,7 @@ jobs:
                 -Type CodeSigningCert `
                 -Subject "CN=Jeff Amedegnato" `
                 -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
-                -CertStoreLocation "Cert:\\CurrentUser\\My" `
+                -CertStoreLocation "Cert:\CurrentUser\My" `
                 -KeyAlgorithm RSA `
                 -KeyLength 3072 `
                 -HashAlgorithm SHA256 `
@@ -82,8 +82,8 @@ jobs:
 
               # Trust this temporary certificate only on the ephemeral CI runner
               # so SignTool can perform a full Authenticode verification.
-              Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\\CurrentUser\\Root" | Out-Null
-              Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\\CurrentUser\\TrustedPublisher" | Out-Null
+              Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\CurrentUser\Root" | Out-Null
+              Import-Certificate -FilePath $publicCertificatePath -CertStoreLocation "Cert:\CurrentUser\TrustedPublisher" | Out-Null
             }
 
             foreach ($exe in $executables) {
@@ -134,9 +134,9 @@ jobs:
           }
           finally {
             if (-not [string]::IsNullOrWhiteSpace($selfSignedThumbprint)) {
-              Remove-Item "Cert:\\CurrentUser\\Root\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
-              Remove-Item "Cert:\\CurrentUser\\TrustedPublisher\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
-              Remove-Item "Cert:\\CurrentUser\\My\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\CurrentUser\Root\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\CurrentUser\TrustedPublisher\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\CurrentUser\My\\$selfSignedThumbprint" -Force -ErrorAction SilentlyContinue
             }
 
             if ($certificatePath) {
@@ -165,7 +165,7 @@ jobs:
       - name: Upload portable self-contained EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.6-win-x64-self-contained
+          name: OutlookTerminAssistent-v0.7-win-x64-self-contained
           path: artifacts/publish/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14
@@ -173,7 +173,7 @@ jobs:
       - name: Upload fast-start EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.6-win-x64-fast-start-dotnet10
+          name: OutlookTerminAssistent-v0.7-win-x64-fast-start-dotnet10
           path: artifacts/fast-start/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14

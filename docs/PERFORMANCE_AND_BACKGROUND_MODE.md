@@ -8,7 +8,7 @@ Version 0.6 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruk
 - Der langlebige Outlook-STA-Dispatcher wird erst beim ersten Kalenderabruf über einen Hintergrundtask initialisiert.
 - Der Kalenderabruf läuft weiter asynchron, sodass die erste Darstellung nicht auf eine Outlook-COM-Verbindung wartet.
 - Die Outlook-STA-Thread-Erzeugung blockiert nicht mehr den synchronen WPF-Fensterkonstruktor.
-- Das Standard-Publish bleibt eine einzelne, selbstenthaltende EXE ohne ReadyToRun.
+- Das Release bietet eine Framework-dependent Fast-Start-Einzel-EXE sowie eine portable selbstenthaltende Einzel-EXE; ReadyToRun ist in keiner Variante standardmäßig aktiviert.
 
 Die bisherige portable Einzel-EXE verwendet `IncludeNativeLibrariesForSelfExtract=true`. Dadurch werden native .NET-Laufzeitbibliotheken aus dem Bundle nach `%TEMP%\\.net` extrahiert, bevor der verwaltete App-Code und damit auch das WPF-Fenster starten kann. Deshalb reichte das verzögerte Initialisieren des Outlook-STA-Threads allein nicht aus, um den sichtbaren Prozessstart deutlich zu beschleunigen.
 

@@ -136,7 +136,7 @@ public partial class MainWindow : Window
             var now = DateTime.Now;
             var upcoming = await _calendar.GetUpcomingMeetingsAsync(now, TimeSpan.FromHours(24));
 
-            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(47, 140, 82));
+            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(47, 140, 82));
             OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
 
             var nextCandidate = upcoming.FirstOrDefault(meeting =>
@@ -196,7 +196,7 @@ public partial class MainWindow : Window
         }
         catch (InvalidOperationException ex)
         {
-            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(217, 153, 54));
+            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 153, 54));
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
             NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
             MeetingDetailsText.Text = ex.Message;
@@ -205,7 +205,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(198, 71, 71));
+            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 71, 71));
             OutlookStatusText.Text = "Kalenderfehler";
             MeetingDetailsText.Text = ex.Message;
             FooterStatusText.Text = "Unerwarteter Kalenderfehler. Bitte Details prüfen.";

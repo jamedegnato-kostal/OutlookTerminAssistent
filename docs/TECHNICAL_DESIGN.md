@@ -68,7 +68,7 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 - Native Laufzeitbibliotheken werden mit IncludeNativeLibrariesForSelfExtract ebenfalls in die EXE eingebettet und beim Programmstart in einen temporären .NET-Ordner entpackt.
 - Der veröffentlichte Ordner enthält nur die EXE; das GitHub-Actions-Artefakt wird als einzelnes EXE-Artefakt bereitgestellt.
 - Die Single-File-Komprimierung ist deaktiviert, um Dekomprimierungsarbeit beim Start zu vermeiden; die ausführbare Datei kann dadurch größer sein.
-- Die EXE ist noch nicht digital signiert; SmartScreen kann weiterhin einen unbekannten Herausgeber melden.
+- Beide Windows-EXEs werden im CI mit einem selbstsignierten Code-Signing-Zertifikat mit dem Subjekt `CN=Jeff Amedegnato` signiert. Da es nicht von einer öffentlichen Zertifizierungsstelle bestätigt ist, können „Unbekannter Herausgeber“ und SmartScreen-Warnungen weiterhin auftreten.
 
 ## Fensterverhalten und Sicherheitsgrenzen
 Die Overlays sind normale Topmost-Fenster in der angemeldeten Windows-Sitzung. Sie decken die Monitorflächen ab und fangen normale Maus-Klicks auf darunterliegenden Apps ab. Sie sind kein UAC-Fenster und kein Secure Desktop.

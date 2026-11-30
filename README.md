@@ -2,7 +2,7 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Aktueller Stand: Windows-Prototyp v0.6. Der Windows-x64-Release wird als einzelne, selbstenthaltende EXE gebaut. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
+> Aktueller Stand: Windows-Prototyp v0.6. Der Windows-x64-Release bietet eine schnelle Framework-dependent Einzel-EXE sowie eine portable selbstenthaltende Einzel-EXE. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
 
 ## Funktionen im Prototyp
 
@@ -24,7 +24,7 @@
 - Testalarm auf allen Monitoren
 - Frühe Anzeige des WPF-Fensters; der Outlook-STA-Dispatcher wird erst danach im Hintergrund initialisiert
 - Zwei Einzeldatei-Pakete: schnelles Framework-dependent EXE und portable selbstenthaltende EXE
-- Optionaler Tray-Hintergrundbetrieb: das Hauptfenster bleibt verborgen und öffnet sich erst zur 60-Sekunden-Erinnerung
+- Optionaler Tray-Hintergrundbetrieb: das Hauptfenster bleibt verborgen und öffnet sich erst zur ausgewählten Terminerinnerung
 - Optionaler Windows-Autostart direkt im Hintergrund
 - Eigenes grünes Kalender-App-Icon für EXE, Taskleiste und Infobereich
 
@@ -71,7 +71,7 @@ Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die K
 
 ## Hintergrundbetrieb und Autostart
 
-Über **Im Hintergrund weiterlaufen** wird die App in den Windows-Infobereich minimiert. Sie prüft Outlook weiterhin alle 15 Sekunden. 60 Sekunden vor dem nächsten Termin öffnet sich das Hauptfenster und der Mehrmonitor-Alarm startet. Über das Kontextmenü des Tray-Symbols lassen sich das Fenster anzeigen, der Hintergrundmodus ändern, der Windows-Autostart aktivieren und die App vollständig beenden. Das Schließen des Fensters blendet es bei aktivem Hintergrundmodus nur aus.
+Über **Im Hintergrund weiterlaufen** wird die App in den Windows-Infobereich minimiert. Sie prüft Outlook weiterhin alle 15 Sekunden. Zur ausgewählten Vorlaufzeit vor dem nächsten Termin öffnet sich das Hauptfenster und der Mehrmonitor-Alarm startet. Über das Kontextmenü des Tray-Symbols lassen sich das Fenster anzeigen, der Hintergrundmodus ändern, der Windows-Autostart aktivieren und die App vollständig beenden. Das Schließen des Fensters blendet es bei aktivem Hintergrundmodus nur aus.
 
 ## Herkunft und Danksagung
 

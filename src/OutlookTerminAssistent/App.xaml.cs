@@ -36,7 +36,7 @@ public partial class App : System.Windows.Application
         {
             System.Windows.MessageBox.Show(
                 $"Unerwarteter Fehler:\n{args.Exception.Message}",
-                "Outlook Termin Assistent",
+                "Outlook Termin Assistent – KOSTAL Edition",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             args.Handled = true;

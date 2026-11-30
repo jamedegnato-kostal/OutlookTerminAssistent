@@ -167,9 +167,9 @@ jobs:
         shell: pwsh
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERT_THUMBPRINT)) {
-            Remove-Item "Cert:\CurrentUser\Root\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
-            Remove-Item "Cert:\CurrentUser\TrustedPublisher\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
-            Remove-Item "Cert:\CurrentUser\My\\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\CurrentUser\Root\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\CurrentUser\TrustedPublisher\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\CurrentUser\My\$env:OUTLOOK_SIGN_CERT_THUMBPRINT" -Force -ErrorAction SilentlyContinue
           }
 
           if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERTIFICATE_PATH)) {

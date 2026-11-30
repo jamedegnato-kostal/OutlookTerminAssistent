@@ -21,6 +21,7 @@ internal sealed class ReminderOverlayForm : Form
     private readonly Label _countdownLabel;
     private readonly Label _statusLabel;
     private readonly Panel _contentPanel;
+    private bool? _lastOverdueState;
     private bool _allowClose;
 
     public ReminderOverlayForm(
@@ -125,8 +126,6 @@ internal sealed class ReminderOverlayForm : Form
             FontStyle.Bold,
             Color.FromArgb(36, 111, 62),
             new Rectangle(22, 34, 218, 58));
-        _countdownLabel.Font = new Font("Segoe UI", 35, FontStyle.Bold);
-
         var countdownHintText = string.IsNullOrWhiteSpace(_meeting.JoinUrl)
             ? "In diesem Outlook-Termin ist kein Beitrittslink hinterlegt."
             : "Mit „Meeting beitreten“ öffnest du den hinterlegten Einwahllink.";
@@ -272,9 +271,17 @@ internal sealed class ReminderOverlayForm : Form
     {
         var remaining = _meeting.StartTime - now;
         _countdownLabel.Text = FormatDuration(remaining.Duration());
-        _statusLabel.Text = remaining.TotalSeconds >= 0
-            ? "Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden."
-            : "Der Termin hat bereits begonnen. Du kannst weiterhin direkt beitreten.";
+
+        // The status changes only when the meeting crosses its start time.
+        // Avoid forcing an identical WinForms label/layout update every second.
+        var isOverdue = remaining.TotalSeconds < 0;
+        if (_lastOverdueState != isOverdue)
+        {
+            _statusLabel.Text = isOverdue
+                ? "Der Termin hat bereits begonnen. Du kannst weiterhin direkt beitreten."
+                : "Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden.";
+            _lastOverdueState = isOverdue;
+        }
     }
 
     public void CloseSafely()

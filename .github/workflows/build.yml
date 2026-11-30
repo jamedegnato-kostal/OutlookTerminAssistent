@@ -98,7 +98,7 @@ jobs:
               $files | Select-Object Name, Length | Format-Table
               throw "Publish output in $directory contains additional files; expected one EXE only."
             }
-            Write-Host "Single-file build verified in $directory:"
+            Write-Host "Single-file build verified in ${directory}:"
             Get-Item $exe | Select-Object Name, Length | Format-List
           }
       - name: Upload portable self-contained EXE

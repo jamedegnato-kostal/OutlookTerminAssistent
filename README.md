@@ -23,7 +23,6 @@
 - Dezenter Notausstieg als kleiner Textlink und globale Tastenkombination Strg + Shift + T (nur während eines aktiven Alarms registriert)
 - Testalarm auf allen Monitoren
 - Frühe Anzeige des WPF-Fensters; der Outlook-STA-Dispatcher wird erst danach im Hintergrund initialisiert
-- ReadyToRun-Publish als Startzeit-Optimierung
 - Optionaler Tray-Hintergrundbetrieb: das Hauptfenster bleibt verborgen und öffnet sich erst zur 60-Sekunden-Erinnerung
 - Optionaler Windows-Autostart direkt im Hintergrund
 - Eigenes grünes Kalender-App-Icon für EXE, Taskleiste und Infobereich
@@ -34,7 +33,7 @@ Nach einem erfolgreichen GitHub-Actions-Lauf findest du unter **Actions → neue
 
 **OutlookTerminAssistent-v0.5-win-x64-single-exe**
 
-Das Artefakt enthält nur OutlookTerminAssistent.exe. Es muss kein Anwendungsordner mit DLL-Dateien entpackt werden. Die eingebetteten nativen .NET-Laufzeitbestandteile können beim Start temporär unter %TEMP%\.net entpackt werden. Die Single-File-Komprimierung ist deaktiviert, um zusätzliche Dekomprimierungsarbeit beim Start zu vermeiden; dadurch kann die EXE größer ausfallen.
+Das Artefakt enthält nur OutlookTerminAssistent.exe. Es muss kein Anwendungsordner mit DLL-Dateien entpackt werden. Die eingebetteten nativen .NET-Laufzeitbestandteile können beim Start temporär unter %TEMP%\.net entpackt werden. Die Single-File-Komprimierung ist deaktiviert, um zusätzliche Dekomprimierungsarbeit beim Start zu vermeiden. ReadyToRun ist im Standardbuild bewusst nicht aktiviert: ein CI-Vergleich vergrößerte die EXE von ca. 71 MB auf ca. 191 MB; dieser Größenzuwachs wird ohne Messung auf dem Zielgerät nicht als Standard übernommen.
 
 Der Build ist selbstenthaltend. Eine Authenticode-Signatur wird im GitHub-Build nur dann gesetzt, wenn die Secrets `WINDOWS_SIGNING_CERTIFICATE_BASE64` und `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` hinterlegt sind; ohne Zertifikat bleibt die EXE unsigniert. Hinweise dazu stehen in [RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md). Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
 
@@ -50,7 +49,7 @@ Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unte
 
     dotnet restore OutlookTerminAssistent.sln
     dotnet build OutlookTerminAssistent.sln --configuration Release
-    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:PublishReadyToRun=true -p:DebugType=embedded -p:DebugSymbols=false
+    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false
 
 In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit dem neuen Meeting-Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + T.
 

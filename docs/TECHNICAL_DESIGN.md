@@ -6,7 +6,7 @@
 - **Hauptfenster:** WPF
 - **Mehrbildschirm-Overlays:** WinForms-Fenster, je ein rahmenloses Fenster pro angeschlossenem Monitor
 - **Kalenderzugriff:** Outlook Object Model (COM), an eine bereits laufende klassische Outlook-Instanz gebunden
-- **COM-Ausführung:** eigener STA-Thread je Kalenderabfrage; OLE Message Filter wiederholt vorübergehend abgelehnte COM-Aufrufe bis zu 15 Sekunden
+- **COM-Ausführung:** ein dauerhafter STA-Dispatcher mit echtem Windows/WPF-Nachrichtenpump; Kalenderabfragen werden serialisiert. Ein OLE Message Filter wiederholt vorübergehend abgelehnte COM-Aufrufe bis zu 15 Sekunden
 - **Alarmplanung:** DispatcherTimer auf dem WPF-UI-Thread; COM-Kalenderzugriffe laufen nicht mehr auf dem UI-Thread
 - **Verteilung:** selbstenthaltende Single-File-Veröffentlichung für Windows x64
 
@@ -18,7 +18,7 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 
 ### OutlookCalendarService
 - Verbindet sich über COM mit einer bereits laufenden Instanz von Outlook.Application.
-- Jeder Scan läuft auf einem eigenen STA-Thread.
+- Alle Scans laufen nacheinander auf einem langlebigen STA-Dispatcher-Thread mit Nachrichtenpumpe; es wird kein neuer COM-Thread pro Poll erzeugt.
 - Ein OLE Message Filter wiederholt RPC_E_CALL_REJECTED und RPC_E_SERVERCALL_RETRYLATER in 250-ms-Abständen, maximal 15 Sekunden.
 - Liest den Standardkalender.
 - Sucht Termine im nächsten 24-Stunden-Fenster; laufende Termine der letzten drei Minuten werden beim Scan mit berücksichtigt.

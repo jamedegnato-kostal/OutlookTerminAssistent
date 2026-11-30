@@ -42,13 +42,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Read application version
-        id: version
-        shell: pwsh
-        run: |
-          [xml]$project = Get-Content "src/OutlookTerminAssistent/OutlookTerminAssistent.csproj"
-          $version = [string]$project.Project.PropertyGroup.Version
-          if ($version -notmatch '^\d+\.\d+\.\d+      - name: Setup .NET
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
@@ -261,7 +255,7 @@ jobs:
       - name: Upload portable self-contained EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-self-contained
+          name: OutlookTerminAssistent-v0.9.0-win-x64-self-contained
           path: artifacts/publish/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14
@@ -269,7 +263,7 @@ jobs:
       - name: Upload fast-start EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-fast-start-dotnet10
+          name: OutlookTerminAssistent-v0.9.0-win-x64-fast-start-dotnet10
           path: artifacts/fast-start/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14) {
@@ -489,7 +483,7 @@ jobs:
       - name: Upload portable self-contained EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-self-contained
+          name: OutlookTerminAssistent-v0.9.0-win-x64-self-contained
           path: artifacts/publish/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14
@@ -497,7 +491,7 @@ jobs:
       - name: Upload fast-start EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-fast-start-dotnet10
+          name: OutlookTerminAssistent-v0.9.0-win-x64-fast-start-dotnet10
           path: artifacts/fast-start/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14

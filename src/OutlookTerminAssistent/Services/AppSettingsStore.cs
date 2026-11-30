@@ -56,7 +56,7 @@ internal static class AppSettingsStore
         {
             var executable = Environment.ProcessPath
                              ?? throw new InvalidOperationException("Der EXE-Pfad konnte nicht bestimmt werden.");
-            key.SetValue(StartupValueName, $"\\"{executable}\\"");
+            key.SetValue(StartupValueName, $"\"{executable}\"");
         }
         else
         {

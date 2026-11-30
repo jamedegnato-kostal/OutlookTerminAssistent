@@ -118,22 +118,9 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Width="52" Height="52" CornerRadius="18"
-                        VerticalAlignment="Center">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#4DAA69" Offset="0"/>
-                            <GradientStop Color="#247345" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="14" ShadowDepth="3"
-                                          Opacity="0.18" Color="#2C6D43"/>
-                    </Border.Effect>
-                    <TextBlock Text="OA" Foreground="White" FontSize="16"
-                               FontWeight="Bold" HorizontalAlignment="Center"
-                               VerticalAlignment="Center"/>
-                </Border>
+                <Image Width="52" Height="52" VerticalAlignment="Center"
+                       Source="Assets/OutlookTerminAssistent.ico"
+                       Stretch="Uniform"/>
 
                 <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="Outlook Termin Assistent" FontSize="21"

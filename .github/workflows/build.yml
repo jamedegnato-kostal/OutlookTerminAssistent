@@ -1,5 +1,14 @@
 name: Build
 
+# The workflow only needs to read source files. Keep the token scope minimal.
+permissions:
+  contents: read
+
+# New commits supersede older runs for the same branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -10,12 +19,15 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     env:
       WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
       WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:

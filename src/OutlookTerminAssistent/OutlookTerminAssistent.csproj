@@ -24,7 +24,7 @@
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="Assets\\OutlookTerminAssistent.ico" />
-    <None Remove="Assets\\OutlookTerminAssistent.ico" />
+    <Resource Include="Assets/OutlookTerminAssistent.ico" />
+    <None Remove="Assets/OutlookTerminAssistent.ico" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Microsoft.CSharp.RuntimeBinder;
 using OutlookTerminAssistent.Models;
 
 namespace OutlookTerminAssistent.Services;
@@ -71,19 +72,20 @@ internal sealed class OutlookCalendarService : IDisposable
 
         try
         {
-            outlook = GetRunningOutlook();
+            outlook = RequireOutlookObject(GetRunningOutlook(), "laufende Outlook-Instanz", stage);
             dynamic outlookApp = outlook;
 
             stage = "MAPI-Namespace öffnen";
-            session = outlookApp.GetNamespace("MAPI");
+            session = RequireOutlookObject(outlookApp.GetNamespace("MAPI"), "MAPI-Namespace", stage);
             dynamic mapi = session;
 
             stage = "Standardkalender öffnen";
-            calendar = mapi.GetDefaultFolder(OlFolderCalendar);
+            calendar = RequireOutlookObject(
+                mapi.GetDefaultFolder(OlFolderCalendar), "Standardkalender", stage);
             dynamic calendarFolder = calendar;
 
             stage = "Kalender-Terminsammlung öffnen";
-            items = calendarFolder.Items;
+            items = RequireOutlookObject(calendarFolder.Items, "Kalender-Terminsammlung", stage);
             dynamic calendarItems = items;
 
             stage = "Kalender-Terminsammlung vorbereiten";
@@ -101,7 +103,8 @@ internal sealed class OutlookCalendarService : IDisposable
             var filter = $"[Start] >= '{fromText}' AND [Start] <= '{untilText}' AND [End] >= '{nowText}'";
 
             stage = "Termine im Zeitfenster filtern";
-            restricted = calendarItems.Restrict(filter);
+            restricted = RequireOutlookObject(
+                calendarItems.Restrict(filter), "gefilterte Kalender-Terminsammlung", stage);
             dynamic matchingItems = restricted;
             var count = Math.Min((int)matchingItems.Count, MaximumItemsToRead);
             var meetings = new List<Meeting>(Math.Min(count, 20));
@@ -109,10 +112,12 @@ internal sealed class OutlookCalendarService : IDisposable
             stage = "Gefilterte Kalendertermine lesen";
             for (var index = 1; index <= count; index++)
             {
+                stage = $"Kalendereintrag {index} lesen";
                 object? appointment = null;
                 try
                 {
-                    appointment = matchingItems.Item(index);
+                    appointment = RequireOutlookObject(
+                        matchingItems.Item(index), $"Kalendereintrag {index}", stage);
                     dynamic item = appointment;
 
                     if ((bool)item.AllDayEvent)
@@ -155,6 +160,12 @@ internal sealed class OutlookCalendarService : IDisposable
 
             return meetings.OrderBy(meeting => meeting.StartTime).ToArray();
         }
+        catch (RuntimeBinderException ex)
+        {
+            throw new InvalidOperationException(
+                $"Ein dynamischer Outlook-Aufruf ist fehlgeschlagen. Betroffener Schritt: {stage}. Details: {ex.Message}",
+                ex);
+        }
         catch (COMException ex)
         {
             var code = $"0x{ex.HResult:X8}";
@@ -191,6 +202,17 @@ internal sealed class OutlookCalendarService : IDisposable
             ReleaseComObject(session);
             ReleaseComObject(outlook);
         }
+    }
+
+    private static object RequireOutlookObject(object? value, string objectName, string stage)
+    {
+        if (value is not null)
+        {
+            return value;
+        }
+
+        throw new InvalidOperationException(
+            $"Outlook hat für '{objectName}' kein Objekt zurückgegeben. Betroffener Schritt: {stage}.");
     }
 
     private const int MonikerUnavailable = unchecked((int)0x800401E3);

@@ -4,6 +4,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OutlookTerminAssistent", "src\OutlookTerminAssistent\OutlookTerminAssistent.csproj", "{7A9C27E6-96BA-4CF1-963E-8E9BBE5F8084}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OutlookTerminAssistent.Tests", "tests\OutlookTerminAssistent.Tests\OutlookTerminAssistent.Tests.csproj", "{A83C7D8B-4A4E-49F2-81D2-C9D19F5A1D40}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -14,5 +16,9 @@ Global
 		{7A9C27E6-96BA-4CF1-963E-8E9BBE5F8084}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7A9C27E6-96BA-4CF1-963E-8E9BBE5F8084}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7A9C27E6-96BA-4CF1-963E-8E9BBE5F8084}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A83C7D8B-4A4E-49F2-81D2-C9D19F5A1D40}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A83C7D8B-4A4E-49F2-81D2-C9D19F5A1D40}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A83C7D8B-4A4E-49F2-81D2-C9D19F5A1D40}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A83C7D8B-4A4E-49F2-81D2-C9D19F5A1D40}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

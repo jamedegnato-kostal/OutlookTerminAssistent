@@ -7,9 +7,10 @@ Version 0.5 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruk
 - Das WPF-Hauptfenster wird zuerst erstellt und angezeigt.
 - Der langlebige Outlook-STA-Dispatcher wird erst beim ersten Kalenderabruf über einen Hintergrundtask initialisiert.
 - Der Kalenderabruf läuft weiter asynchron, sodass die erste Darstellung nicht auf eine Outlook-COM-Verbindung wartet.
-- Der Windows-x64-Publish aktiviert ReadyToRun, damit häufig verwendeter .NET-Code bereits vorcompiliert ausgeliefert wird.
+- Die Outlook-STA-Thread-Erzeugung blockiert nicht mehr den synchronen WPF-Fensterkonstruktor.
+- Das Standard-Publish bleibt eine einzelne, selbstenthaltende EXE ohne ReadyToRun.
 
-ReadyToRun ist eine Startzeit-Optimierung, keine Garantie für eine feste Startzeit. Der tatsächliche Unterschied hängt unter anderem von CPU, Virenscanner, kaltem/warmem Dateicache und Windows ab. Die Single-EXE-Konfiguration bleibt bestehen; native Laufzeitbestandteile dürfen beim ersten Start weiterhin nach `%TEMP%\.net` entpackt werden.
+ReadyToRun wurde im CI testweise aktiviert. Die resultierende EXE wuchs dabei von rund 71 MB auf rund 191 MB. Ohne belastbare Messung auf dem Zielgerät ist dieser Dateigrößenzuwachs nicht Teil des Standardbuilds: eine größere Datei kann Ladezeit und Virenscanner-Prüfung verlängern und den möglichen JIT-Vorteil teilweise aufheben. Die Single-EXE-Konfiguration bleibt bestehen; native Laufzeitbestandteile dürfen beim ersten Start weiterhin nach `%TEMP%\.net` entpackt werden.
 
 ## Hintergrundmodus
 

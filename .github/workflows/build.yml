@@ -14,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "tests/**"
       - "*.sln"
       - "Directory.*"
       - "global.json"
@@ -50,6 +51,236 @@ jobs:
         run: dotnet restore OutlookTerminAssistent.sln
       - name: Build
         run: dotnet build OutlookTerminAssistent.sln --configuration Release --no-restore
+      - name: Run automated tests
+        run: dotnet test tests/OutlookTerminAssistent.Tests/OutlookTerminAssistent.Tests.csproj --configuration Release --no-build --no-restore
+
+      - name: Read application version
+        id: version
+        shell: pwsh
+        run: |
+          $project = Get-Content "src/OutlookTerminAssistent/OutlookTerminAssistent.csproj" -Raw
+          $match = [regex]::Match($project, '<Version>([^<]+)</Version>')
+          if (-not $match.Success -or $match.Groups[1].Value -notmatch '^\d+\.\d+\.\d+      - name: Publish portable self-contained single EXE
+        run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/publish
+
+      - name: Publish fast-start single EXE (requires .NET 10 Desktop Runtime)
+        run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/fast-start
+      - name: Locate SignTool and stage optional PFX
+        shell: pwsh
+        env:
+          CODE_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+        run: |
+          $sdkRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits/10/bin"
+          $signTool = Get-ChildItem -Path $sdkRoot -Directory |
+            Sort-Object Name -Descending |
+            ForEach-Object { Join-Path $_.FullName "x64/signtool.exe" } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
+
+          if ([string]::IsNullOrWhiteSpace($signTool)) {
+            throw "Windows SDK SignTool was not found."
+          }
+          "OUTLOOK_SIGNTOOL_PATH=$signTool" >> $env:GITHUB_ENV
+
+          if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_BASE64)) {
+            Write-Host "Using the repository-provided code-signing PFX."
+            $certificatePath = Join-Path $env:RUNNER_TEMP "outlook-termin-assistent-signing.pfx"
+            [System.IO.File]::WriteAllBytes(
+              $certificatePath,
+              [Convert]::FromBase64String($env:CODE_SIGNING_CERTIFICATE_BASE64)
+            )
+            "OUTLOOK_SIGN_CERTIFICATE_PATH=$certificatePath" >> $env:GITHUB_ENV
+            "OUTLOOK_SIGN_USE_SELF_SIGNED=false" >> $env:GITHUB_ENV
+          }
+          else {
+            Write-Host "No repository PFX configured; a temporary Jeff Amedegnato certificate will be generated."
+            "OUTLOOK_SIGN_USE_SELF_SIGNED=true" >> $env:GITHUB_ENV
+          }
+
+      - name: Create temporary Jeff Amedegnato certificate
+        if: env.WINDOWS_SIGNING_CERTIFICATE_BASE64 == ''
+        shell: pwsh
+        run: |
+          $certificate = New-SelfSignedCertificate `
+            -Type CodeSigningCert `
+            -Subject "CN=Jeff Amedegnato" `
+            -FriendlyName "Jeff Amedegnato - Outlook Termin Assistent" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
+            -KeyAlgorithm RSA `
+            -KeyLength 2048 `
+            -HashAlgorithm SHA256 `
+            -NotAfter (Get-Date).AddYears(5)
+
+          $publicCertificatePath = Join-Path $env:RUNNER_TEMP "jeff-amedegnato-self-signed.cer"
+          Export-Certificate -Cert $certificate -FilePath $publicCertificatePath | Out-Null
+
+          "OUTLOOK_SIGN_CERT_THUMBPRINT=$($certificate.Thumbprint)" >> $env:GITHUB_ENV
+          "OUTLOOK_SIGN_CERT_PUBLIC_PATH=$publicCertificatePath" >> $env:GITHUB_ENV
+          Write-Host "Created self-signed publisher certificate: $($certificate.Subject)"
+
+      - name: Trust temporary certificate on the CI runner
+        if: env.WINDOWS_SIGNING_CERTIFICATE_BASE64 == ''
+        shell: pwsh
+        run: |
+          $certificatePath = $env:OUTLOOK_SIGN_CERT_PUBLIC_PATH
+          & certutil.exe -addstore -f Root $certificatePath
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not add the temporary certificate to the CI Root store."
+          }
+
+          & certutil.exe -addstore -f TrustedPublisher $certificatePath
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not add the temporary certificate to the CI TrustedPublisher store."
+          }
+
+          Write-Host "Temporary self-signed certificate trusted only for CI verification."
+      - name: Sign portable self-contained EXE
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          $exe = "artifacts/publish/OutlookTerminAssistent.exe"
+          $signArgs = @(
+            "sign",
+            "/fd", "SHA256",
+            "/d", "Outlook Termin Assistent",
+            "/du", "https://github.com/jamedegnato-kostal/OutlookTerminAssistent"
+          )
+
+          if ($env:OUTLOOK_SIGN_USE_SELF_SIGNED -eq "true") {
+            $signArgs += @("/sha1", $env:OUTLOOK_SIGN_CERT_THUMBPRINT, "/s", "My")
+          }
+          else {
+            $signArgs += @(
+              "/tr", "http://timestamp.digicert.com",
+              "/td", "SHA256",
+              "/f", $env:OUTLOOK_SIGN_CERTIFICATE_PATH
+            )
+            if (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)) {
+              $signArgs += @("/p", $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)
+            }
+          }
+
+          $signArgs += $exe
+          & $env:OUTLOOK_SIGNTOOL_PATH @signArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool could not sign the portable EXE. Exit code: $LASTEXITCODE"
+          }
+
+      - name: Verify portable EXE signature
+        shell: pwsh
+        run: |
+          $exe = "artifacts/publish/OutlookTerminAssistent.exe"
+          & $env:OUTLOOK_SIGNTOOL_PATH verify /pa /v $exe
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool could not verify the portable EXE. Exit code: $LASTEXITCODE"
+          }
+
+      - name: Sign fast-start EXE
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          $exe = "artifacts/fast-start/OutlookTerminAssistent.exe"
+          $signArgs = @(
+            "sign",
+            "/fd", "SHA256",
+            "/d", "Outlook Termin Assistent",
+            "/du", "https://github.com/jamedegnato-kostal/OutlookTerminAssistent"
+          )
+
+          if ($env:OUTLOOK_SIGN_USE_SELF_SIGNED -eq "true") {
+            $signArgs += @("/sha1", $env:OUTLOOK_SIGN_CERT_THUMBPRINT, "/s", "My")
+          }
+          else {
+            $signArgs += @(
+              "/tr", "http://timestamp.digicert.com",
+              "/td", "SHA256",
+              "/f", $env:OUTLOOK_SIGN_CERTIFICATE_PATH
+            )
+            if (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)) {
+              $signArgs += @("/p", $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)
+            }
+          }
+
+          $signArgs += $exe
+          & $env:OUTLOOK_SIGNTOOL_PATH @signArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool could not sign the fast-start EXE. Exit code: $LASTEXITCODE"
+          }
+
+      - name: Verify fast-start EXE signature
+        shell: pwsh
+        run: |
+          $exe = "artifacts/fast-start/OutlookTerminAssistent.exe"
+          & $env:OUTLOOK_SIGNTOOL_PATH verify /pa /v $exe
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool could not verify the fast-start EXE. Exit code: $LASTEXITCODE"
+          }
+
+      - name: Clean up temporary signing certificate
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $thumbprint = $env:OUTLOOK_SIGN_CERT_THUMBPRINT
+          if (-not [string]::IsNullOrWhiteSpace($thumbprint)) {
+            & certutil.exe -delstore Root $thumbprint
+            if ($LASTEXITCODE -ne 0) {
+              Write-Warning "Could not remove temporary Root certificate; it will be discarded with the ephemeral runner."
+            }
+
+            & certutil.exe -delstore TrustedPublisher $thumbprint
+            if ($LASTEXITCODE -ne 0) {
+              Write-Warning "Could not remove temporary TrustedPublisher certificate."
+            }
+
+            Remove-Item "Cert:\\CurrentUser\\My\\$thumbprint" -Force -ErrorAction SilentlyContinue
+          }
+
+          if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERTIFICATE_PATH)) {
+            Remove-Item $env:OUTLOOK_SIGN_CERTIFICATE_PATH -Force -ErrorAction SilentlyContinue
+          }
+
+          if (-not [string]::IsNullOrWhiteSpace($env:OUTLOOK_SIGN_CERT_PUBLIC_PATH)) {
+            Remove-Item $env:OUTLOOK_SIGN_CERT_PUBLIC_PATH -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Verify single executable output
+        shell: pwsh
+        run: |
+          foreach ($directory in @("artifacts/publish", "artifacts/fast-start")) {
+            $exe = Join-Path $directory "OutlookTerminAssistent.exe"
+            if (!(Test-Path $exe)) {
+              throw "OutlookTerminAssistent.exe was not created in $directory."
+            }
+            $files = @(Get-ChildItem $directory -File)
+            if ($files.Count -ne 1 -or $files[0].Name -ne "OutlookTerminAssistent.exe") {
+              $files | Select-Object Name, Length | Format-Table
+              throw "Publish output in $directory contains additional files; expected one EXE only."
+            }
+            Write-Host "Single-file build verified in ${directory}:"
+            Get-Item $exe | Select-Object Name, Length | Format-List
+          }
+      - name: Upload portable self-contained EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-self-contained
+          path: artifacts/publish/OutlookTerminAssistent.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload fast-start EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-fast-start-dotnet10
+          path: artifacts/fast-start/OutlookTerminAssistent.exe
+          if-no-files-found: error
+          retention-days: 14) {
+            throw "Could not read a valid application version from the project file."
+          }
+          "value=$($match.Groups[1].Value)" >> $env:GITHUB_OUTPUT
+
       - name: Publish portable self-contained single EXE
         run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/publish
 
@@ -255,7 +486,7 @@ jobs:
       - name: Upload portable self-contained EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.9.0-win-x64-self-contained
+          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-self-contained
           path: artifacts/publish/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14
@@ -263,7 +494,7 @@ jobs:
       - name: Upload fast-start EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.9.0-win-x64-fast-start-dotnet10
+          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-fast-start-dotnet10
           path: artifacts/fast-start/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14

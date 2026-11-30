@@ -1,3 +1,5 @@
+# Outlook Termin Assistent
+
 <div align="center">
 
 <img src="https://www.kostal.com/_assets/f775f199efc6aa2a4b7036a982c93afe/Images/Frontend/group_logo.svg" alt="KOSTAL" width="210" />
@@ -10,13 +12,11 @@
 
 <div align="center">
 
-# Outlook Termin Assistent
-
 **Wichtige Besprechungen. Im Blick. Zur richtigen Zeit.**
 
 Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht den Standardkalender und erinnert rechtzeitig mit Live-Countdown und einem bildschirmübergreifenden Alarmfenster.
 
-**Entwickelt von Jeff Amedegnato – für den Einsatz bei KOSTAL.**
+**Eigenständig von Jeff Amedegnato entwickelt – für den vorgesehenen Einsatz bei KOSTAL.**
 
 [Download](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/latest) · [Dokumentation](#dokumentation) · [Roadmap](docs/ROADMAP.md) · [Fehler melden](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/issues)
 
@@ -37,7 +37,7 @@ Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht d
 | **Plattform** | Windows 10 / 11, 64-Bit |
 | **Kalender** | Klassisches Microsoft Outlook für Windows |
 | **Technologie** | C# · .NET 10 · WPF · WinForms |
-| **Aktuelle Version** | [v0.9.0](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.9.0) |
+| **Version im Entwicklungszweig** | 0.10.0 |
 | **Projektverantwortung** | Jeff Amedegnato |
 
 ## Was das Tool macht
@@ -53,30 +53,29 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Begin
 - **Direktaktionen:** Meeting-Link öffnen, später erinnern oder Termin erledigen
 - **Hintergrundbetrieb:** Optional im Windows-Infobereich weiterlaufen
 - **Bedienung:** Testalarm und Notausstieg über Strg + Shift + T
-- **Stabilität:** Ein-Instanz-Sperre und atomare Speicherung der Einstellungen
+- **Zustandserhalt:** Erledigte Termine und Snooze-Zeitpunkte bleiben nach einem Neustart gespeichert
+- **Diagnose:** Lokales, datensparsames Fehlerprotokoll ohne Kalenderbetreff, Textkörper oder Meeting-Links
 
 ## Download
 
-**Aktuelle Version: v0.9.0**
+Die bisherige stabile Veröffentlichung bleibt unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases) verfügbar. Version **0.10.0** wird nach erfolgreichem Build und Zusammenführen dieses Entwicklungsstands automatisch als Release veröffentlicht.
 
-Die beiden Windows-x64-Versionen stehen als Einzeldateien im GitHub-Release bereit.
+Die geplanten Pakete sind Windows-x64-Einzeldateien:
 
-| Paket | Download | Voraussetzung |
-|---|---|---|
-| **Self-contained** | [EXE herunterladen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/download/v0.9.0/OutlookTerminAssistent-0.9.0-win-x64-self-contained.exe) | Keine separate .NET-Installation erforderlich |
-| **Fast-Start** | [EXE herunterladen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/download/v0.9.0/OutlookTerminAssistent-0.9.0-win-x64-fast-start-dotnet10.exe) | .NET 10 Desktop Runtime für Windows x64 |
-
-[Alle Releases und Versionshinweise öffnen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases)
+| Paket | Voraussetzung |
+|---|---|
+| **Self-contained** | Keine separate .NET-Installation erforderlich |
+| **Fast-Start** | .NET 10 Desktop Runtime für Windows x64 |
 
 ## Schnellstart
 
 1. Das **klassische Outlook für Windows** starten und warten, bis der Kalender geladen ist.
-2. Eine der EXE-Dateien aus dem aktuellen Release herunterladen.
+2. Eine EXE-Datei aus dem aktuellen GitHub-Release herunterladen.
 3. Den Assistenten starten und zunächst **Testalarm** auslösen.
 4. Über **Jetzt aktualisieren** den Kalenderzugriff prüfen.
 5. Vorlaufzeit einstellen. Tray- und Autostart-Betrieb sind optional.
 
-**Notausstieg:** Während eines aktiven Alarms Strg + Shift + T drücken.
+**Notausstieg:** Während eines aktiven Alarms Strg + Shift + T drücken. Der Notausstieg ist zusätzlich als kleine Textaktion im Alarmfenster verfügbar.
 
 ## Voraussetzungen und Grenzen
 
@@ -86,20 +85,31 @@ Die beiden Windows-x64-Versionen stehen als Einzeldateien im GitHub-Release bere
 
 Das **neue Outlook für Windows** und Outlook im Browser werden nicht unterstützt. Die Anwendung verwendet das Outlook-COM-Objektmodell und benötigt daher eine laufende klassische Outlook-Instanz.
 
+Die Mehrmonitor-Overlays decken den normalen Windows-Desktop ab. Sie sind keine UAC- oder Secure-Desktop-Sperre und umgehen keine geschützten Windows-Oberflächen.
+
 ## Oberfläche und Farbgestaltung
 
-Die Benutzeroberfläche verwendet die Blau- und Grauabstufungen, die für den Einsatz bei KOSTAL vorgegeben wurden. Die Farbwerte sind zentral in der Anwendung und in der Dokumentation festgehalten.
+Die Benutzeroberfläche verwendet die abgestimmten Blau- und Grauabstufungen. Die Farbwerte sind zentral in der Anwendung definiert; die Entwicklung und Projektverantwortung liegen bei Jeff Amedegnato.
 
 | Farbton | HEX |
 |---|---|
-| Dunkelblau | #4B73A5 |
-| Mittelblau | #8CAFD2 |
-| Hellblau | #D2E3EB |
+| Dunkelblau | #4b73a5 |
+| Mittelblau | #8cafd2 |
+| Hellblau | #d2e3eb |
+| Schwarz | #000000 |
 | Dunkelgrau | #828787 |
-| Mittelgrau | #C8CDCD |
-| Hellgrau | #EBEDED |
+| Mittelgrau | #c8cdcd |
+| Hellgrau | #ebeded |
 
-Weitere Details: [Farb- und UI-System](docs/KOSTAL_BRAND.md).
+Weitere Details: [Visuelles Erscheinungsbild](docs/VISUAL_IDENTITY.md).
+
+## Diagnoseprotokoll
+
+Kalender- und Anwendungsfehler werden lokal unter
+
+`%LOCALAPPDATA%\OutlookTerminAssistent\logs\application.log`
+
+protokolliert. Das Protokoll enthält technische Fehlerkategorien und HRESULT-Werte, aber keine Terminbetreffzeilen, Nachrichtentexte oder Meeting-Links. Die Datei kann bei der Fehlersuche gezielt bereitgestellt werden.
 
 ## Dokumentation
 
@@ -108,7 +118,7 @@ Weitere Details: [Farb- und UI-System](docs/KOSTAL_BRAND.md).
 | [Roadmap](docs/ROADMAP.md) | Umgesetzte und geplante Arbeiten |
 | [Produktspezifikation](docs/PRODUCT_SPEC.md) | Funktionsumfang und Produktverhalten |
 | [Technisches Design](docs/TECHNICAL_DESIGN.md) | Architektur und technische Entscheidungen |
-| [Farb- und UI-System](docs/KOSTAL_BRAND.md) | Farbwerte, Kontrast und UI-Regeln |
+| [Visuelles Erscheinungsbild](docs/VISUAL_IDENTITY.md) | Farbwerte, Kontrast und UI-Regeln |
 | [Performance & Hintergrundbetrieb](docs/PERFORMANCE_AND_BACKGROUND_MODE.md) | Tray-Modus und Performance |
 | [Release-Signierung](docs/RELEASE_SIGNING.md) | Code-Signing und Vertrauensmodell |
 | [Support](SUPPORT.md) | Hilfe und Fehlerbehebung |
@@ -116,19 +126,20 @@ Weitere Details: [Farb- und UI-System](docs/KOSTAL_BRAND.md).
 | [Mitwirken](CONTRIBUTING.md) | Hinweise für Beiträge |
 | [Changelog](CHANGELOG.md) | Änderungen nach Version |
 
-## Lokal bauen
+## Lokal bauen und testen
 
 Zum Kompilieren werden Windows und das **.NET 10 SDK** benötigt.
 
-~~~powershell
+```powershell
 dotnet restore OutlookTerminAssistent.sln
 dotnet build OutlookTerminAssistent.sln --configuration Release
+dotnet test tests/OutlookTerminAssistent.Tests/OutlookTerminAssistent.Tests.csproj --configuration Release
 dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-~~~
+```
 
 ## Signatur und Sicherheit
 
-Die aktuellen CI-Testdateien werden mit einem selbstsignierten Code-Signing-Zertifikat mit dem Betreff **Jeff Amedegnato** signiert. Da keine öffentliche Zertifizierungsstelle diese Identität bestätigt, kann Windows weiterhin „Unbekannter Herausgeber“ oder eine SmartScreen-Warnung anzeigen. Das ist keine öffentliche Vertrauensbestätigung.
+Die aktuellen CI-Build-Dateien werden mit einem selbstsignierten Code-Signing-Zertifikat mit dem Betreff **Jeff Amedegnato** signiert. Da keine öffentliche Zertifizierungsstelle diese Identität bestätigt, kann Windows weiterhin „Unbekannter Herausgeber“ oder eine SmartScreen-Warnung anzeigen. Das ist keine öffentliche Vertrauensbestätigung.
 
 Weitere Informationen: [Release-Signierung](docs/RELEASE_SIGNING.md).
 
@@ -139,6 +150,7 @@ Weitere Informationen: [Release-Signierung](docs/RELEASE_SIGNING.md).
 | Kalenderzugriff nicht möglich | Klassisches Outlook geöffnet und Postfach vollständig geladen? |
 | Outlook wird nicht erkannt | Outlook und Assistent unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe starten |
 | Kalenderfehler | Fehlertyp, Meldung, HRESULT und angezeigten Verbindungsschritt notieren |
+| Termin wird erneut erinnert | Prüfen, ob die Termininstanz nach einer Änderung eine neue Outlook-ID erhalten hat |
 
 Weitere Hinweise: [Support & Fehlerbehebung](SUPPORT.md).
 
@@ -148,7 +160,7 @@ Weitere Hinweise: [Support & Fehlerbehebung](SUPPORT.md).
 
 **Outlook Termin Assistent**
 
-Entwickelt von **Jeff Amedegnato** · für den Einsatz bei **KOSTAL**
+Eigenständige Entwicklung von **Jeff Amedegnato** · vorgesehen für den Einsatz bei **KOSTAL**
 
 </div>
 

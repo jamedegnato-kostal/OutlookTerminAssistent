@@ -258,9 +258,13 @@ public partial class MainWindow : Window
             () => Snooze(TimeSpan.FromMinutes(1)),
             () => Snooze(TimeSpan.FromMinutes(5)),
             DismissMeeting,
-            EmergencyExit);
+            EmergencyExit,
+            _hotKeyRegistered);
 
-        FooterStatusText.Text = $"Erinnerung aktiv auf {Math.Max(1, System.Windows.Forms.Screen.AllScreens.Length)} Monitor(en).";
+        var monitorCount = Math.Max(1, System.Windows.Forms.Screen.AllScreens.Length);
+        FooterStatusText.Text = _hotKeyRegistered
+            ? $"Erinnerung aktiv auf {monitorCount} Monitor(en). Notausstieg: Strg + Shift + T."
+            : $"Erinnerung aktiv auf {monitorCount} Monitor(en). Notausstieg über Textlink verfügbar.";
         UpdateDashboard(DateTime.Now);
     }
 

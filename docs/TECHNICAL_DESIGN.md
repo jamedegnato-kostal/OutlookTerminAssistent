@@ -25,7 +25,7 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 - Datumsfilter werden in lokalem Windows-Datums-/Zeitformat an Outlook übergeben.
 - Sortiert nach Startzeit und verarbeitet bis zu 200 Treffer.
 - Kalender-Scan alle 15 Sekunden; parallele Scans werden verhindert.
-- COM-Fehler zeigen Verbindungsschritt, HRESULT-Code und eine passende Handlungsanweisung.
+- COM-Fehler zeigen Verbindungsschritt, HRESULT-Code und eine passende Handlungsanweisung. Unerwartete Ausnahmen werden im Hauptfenster mit Fehlertyp, Meldung, HRESULT und bis zu drei Ebenen innerer Ausnahmen dargestellt; auch bei leerer Ausnahmemeldung bleibt der Fehlertyp sichtbar.
 - Vor dem Lesen wird geprüft, ob `OUTLOOK.EXE` läuft. Die Verbindung zur Running Object Table (ROT) wiederholt `MK_E_UNAVAILABLE` bis zu acht Sekunden, da Office die laufende COM-Instanz verzögert registrieren kann.
 
 ### MeetingLinkExtractor

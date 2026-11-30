@@ -1,0 +1,48 @@
+name: Temporary stale branch cleanup
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/cleanup-stale-branches.yml
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete merged and abandoned branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branches=(
+            "docs/correct-r2r-size-comparison"
+            "docs/github-project-polish"
+            "feature/liquid-glass-reminder-ui"
+            "feature/liquid-glass-rounded-verified"
+            "feature/v0-5-fast-start-background-tray-signing"
+            "feature/v0-6-reminder-time-fast-start-clean-ui"
+            "feature/v0-7-jeff-self-signed-clean-timer"
+            "fix/liquid-glass-build"
+            "fix/outlook-calendar-cursor-enumeration"
+            "fix/outlook-com-connection"
+            "fix/outlook-null-com-reference-diagnostics"
+            "fix/outlook-sta-dispatcher"
+            "fix/preserve-calendar-error-state"
+            "fix/show-outlook-calendar-diagnostics"
+            "fix/v0-5-compact-single-exe"
+            "maintenance/github-repo-quality"
+            "perf/calendar-scan-and-ui-refresh"
+            "release/v0.8.0"
+            "ui/emergency-hotkey-ctrl-shift-t"
+          )
+          for branch in "${branches[@]}"; do
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${branch}"
+            echo "Deleted: ${branch}"
+          done
+          echo "Deleted ${#branches[@]} stale branches."

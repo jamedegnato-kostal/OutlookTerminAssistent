@@ -1,5 +1,12 @@
 # Startverhalten, Leistung und Hintergrundbetrieb
 
+## Leistungsverbesserungen v0.8.0
+
+- Der Outlook-Scan liest den potenziell großen Terminkörper nicht mehr für jeden Kalender-Eintrag, sondern nur für den nächsten nicht erledigten und den aktuell überwachten Termin.
+- Im unsichtbaren Tray-Modus werden keine Dashboard-Texte mehr sekündlich geschrieben.
+- WPF-Countdown-Pinsel werden eingefroren und wiederverwendet; das Alarmfenster aktualisiert seinen Status nur beim Wechsel über den Terminbeginn.
+
+
 ## Schnellstart
 
 Version 0.7 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruktor:

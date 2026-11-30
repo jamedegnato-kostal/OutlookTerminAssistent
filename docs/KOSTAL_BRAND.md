@@ -1,13 +1,13 @@
 # KOSTAL Edition – Farb- und UI-System
 
-Diese Ausgabe wird bewusst getrennt von der allgemeinen Version auf dem Branch
-`brand/kostal-edition` geführt. Die veröffentlichte allgemeine Version auf
-`main` bleibt optisch unverändert.
+Die KOSTAL-Farbgestaltung ist seit dem 30. November 2026 Bestandteil des
+Hauptentwicklungsstands auf `main`. Die unveröffentlichte Release-Version
+`v0.8.0` bleibt ein unveränderlicher Stand vor der Umstellung.
 
 ## Verbindliche Markenfarben
 
-Die folgenden HEX-Werte wurden für diese Edition aus den bereitgestellten
-KOSTAL-Farbwerten übernommen:
+Die folgenden HEX-Werte wurden aus den bereitgestellten KOSTAL-Farbwerten
+übernommen:
 
 | Token | Verwendung | HEX |
 |---|---|---:|
@@ -48,14 +48,14 @@ Berechnete relative Kontrastverhältnisse (gerundet):
 | KOSTAL-Blau mittel auf Weiß | 2,29:1 | Nicht als kleiner Text verwenden |
 | KOSTAL-Blau dunkel auf Hellblau | 3,71:1 | Nicht für kleinen Fließtext verwenden |
 
-Daraus folgt: Blau mittel und Hellblau sind überwiegend Flächen- und
-Akzentfarben. Kleine Labels und Statusbeschriftungen auf diesen Flächen
-verwenden dunkle neutrale Schrift.
+Blau mittel und Hellblau sind überwiegend Flächen- und Akzentfarben. Kleine
+Labels und Statusbeschriftungen auf diesen Flächen verwenden dunkle neutrale
+Schrift.
 
-## Umgesetzte Bereiche
+## Umgesetzte Bereiche auf main
 
-Die weiße Overlay-Inhaltsfläche ist als eigener Token `KostalPalette.Surface` in
-`#FFFFFF` definiert, damit alle verwendeten Oberflächen zentral benannt sind.
+Die weiße Overlay-Inhaltsfläche ist als eigener Token `KostalPalette.Surface`
+in `#FFFFFF` definiert, damit alle verwendeten Oberflächen zentral benannt sind.
 
 - WPF-Hauptfenster: KOSTAL-Blau/Grau, helle neutrale Karten und sichtbare
   Tastatur-Fokusrahmen.
@@ -64,16 +64,17 @@ Die weiße Overlay-Inhaltsfläche ist als eigener Token `KostalPalette.Surface` 
 - App- und Tray-Icon: eigenständiges Kalender-Symbol in KOSTAL-Blau, Hellblau
   und Grau; kein KOSTAL-Unternehmenslogo.
 - Bedienbarkeit: Hauptaktionen mindestens 44 px hoch; Erinnerungs-Auswahl 42 px.
-- Technische Schutzmaßnahmen: editionsspezifische Ein-Instanz-Sperre und
-  atomare Speicherung von Benutzereinstellungen.
+- Technische Schutzmaßnahmen: Ein-Instanz-Sperre und atomare Speicherung von
+  Benutzereinstellungen.
 
 ## Abgrenzung und Freigabe
 
-Die KOSTAL-Edition verwendet die bereitgestellten Farbwerte, aber kein
-offizielles KOSTAL-Logo und behauptet keine offizielle Freigabe oder
-Unterstützung durch KOSTAL. Die allgemeine Ausgabe auf `main` bleibt getrennt.
+Die Anwendung verwendet die bereitgestellten Farbwerte, aber kein offizielles
+KOSTAL-Logo und behauptet keine offizielle Freigabe oder Unterstützung durch
+KOSTAL.
 
-Die KOSTAL-EXE ist noch nicht als Release veröffentlicht. Erst nach
-erfolgreichem Windows-CI-Build und praktischem Test mit klassischem Outlook,
-mehreren Monitoren und unterschiedlichen DPI-Einstellungen sollte ein
-separater Release-Tag erstellt werden.
+Der GitHub-Release `v0.8.0` ist weiterhin der vorherige Stand ohne KOSTAL-
+Branding. Der KOSTAL-Quellstand ist auf `main`; ein eigener Release-Tag und
+dauerhafte Release-Downloads werden erst nach erfolgreichem Push-CI-Lauf und
+praktischen Tests mit klassischem Outlook, mehreren Monitoren sowie
+unterschiedlichen DPI-Einstellungen erstellt.

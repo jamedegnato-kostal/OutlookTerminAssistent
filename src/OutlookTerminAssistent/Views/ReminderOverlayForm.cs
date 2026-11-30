@@ -205,27 +205,34 @@ internal sealed class ReminderOverlayForm : Form
             Color.FromArgb(131, 148, 136),
             new Rectangle(34, _contentPanel.Height - 36, _contentPanel.Width - 300, 18));
 
-        var emergencyButton = new RoundedActionButton(
-            Color.FromArgb(250, 252, 250),
-            Color.FromArgb(239, 246, 240),
-            Color.FromArgb(226, 239, 229))
+        const string emergencyText = "Notausstieg  ·  Strg + Shift + T";
+        var emergencyLink = new LinkLabel
         {
-            Text = "Notausstieg  ·  Strg + Shift + F12",
-            Font = new Font("Segoe UI", 8, FontStyle.Bold),
-            ForeColor = Color.FromArgb(111, 132, 117),
-            Size = new Size(270, 26),
-            Location = new Point(_contentPanel.Width - 286, _contentPanel.Height - 40),
+            Text = emergencyText,
+            Font = new Font("Segoe UI", 8f, FontStyle.Regular),
+            ForeColor = Color.FromArgb(102, 125, 108),
+            LinkColor = Color.FromArgb(102, 125, 108),
+            ActiveLinkColor = Color.FromArgb(45, 136, 78),
+            VisitedLinkColor = Color.FromArgb(102, 125, 108),
+            LinkBehavior = LinkBehavior.HoverUnderline,
+            LinkArea = new LinkArea(0, "Notausstieg".Length),
+            BackColor = Color.Transparent,
+            TextAlign = ContentAlignment.MiddleRight,
+            AutoSize = false,
+            Size = new Size(218, 22),
+            Location = new Point(_contentPanel.Width - 248, _contentPanel.Height - 38),
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
             Cursor = Cursors.Hand,
             TabStop = true,
-            AccessibleName = "Notausstieg"
+            TabIndex = 4,
+            AccessibleName = "Notausstieg über Tastenkombination Strg plus Shift plus T"
         };
-        emergencyButton.Click += (_, _) => _emergencyExit();
+        emergencyLink.LinkClicked += (_, _) => _emergencyExit();
 
         _contentPanel.Controls.AddRange(new Control[]
         {
             eyebrow, heading, subject, detailsLabel, countdownSurface, _statusLabel,
-            joinButton, snooze1Button, snooze5Button, dismissButton, footerText, emergencyButton
+            joinButton, snooze1Button, snooze5Button, dismissButton, footerText, emergencyLink
         });
 
         AcceptButton = null;

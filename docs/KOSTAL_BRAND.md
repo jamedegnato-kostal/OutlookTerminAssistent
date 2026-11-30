@@ -1,8 +1,8 @@
 # KOSTAL Edition – Farb- und UI-System
 
 Die KOSTAL-Farbgestaltung ist seit dem 30. November 2026 Bestandteil des
-Hauptentwicklungsstands auf `main`. Die unveröffentlichte Release-Version
-`v0.8.0` bleibt ein unveränderlicher Stand vor der Umstellung.
+Hauptentwicklungsstands auf `main` und wird mit `v0.9.0` veröffentlicht.
+Der ältere Release `v0.8.0` bleibt unverändert als Vorgängerversion erhalten.
 
 ## Verbindliche Markenfarben
 
@@ -79,8 +79,9 @@ bleiben Eigentum der Leopold Kostal GmbH & Co. KG. Die Verwendung dient hier
 lediglich der Kennzeichnung der Designreferenz und stellt keine offizielle
 Freigabe, Partnerschaft oder Unterstützung durch KOSTAL dar.
 
-Der GitHub-Release `v0.8.0` ist weiterhin der vorherige Stand ohne KOSTAL-
-Branding. Der KOSTAL-Quellstand ist auf `main`; ein eigener Release-Tag und
-dauerhafte Release-Downloads werden erst nach erfolgreichem Push-CI-Lauf und
-praktischen Tests mit klassischem Outlook, mehreren Monitoren sowie
-unterschiedlichen DPI-Einstellungen erstellt.
+Der GitHub-Release `v0.9.0` enthält die KOSTAL-Farbvariante und stellt beide
+Windows-x64-Einzel-EXE-Pakete dauerhaft bereit. Der frühere Release `v0.8.0`
+bleibt unverändert. Der CI-Build für `v0.9.0` war erfolgreich; praktische
+Tests mit dem konkreten Outlook-Profil, mehreren physischen Monitoren sowie
+unterschiedlichen DPI-Einstellungen sind weiterhin auf Zielgeräten
+durchzuführen.

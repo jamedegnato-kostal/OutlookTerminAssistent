@@ -94,7 +94,7 @@ jobs:
       - name: Upload single EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.4-win-x64-single-exe
+          name: OutlookTerminAssistent-v0.5-win-x64-single-exe
           path: artifacts/publish/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14

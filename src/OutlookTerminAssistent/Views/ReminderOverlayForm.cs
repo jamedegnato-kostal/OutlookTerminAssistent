@@ -228,7 +228,9 @@ internal sealed class ReminderOverlayForm : Form
             joinButton, snooze1Button, snooze5Button, dismissButton, footerText, emergencyButton
         });
 
-        AcceptButton = joinButton.Enabled ? joinButton : dismissButton;
+        AcceptButton = null;
+        CancelButton = null;
+        ActiveControl = joinButton.Enabled ? joinButton : snooze1Button;
 
         FormClosing += (_, e) =>
         {

@@ -1,95 +1,130 @@
-# OutlookTerminAssistent
+![Outlook Termin Assistent](docs/repository-banner.svg)
 
-**Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
+<div align="center">
 
-> Aktueller Stand: Windows-Prototyp v0.7. Der Windows-x64-Release bietet eine schnelle Framework-dependent Einzel-EXE sowie eine portable selbstenthaltende Einzel-EXE. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
+# Outlook Termin Assistent
 
-## Funktionen im Prototyp
+**Wichtige Besprechungen. Im Blick. Zur richtigen Zeit.**
 
-- Eigenständige Windows-Anwendung auf .NET 10 und WPF
-- Kalenderlesen über das Outlook Object Model des klassischen Outlooks
-- Kalenderzugriff über einen dauerhaften STA-Dispatcher mit Nachrichtenpumpe; COM-Abfragen werden serialisiert
-- Wiederholungsversuche bei vorübergehend beschäftigtem Outlook
-- Erkennung bevorstehender Besprechungen im Standardkalender
-- Konfigurierbare Terminerinnerung: 1, 2, 5, 10, 15 oder 30 Minuten vor Beginn; Auswahl wird gespeichert
-- Mehrbildschirm-Alarm: ein transparenter, abdunkelnder Overlay-Layer pro Monitor
-- Aufgeräumter Meeting-Dialog mit hellem Liquid-Glass-Rahmen und kontrastreicher Terminfläche
-- Lesbarer Countdown und klare Aktionen: Meeting beitreten, 1 Minute später, 5 Minuten später oder erledigt
-- Normale Maus-Klicks auf darunterliegenden Apps werden während des Alarms abgefangen
-- Countdown bis zum Beginn und Anzeige überfälliger Termine
-- Wiederholter System-Alarmton
-- Fokusanforderung beim Anzeigen und erneute Versuche alle zwei Sekunden
-- Direkter Teams-/Zoom-/Webex-Link nur nach bewusstem Klick
-- Dezenter Notausstieg als kleiner Textlink und globale Tastenkombination Strg + Shift + T (nur während eines aktiven Alarms registriert)
-- Testalarm auf allen Monitoren
-- Frühe Anzeige des WPF-Fensters; der Outlook-STA-Dispatcher wird erst danach im Hintergrund initialisiert
-- Zwei Einzeldatei-Pakete: schnelles Framework-dependent EXE und portable selbstenthaltende EXE
-- Optionaler Tray-Hintergrundbetrieb: das Hauptfenster bleibt verborgen und öffnet sich erst zur ausgewählten Terminerinnerung
-- Optionaler Windows-Autostart direkt im Hintergrund
-- Eigenes grünes Kalender-App-Icon für EXE, Taskleiste und Infobereich
-- Authenticode-Signatur mit selbstsigniertem Herausgeber-Subjekt „Jeff Amedegnato“ (nicht CA-verifiziert)
-- Digitaler Countdown mit klar getrennten Zeit-Ziffern, Status und Erinnerungs-Vorlaufzeit
+Ein schlanker Windows-Assistent für das klassische Microsoft Outlook – mit gut sichtbarem Meeting-Alarm, Mehrmonitor-Overlay und Live-Countdown.
 
-## Windows-Testbuild herunterladen
+[Builds & Downloads](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions) · [Fehler melden](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/issues) · [Projekt ansehen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent)
 
-Nach einem erfolgreichen GitHub-Actions-Lauf findest du unter **Actions → neuester erfolgreicher Build → Artifacts** zwei Varianten:
+![Build](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/workflows/build.yml/badge.svg?branch=main)
+![Version](https://img.shields.io/badge/version-0.7-2ea44f)
+![.NET](https://img.shields.io/badge/.NET-10-512bd4)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078d4)
+![Outlook](https://img.shields.io/badge/Outlook-classic%20only-0b6a3b)
 
-- **OutlookTerminAssistent-v0.7-win-x64-fast-start-dotnet10** – empfohlen für schnellen Start. Einzelne EXE, benötigt einmalig die **.NET 10 Desktop Runtime x64** auf dem PC. Siehe [offizieller Microsoft-Download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
-- **OutlookTerminAssistent-v0.7-win-x64-self-contained** – portable Einzel-EXE ohne separat installierte .NET-Laufzeit. Sie enthält native Laufzeitbibliotheken, die beim Start vor Ausführung des App-Codes temporär unter %TEMP%\.net entpackt werden können.
+</div>
 
-Die Fast-Start-Variante ist Framework-dependent: sie verwendet die bereits installierte .NET 10 Desktop Runtime für WPF und Windows Forms. Dafür muss diese Laufzeit einmalig vorhanden sein. Die portable Variante bleibt vollständig selbstenthaltend, benötigt aber diesen Extraktionsschritt. Die Single-File-Komprimierung bleibt deaktiviert, ReadyToRun ist nicht standardmäßig aktiv.
+---
 
-Beide EXEs werden im GitHub-Build selbstsigniert mit dem Zertifikat-Subjekt **Jeff Amedegnato**. Das Zertifikat wird temporär auf dem CI-Runner erstellt; der private Schlüssel wird weder im Repository gespeichert noch im Artefakt ausgeliefert. Da es selbstsigniert ist, ist der Name nicht durch eine Zertifizierungsstelle bestätigt: Windows kann weiterhin „Unbekannter Herausgeber“ und SmartScreen eine Warnung anzeigen. Ein öffentlich vertrauenswürdiges PFX-Zertifikat kann später über die Actions-Secrets `WINDOWS_SIGNING_CERTIFICATE_BASE64` und `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` verwendet werden. Hinweise dazu stehen in [RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md). Die Artefakte werden nach 14 Tagen automatisch aus GitHub Actions entfernt.
+## Überblick
 
-## Voraussetzungen
+Der Outlook Termin Assistent beobachtet den Standardkalender des **klassischen Outlook für Windows** und macht bevorstehende Besprechungen deutlich sichtbar. Zum gewählten Erinnerungszeitpunkt öffnet sich ein fokussierter Alarm auf allen angeschlossenen Monitoren.
 
-- Windows 10 oder Windows 11 x64
+> **Projektstatus:** Windows-Prototyp v0.7. Die Windows-x64-Pakete werden über GitHub Actions gebaut. Outlook-COM-Verhalten, Autostart und Mehrmonitorbetrieb sollten auf dem jeweiligen Ziel-PC praktisch getestet werden.
+
+## Funktionen
+
+| Bereich | Was enthalten ist |
+|---|---|
+| Kalender | Termine aus dem Outlook-Standardkalender lesen |
+| Erinnerung | Vorlaufzeit von 1, 2, 5, 10, 15 oder 30 Minuten |
+| Mehrmonitor | Abdunkelnder Overlay-Alarm auf jedem angeschlossenen Monitor |
+| Timer | Gut lesbarer Live-Countdown und Status bei überfälligen Terminen |
+| Aktionen | Meeting-Link öffnen, 1 oder 5 Minuten später erinnern, Termin erledigen |
+| Fokus | Wiederholte Fokusanforderung und System-Alarmton |
+| Bedienung | Testalarm, Notausstieg mit **Strg + Shift + T** |
+| Hintergrund | Optionaler Tray-Modus und Windows-Autostart |
+| Oberfläche | Helles Liquid-Glass-Design mit grünem Kalender-App-Icon |
+
+## Download für Windows
+
+**[Zu den aktuellen Builds und Downloads auf GitHub Actions](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions)**
+
+Öffne den neuesten erfolgreichen Lauf des Workflows **Build** und lade unter **Artifacts** eine der beiden Varianten herunter:
+
+| Paket | Geeignet für |
+|---|---|
+| `OutlookTerminAssistent-v0.7-win-x64-fast-start-dotnet10` | Schneller Start; benötigt die **.NET 10 Desktop Runtime x64** |
+| `OutlookTerminAssistent-v0.7-win-x64-self-contained` | Portable Variante ohne separat installierte .NET-Laufzeit |
+
+Microsoft-Laufzeit: [ .NET 10 Download ](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+
+### Hinweis zur Signatur
+
+Die CI-Builds werden mit einem temporär erzeugten, selbstsignierten Code-Signing-Zertifikat mit dem Betreff **Jeff Amedegnato** signiert. Der private Schlüssel wird nicht im Repository oder im Download gespeichert. Da keine öffentliche Zertifizierungsstelle diese Identität bestätigt, kann Windows weiterhin **„Unbekannter Herausgeber“** oder eine SmartScreen-Warnung anzeigen. Details: [Release-Signierung](docs/RELEASE_SIGNING.md).
+
+GitHub Actions-Artefakte sind zeitlich begrenzt verfügbar (derzeit 14 Tage). Für einen Download daher den neuesten erfolgreichen Build verwenden.
+
+## Voraussetzungen & Kompatibilität
+
+- Windows 10 oder Windows 11 (64-Bit)
 - Klassisches Outlook für Windows, geöffnet und mit einem Profil angemeldet
-- Zugriff auf den Standardkalender im klassischen Outlook
+- Zugriff auf den Standardkalender
 
-Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unterstützt.
+**Nicht unterstützt:** das neue Outlook für Windows und Outlook im Browser. Der aktuelle Prototyp verwendet das Outlook-COM-Objektmodell.
 
-## Lokal bauen und starten
+## Schnellstart
 
-    dotnet restore OutlookTerminAssistent.sln
-    dotnet build OutlookTerminAssistent.sln --configuration Release
-    # Portable Einzel-EXE (selbstenthaltend)
-    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false
+1. Klassisches Outlook starten und warten, bis der Kalender geladen ist.
+2. Eine der beiden EXE-Varianten herunterladen und starten.
+3. In der App zunächst **Testalarm** auslösen.
+4. Mit **Jetzt aktualisieren** den Zugriff auf den Outlook-Kalender prüfen.
+5. Erinnerungs-Vorlaufzeit einstellen; optional den Hintergrundbetrieb aktivieren.
 
-    # Fast-Start Einzel-EXE (benötigt .NET 10 Desktop Runtime x64)
-    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=embedded -p:DebugSymbols=false
+**Notausstieg:** Während eines aktiven Alarms jederzeit **Strg + Shift + T** drücken.
 
-In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit dem neuen Meeting-Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + T.
+## Lokal bauen
 
-Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die Kalenderverbindung zu testen.
+Voraussetzung: .NET 10 SDK und Windows.
 
-## Fehlerbehebung: Outlook-Kalender wird nicht verbunden
+```powershell
+dotnet restore OutlookTerminAssistent.sln
+dotnet build OutlookTerminAssistent.sln --configuration Release
 
-- Unterstützt wird das **klassische Outlook für Windows**. Das neue Outlook stellt das benötigte COM-Objektmodell nicht bereit.
-- Nach dem Start muss Outlook das Postfach vollständig geladen haben. Die App wartet beim Verbinden bis zu acht Sekunden auf die Registrierung der laufenden Outlook-COM-Instanz.
-- Falls Outlook bereits geöffnet ist, aber noch nicht verbunden wird: Outlook-Hauptfenster einmal aktivieren und danach in der App **Jetzt aktualisieren** wählen.
-- COM-Fehlermeldungen nennen den betroffenen Verbindungsschritt und den HRESULT-Code. Unerwartete Fehler zeigen zusätzlich Fehlertyp, Meldung, HRESULT und vorhandene innere Ausnahmen im Hauptfenster an. Diese Angaben bei weiteren Problemen vollständig notieren.
-- Outlook und der Assistent müssen unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe laufen.
+# Portable Einzel-EXE (self-contained)
+dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj `
+  --configuration Release --runtime win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false
 
-## Hintergrundbetrieb und Autostart
+# Fast-Start Einzel-EXE (benötigt .NET 10 Desktop Runtime x64)
+dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj `
+  --configuration Release --runtime win-x64 --self-contained false `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false `
+  -p:DebugType=embedded -p:DebugSymbols=false
+```
 
-Über **Im Hintergrund weiterlaufen** wird die App in den Windows-Infobereich minimiert. Sie prüft Outlook weiterhin alle 15 Sekunden. Zur ausgewählten Vorlaufzeit vor dem nächsten Termin öffnet sich das Hauptfenster und der Mehrmonitor-Alarm startet. Über das Kontextmenü des Tray-Symbols lassen sich das Fenster anzeigen, der Hintergrundmodus ändern, der Windows-Autostart aktivieren und die App vollständig beenden. Das Schließen des Fensters blendet es bei aktivem Hintergrundmodus nur aus.
+## Fehlerbehebung
 
-## Herkunft und Danksagung
+- **Kalenderzugriff nicht möglich:** Prüfen, ob wirklich das klassische Outlook läuft und das Postfach vollständig geladen ist.
+- **Outlook wird nicht erkannt:** Outlook und Assistent unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe starten. Danach Outlook aktivieren und in der App **Jetzt aktualisieren** wählen.
+- **Kalenderfehler:** Fehlertyp, Meldung, HRESULT und angezeigten Verbindungsschritt vollständig notieren. Diese Angaben helfen, den Fehler gezielt einzugrenzen.
 
-Die Idee und der Funktionsumfang wurden durch OutlookBetterReminders von Ben Spiller inspiriert:
-
-- Originalprojekt: https://github.com/ben-spiller/OutlookBetterReminders
-- Ursprünglicher Entwickler: **Ben Spiller**
-- Das Originalprojekt ist unter der MIT License veröffentlicht.
-
-Dieses Repository ist eine eigenständige Neuentwicklung und kein Fork. Der aktuelle Prototyp enthält neu geschriebenen Code und übernimmt keine Quelldateien aus dem Originalprojekt.
+Weitere Hinweise: [Hintergrundbetrieb & Performance](docs/PERFORMANCE_AND_BACKGROUND_MODE.md).
 
 ## Dokumentation
 
-- docs/PRODUCT_SPEC.md
-- docs/TECHNICAL_DESIGN.md
-- docs/ROADMAP.md
-- docs/PERFORMANCE_AND_BACKGROUND_MODE.md
-- docs/RELEASE_SIGNING.md
-- AGENTS.md
+- [Produktspezifikation](docs/PRODUCT_SPEC.md)
+- [Technisches Design](docs/TECHNICAL_DESIGN.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Performance & Hintergrundbetrieb](docs/PERFORMANCE_AND_BACKGROUND_MODE.md)
+- [Release-Signierung](docs/RELEASE_SIGNING.md)
+- [Mitwirken](CONTRIBUTING.md)
+- [Hinweise & Herkunft](NOTICE.md)
+
+## Herkunft
+
+Die Idee und der Funktionsumfang wurden durch [OutlookBetterReminders von Ben Spiller](https://github.com/ben-spiller/OutlookBetterReminders) inspiriert. Dieses Repository ist eine eigenständige Neuentwicklung und kein Fork; es übernimmt keine Quelldateien aus dem Originalprojekt.
+
+---
+
+<div align="center">
+
+**Outlook Termin Assistent · v0.7**  
+Entwickelt von **Jeff Amedegnato**
+
+</div>

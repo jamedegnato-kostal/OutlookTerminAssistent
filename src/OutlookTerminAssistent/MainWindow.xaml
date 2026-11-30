@@ -77,6 +77,18 @@
             </Setter>
         </Style>
 
+        <Style x:Key="ReminderComboBox" TargetType="{x:Type ComboBox}">
+            <Setter Property="MinWidth" Value="150"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#285C3D"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#D6E8DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
         <Style x:Key="Eyebrow" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -227,7 +239,7 @@
                             BorderThickness="1" CornerRadius="28"
                             Padding="22" VerticalAlignment="Center">
                         <StackPanel>
-                            <TextBlock Text="MEETING-COUNTDOWN"
+                            <TextBlock Text="BEGINNT IN"
                                        Style="{StaticResource Eyebrow}"
                                        Foreground="#4D805D"/>
                             <TextBlock x:Name="CountdownText"
@@ -235,14 +247,10 @@
                                        FontSize="23" FontWeight="Bold"
                                        Foreground="#267746" TextWrapping="Wrap"
                                        Margin="0,10,0,5"/>
-                            <TextBlock Text="Du wirst 60 Sekunden vor Beginn erinnert."
+                            <TextBlock x:Name="ReminderLeadDescriptionText"
+                                       Text="Erinnerung 1 Minute vor Beginn"
                                        FontSize="10" Foreground="#66816F"
                                        TextWrapping="Wrap"/>
-                            <Border Height="5" CornerRadius="3"
-                                    Background="#D3E8D9" Margin="0,17,0,0">
-                                <Border HorizontalAlignment="Left" Width="54"
-                                        Background="#55A96D" CornerRadius="3"/>
-                            </Border>
                         </StackPanel>
                     </Border>
 
@@ -253,21 +261,35 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Fokusmodus aktivierbar"
-                                           FontSize="11" FontWeight="SemiBold"
-                                           Foreground="#31543C"/>
-                                <TextBlock Text="Dezente, abgedunkelte Overlays auf allen angeschlossenen Monitoren"
+                                <TextBlock Text="FOKUSMODUS"
+                                           Style="{StaticResource Eyebrow}"
+                                           Foreground="#4D805D"/>
+                                <TextBlock Text="Notausstieg: STRG + SHIFT + T"
                                            FontSize="10" Foreground="#789080"
                                            Margin="0,3,0,0"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="1"
-                                       Text="STRG + SHIFT + T  ·  NOTAUSSTIEG"
-                                       FontSize="9" FontWeight="SemiBold"
-                                       Foreground="#718879"
-                                       VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Width="1" Height="36"
+                                    Background="#DDEBE1" Margin="18,0"/>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="ERINNERUNG VOR TERMIN"
+                                           Style="{StaticResource Eyebrow}"
+                                           Foreground="#4D805D" Margin="0,0,0,5"/>
+                                <ComboBox x:Name="ReminderLeadTimeComboBox"
+                                          Style="{StaticResource ReminderComboBox}"
+                                          SelectedValuePath="Tag"
+                                          ToolTip="Zeitpunkt der Erinnerung vor dem Meeting">
+                                    <ComboBoxItem Content="1 Minute vorher" Tag="60"/>
+                                    <ComboBoxItem Content="2 Minuten vorher" Tag="120"/>
+                                    <ComboBoxItem Content="5 Minuten vorher" Tag="300"/>
+                                    <ComboBoxItem Content="10 Minuten vorher" Tag="600"/>
+                                    <ComboBoxItem Content="15 Minuten vorher" Tag="900"/>
+                                    <ComboBoxItem Content="30 Minuten vorher" Tag="1800"/>
+                                </ComboBox>
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </Grid>
@@ -283,11 +305,11 @@
                            FontSize="10" Foreground="#789080"
                            VerticalAlignment="Center"/>
                 <Button x:Name="BackgroundModeButton" Grid.Column="1"
-                        Content="Im Hintergrund weiterlaufen"
+                        Content="Hintergrundmodus"
                         Style="{StaticResource SecondaryButton}"
                         Margin="0,0,10,0"
                         Click="BackgroundMode_Click"/>
-                <Button Grid.Column="2" Content="Testalarm starten"
+                <Button Grid.Column="2" Content="Testalarm"
                         Style="{StaticResource PrimaryButton}"
                         Click="TestAlarm_Click"/>
             </Grid>

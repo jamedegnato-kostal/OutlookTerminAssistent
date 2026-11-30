@@ -2,7 +2,7 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Aktueller Stand: Windows-Prototyp v0.5. Der Windows-x64-Release wird als einzelne, selbstenthaltende EXE gebaut. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
+> Aktueller Stand: Windows-Prototyp v0.6. Der Windows-x64-Release bietet eine schnelle Framework-dependent Einzel-EXE sowie eine portable selbstenthaltende Einzel-EXE. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
 
 ## Funktionen im Prototyp
 
@@ -11,7 +11,7 @@
 - Kalenderzugriff über einen dauerhaften STA-Dispatcher mit Nachrichtenpumpe; COM-Abfragen werden serialisiert
 - Wiederholungsversuche bei vorübergehend beschäftigtem Outlook
 - Erkennung bevorstehender Besprechungen im Standardkalender
-- Standard-Erinnerung 60 Sekunden vor Beginn
+- Konfigurierbare Terminerinnerung: 1, 2, 5, 10, 15 oder 30 Minuten vor Beginn; Auswahl wird gespeichert
 - Mehrbildschirm-Alarm: ein transparenter, abdunkelnder Overlay-Layer pro Monitor
 - Aufgeräumter Meeting-Dialog mit hellem Liquid-Glass-Rahmen und kontrastreicher Terminfläche
 - Lesbarer Countdown und klare Aktionen: Meeting beitreten, 1 Minute später, 5 Minuten später oder erledigt
@@ -23,19 +23,21 @@
 - Dezenter Notausstieg als kleiner Textlink und globale Tastenkombination Strg + Shift + T (nur während eines aktiven Alarms registriert)
 - Testalarm auf allen Monitoren
 - Frühe Anzeige des WPF-Fensters; der Outlook-STA-Dispatcher wird erst danach im Hintergrund initialisiert
-- Optionaler Tray-Hintergrundbetrieb: das Hauptfenster bleibt verborgen und öffnet sich erst zur 60-Sekunden-Erinnerung
+- Zwei Einzeldatei-Pakete: schnelles Framework-dependent EXE und portable selbstenthaltende EXE
+- Optionaler Tray-Hintergrundbetrieb: das Hauptfenster bleibt verborgen und öffnet sich erst zur ausgewählten Terminerinnerung
 - Optionaler Windows-Autostart direkt im Hintergrund
 - Eigenes grünes Kalender-App-Icon für EXE, Taskleiste und Infobereich
 
 ## Windows-Testbuild herunterladen
 
-Nach einem erfolgreichen GitHub-Actions-Lauf findest du unter **Actions → neuester erfolgreicher Build → Artifacts**:
+Nach einem erfolgreichen GitHub-Actions-Lauf findest du unter **Actions → neuester erfolgreicher Build → Artifacts** zwei Varianten:
 
-**OutlookTerminAssistent-v0.5-win-x64-single-exe**
+- **OutlookTerminAssistent-v0.6-win-x64-fast-start-dotnet10** – empfohlen für schnellen Start. Einzelne EXE, benötigt einmalig die **.NET 10 Desktop Runtime x64** auf dem PC. Siehe [offizieller Microsoft-Download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+- **OutlookTerminAssistent-v0.6-win-x64-self-contained** – portable Einzel-EXE ohne separat installierte .NET-Laufzeit. Sie enthält native Laufzeitbibliotheken, die beim Start vor Ausführung des App-Codes temporär unter %TEMP%\.net entpackt werden können.
 
-Das Artefakt enthält nur OutlookTerminAssistent.exe. Es muss kein Anwendungsordner mit DLL-Dateien entpackt werden. Die eingebetteten nativen .NET-Laufzeitbestandteile können beim Start temporär unter %TEMP%\.net entpackt werden. Die Single-File-Komprimierung ist deaktiviert, um zusätzliche Dekomprimierungsarbeit beim Start zu vermeiden. ReadyToRun ist im Standardbuild bewusst nicht aktiviert: Ein CI-Vergleich der unkomprimierten EXE-Dateien ergab ca. 173,1 MB ohne ReadyToRun und ca. 190,9 MB mit ReadyToRun (+17,8 MB). Die zugehörigen komprimierten GitHub-Artefakte lagen bei ca. 71,2 MB bzw. 77,1 MB. Ohne gemessenen Startzeitgewinn auf dem Zielgerät wird ReadyToRun nicht standardmäßig ausgeliefert.
+Die Fast-Start-Variante ist Framework-dependent: sie verwendet die bereits installierte .NET 10 Desktop Runtime für WPF und Windows Forms. Dafür muss diese Laufzeit einmalig vorhanden sein. Die portable Variante bleibt vollständig selbstenthaltend, benötigt aber diesen Extraktionsschritt. Die Single-File-Komprimierung bleibt deaktiviert, ReadyToRun ist nicht standardmäßig aktiv.
 
-Der Build ist selbstenthaltend. Eine Authenticode-Signatur wird im GitHub-Build nur dann gesetzt, wenn die Secrets `WINDOWS_SIGNING_CERTIFICATE_BASE64` und `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` hinterlegt sind; ohne Zertifikat bleibt die EXE unsigniert. Hinweise dazu stehen in [RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md). Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
+Eine Authenticode-Signatur wird im GitHub-Build nur dann gesetzt, wenn die Secrets `WINDOWS_SIGNING_CERTIFICATE_BASE64` und `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` hinterlegt sind; ohne Zertifikat bleiben beide EXEs unsigniert. Hinweise dazu stehen in [RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md). Die Artefakte werden nach 14 Tagen automatisch aus GitHub Actions entfernt.
 
 ## Voraussetzungen
 
@@ -49,7 +51,11 @@ Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unte
 
     dotnet restore OutlookTerminAssistent.sln
     dotnet build OutlookTerminAssistent.sln --configuration Release
+    # Portable Einzel-EXE (selbstenthaltend)
     dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false
+
+    # Fast-Start Einzel-EXE (benötigt .NET 10 Desktop Runtime x64)
+    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=embedded -p:DebugSymbols=false
 
 In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit dem neuen Meeting-Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + T.
 
@@ -65,7 +71,7 @@ Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die K
 
 ## Hintergrundbetrieb und Autostart
 
-Über **Im Hintergrund weiterlaufen** wird die App in den Windows-Infobereich minimiert. Sie prüft Outlook weiterhin alle 15 Sekunden. 60 Sekunden vor dem nächsten Termin öffnet sich das Hauptfenster und der Mehrmonitor-Alarm startet. Über das Kontextmenü des Tray-Symbols lassen sich das Fenster anzeigen, der Hintergrundmodus ändern, der Windows-Autostart aktivieren und die App vollständig beenden. Das Schließen des Fensters blendet es bei aktivem Hintergrundmodus nur aus.
+Über **Im Hintergrund weiterlaufen** wird die App in den Windows-Infobereich minimiert. Sie prüft Outlook weiterhin alle 15 Sekunden. Zur ausgewählten Vorlaufzeit vor dem nächsten Termin öffnet sich das Hauptfenster und der Mehrmonitor-Alarm startet. Über das Kontextmenü des Tray-Symbols lassen sich das Fenster anzeigen, der Hintergrundmodus ändern, der Windows-Autostart aktivieren und die App vollständig beenden. Das Schließen des Fensters blendet es bei aktivem Hintergrundmodus nur aus.
 
 ## Herkunft und Danksagung
 

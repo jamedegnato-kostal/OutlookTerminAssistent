@@ -21,17 +21,23 @@ jobs:
         run: dotnet restore OutlookTerminAssistent.sln
       - name: Build
         run: dotnet build OutlookTerminAssistent.sln --configuration Release --no-restore
-      - name: Publish one self-contained Windows x64 executable
+      - name: Publish portable self-contained single EXE
         run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/publish
+
+      - name: Publish fast-start single EXE (requires .NET 10 Desktop Runtime)
+        run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/fast-start
       - name: Sign executable if a certificate is configured
         shell: pwsh
         env:
           CODE_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
           CODE_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
         run: |
-          $exe = "artifacts/publish/OutlookTerminAssistent.exe"
+          $executables = @(
+            "artifacts/publish/OutlookTerminAssistent.exe",
+            "artifacts/fast-start/OutlookTerminAssistent.exe"
+          )
           if ([string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_BASE64)) {
-            Write-Host "No code-signing certificate configured; this build will remain unsigned."
+            Write-Host "No code-signing certificate configured; both builds will remain unsigned."
             exit 0
           }
 
@@ -52,26 +58,28 @@ jobs:
               throw "Windows SDK SignTool was not found."
             }
 
-            $signArgs = @(
-              "sign",
-              "/f", $certificatePath,
-              "/fd", "SHA256",
-              "/tr", "http://timestamp.digicert.com",
-              "/td", "SHA256"
-            )
-            if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_PASSWORD)) {
-              $signArgs += @("/p", $env:CODE_SIGNING_CERTIFICATE_PASSWORD)
-            }
-            $signArgs += $exe
+            foreach ($exe in $executables) {
+              $signArgs = @(
+                "sign",
+                "/f", $certificatePath,
+                "/fd", "SHA256",
+                "/tr", "http://timestamp.digicert.com",
+                "/td", "SHA256"
+              )
+              if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_PASSWORD)) {
+                $signArgs += @("/p", $env:CODE_SIGNING_CERTIFICATE_PASSWORD)
+              }
+              $signArgs += $exe
 
-            & $signTool @signArgs
-            if ($LASTEXITCODE -ne 0) {
-              throw "SignTool sign failed with exit code $LASTEXITCODE."
-            }
+              & $signTool @signArgs
+              if ($LASTEXITCODE -ne 0) {
+                throw "SignTool sign failed for $exe with exit code $LASTEXITCODE."
+              }
 
-            & $signTool verify /pa /v $exe
-            if ($LASTEXITCODE -ne 0) {
-              throw "SignTool verification failed with exit code $LASTEXITCODE."
+              & $signTool verify /pa /v $exe
+              if ($LASTEXITCODE -ne 0) {
+                throw "SignTool verification failed for $exe with exit code $LASTEXITCODE."
+              }
             }
           }
           finally {
@@ -80,21 +88,31 @@ jobs:
       - name: Verify single executable output
         shell: pwsh
         run: |
-          $exe = "artifacts/publish/OutlookTerminAssistent.exe"
-          if (!(Test-Path $exe)) {
-            throw "OutlookTerminAssistent.exe was not created."
+          foreach ($directory in @("artifacts/publish", "artifacts/fast-start")) {
+            $exe = Join-Path $directory "OutlookTerminAssistent.exe"
+            if (!(Test-Path $exe)) {
+              throw "OutlookTerminAssistent.exe was not created in $directory."
+            }
+            $files = @(Get-ChildItem $directory -File)
+            if ($files.Count -ne 1 -or $files[0].Name -ne "OutlookTerminAssistent.exe") {
+              $files | Select-Object Name, Length | Format-Table
+              throw "Publish output in $directory contains additional files; expected one EXE only."
+            }
+            Write-Host "Single-file build verified in ${directory}:"
+            Get-Item $exe | Select-Object Name, Length | Format-List
           }
-          $files = @(Get-ChildItem artifacts/publish -File)
-          if ($files.Count -ne 1 -or $files[0].Name -ne "OutlookTerminAssistent.exe") {
-            $files | Select-Object Name, Length | Format-Table
-            throw "Publish output contains additional files; expected one EXE only."
-          }
-          Write-Host "Single-file build verified:"
-          Get-Item $exe | Select-Object Name, Length | Format-List
-      - name: Upload single EXE
+      - name: Upload portable self-contained EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.5-win-x64-single-exe
+          name: OutlookTerminAssistent-v0.6-win-x64-self-contained
           path: artifacts/publish/OutlookTerminAssistent.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload fast-start EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: OutlookTerminAssistent-v0.6-win-x64-fast-start-dotnet10
+          path: artifacts/fast-start/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14

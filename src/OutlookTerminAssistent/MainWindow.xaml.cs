@@ -17,7 +17,9 @@ public partial class MainWindow : Window
     private static readonly TimeSpan AlarmRepeatInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan FocusRetryInterval = TimeSpan.FromSeconds(2);
 
-    private readonly OutlookCalendarService _calendar = new();
+    private readonly Lazy<Task<OutlookCalendarService>> _calendarInitialization =
+        new(() => Task.Run(static () => new OutlookCalendarService()));
+    private readonly AppSettings _settings;
     private readonly MultiMonitorOverlayService _overlays = new();
     private readonly DispatcherTimer _timer;
     private readonly HashSet<string> _dismissedMeetingIds = new(StringComparer.OrdinalIgnoreCase);
@@ -33,21 +35,210 @@ public partial class MainWindow : Window
     private IntPtr _windowHandle;
     private HwndSource? _source;
     private bool _hotKeyRegistered;
+    private bool _runInBackground;
+    private bool _isExiting;
+    private System.Windows.Forms.NotifyIcon? _trayIcon;
+    private System.Drawing.Icon? _trayIconImage;
+    private System.Windows.Forms.ToolStripMenuItem? _backgroundMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem? _startupMenuItem;
 
-    public MainWindow()
+    internal MainWindow(AppSettings settings)
     {
+        _settings = settings;
+        _runInBackground = settings.RunInBackground;
         InitializeComponent();
+        BackgroundModeButton.Content = _runInBackground
+            ? "Hintergrund deaktivieren"
+            : "Im Hintergrund weiterlaufen";
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += Timer_Tick;
         SourceInitialized += MainWindow_SourceInitialized;
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+        StateChanged += MainWindow_StateChanged;
+    }
+
+    public void PrepareForBackgroundStartup()
+    {
+        Opacity = 0;
+        ShowInTaskbar = false;
+        ShowActivated = false;
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        InitializeTrayIcon();
         _timer.Start();
         _ = PollCalendarAsync();
+
+        if (_runInBackground)
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                Hide();
+                Opacity = 1;
+            }), DispatcherPriority.ContextIdle);
+        }
+    }
+
+    private void InitializeTrayIcon()
+    {
+        var menu = new System.Windows.Forms.ContextMenuStrip();
+        var showItem = new System.Windows.Forms.ToolStripMenuItem("Fenster anzeigen");
+        showItem.Click += (_, _) => ShowDashboard();
+        menu.Items.Add(showItem);
+        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+
+        _backgroundMenuItem = new System.Windows.Forms.ToolStripMenuItem(
+            "Im Hintergrund weiterlaufen (Fenster erst zum Termin)")
+        {
+            CheckOnClick = true,
+            Checked = _runInBackground
+        };
+        _backgroundMenuItem.CheckedChanged += (_, _) => SetBackgroundMode(_backgroundMenuItem.Checked);
+        menu.Items.Add(_backgroundMenuItem);
+
+        _startupMenuItem = new System.Windows.Forms.ToolStripMenuItem("Mit Windows starten")
+        {
+            CheckOnClick = true,
+            Checked = _settings.StartWithWindows
+        };
+        _startupMenuItem.CheckedChanged += (_, _) => SetStartWithWindows(_startupMenuItem.Checked);
+        menu.Items.Add(_startupMenuItem);
+        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+
+        var exitItem = new System.Windows.Forms.ToolStripMenuItem("Beenden");
+        exitItem.Click += (_, _) =>
+        {
+            _isExiting = true;
+            Close();
+        };
+        menu.Items.Add(exitItem);
+
+        var executable = Environment.ProcessPath;
+        _trayIconImage = !string.IsNullOrWhiteSpace(executable)
+            ? System.Drawing.Icon.ExtractAssociatedIcon(executable)
+            : null;
+        _trayIconImage ??= (System.Drawing.Icon)System.Drawing.SystemIcons.Application.Clone();
+        _trayIcon = new System.Windows.Forms.NotifyIcon
+        {
+            Icon = _trayIconImage,
+            Text = "Outlook Termin Assistent",
+            ContextMenuStrip = menu,
+            Visible = true
+        };
+        _trayIcon.DoubleClick += (_, _) => ShowDashboard();
+    }
+
+    private void SetBackgroundMode(bool enabled)
+    {
+        if (_runInBackground == enabled)
+        {
+            return;
+        }
+
+        _runInBackground = enabled;
+        _settings.RunInBackground = enabled;
+        AppSettingsStore.Save(_settings);
+
+        if (_backgroundMenuItem is not null && _backgroundMenuItem.Checked != enabled)
+        {
+            _backgroundMenuItem.Checked = enabled;
+        }
+
+        BackgroundModeButton.Content = enabled
+            ? "Hintergrund deaktivieren"
+            : "Im Hintergrund weiterlaufen";
+
+        if (enabled)
+        {
+            HideToTray();
+        }
+        else
+        {
+            ShowDashboard();
+        }
+    }
+
+    private void SetStartWithWindows(bool enabled)
+    {
+        try
+        {
+            AppSettingsStore.SetStartWithWindows(enabled);
+            _settings.StartWithWindows = enabled;
+            AppSettingsStore.Save(_settings);
+
+            if (enabled && !_runInBackground)
+            {
+                SetBackgroundMode(true);
+            }
+        }
+        catch (Exception ex)
+        {
+            if (_startupMenuItem is not null)
+            {
+                _startupMenuItem.Checked = _settings.StartWithWindows;
+            }
+
+            System.Windows.MessageBox.Show(
+                $"Autostart konnte nicht eingerichtet werden:\n{ex.Message}",
+                "Outlook Termin Assistent",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private void BackgroundMode_Click(object sender, RoutedEventArgs e) =>
+        SetBackgroundMode(!_runInBackground);
+
+    private void HideToTray()
+    {
+        if (_trayIcon is null)
+        {
+            WindowState = WindowState.Minimized;
+            return;
+        }
+
+        ShowInTaskbar = false;
+        Hide();
+    }
+
+    private void ShowDashboard()
+    {
+        Opacity = 1;
+        ShowInTaskbar = true;
+
+        if (!IsVisible)
+        {
+            Show();
+        }
+
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Activate();
+    }
+
+    private void MainWindow_StateChanged(object? sender, EventArgs e)
+    {
+        if (_runInBackground && WindowState == WindowState.Minimized)
+        {
+            HideToTray();
+        }
+    }
+
+    private void NotifyBackgroundError(string message)
+    {
+        if (_runInBackground && _trayIcon?.Visible == true)
+        {
+            _trayIcon.ShowBalloonTip(
+                5000,
+                "Outlook Termin Assistent",
+                message,
+                System.Windows.Forms.ToolTipIcon.Warning);
+        }
     }
 
     private void MainWindow_SourceInitialized(object? sender, EventArgs e)
@@ -167,7 +358,8 @@ public partial class MainWindow : Window
         try
         {
             var now = DateTime.Now;
-            var upcoming = await _calendar.GetUpcomingMeetingsAsync(now, TimeSpan.FromHours(24));
+            var calendar = await _calendarInitialization.Value;
+            var upcoming = await calendar.GetUpcomingMeetingsAsync(now, TimeSpan.FromHours(24));
             _calendarErrorActive = false;
 
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(47, 140, 82));
@@ -230,6 +422,7 @@ public partial class MainWindow : Window
         }
         catch (InvalidOperationException ex)
         {
+            var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 153, 54));
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
@@ -237,9 +430,14 @@ public partial class MainWindow : Window
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
             CountdownText.Text = "Warte auf Kalenderverbindung …";
             FooterStatusText.Text = "Outlook prüfen und anschließend erneut aktualisieren.";
+            if (notifyBackground)
+            {
+                NotifyBackgroundError("Kalenderzugriff nicht möglich. Outlook-Verbindung prüfen.");
+            }
         }
         catch (Exception ex)
         {
+            var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 71, 71));
             OutlookStatusText.Text = "Kalenderfehler";
@@ -247,6 +445,10 @@ public partial class MainWindow : Window
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
             CountdownText.Text = "Fehlerdetails siehe links";
             FooterStatusText.Text = $"Fehler: {ex.GetType().Name} · HRESULT 0x{ex.HResult:X8}";
+            if (notifyBackground)
+            {
+                NotifyBackgroundError("Unerwarteter Kalenderfehler. Details über das Tray-Menü anzeigen.");
+            }
         }
         finally
         {
@@ -256,6 +458,7 @@ public partial class MainWindow : Window
 
     private void StartAlarm(Meeting meeting)
     {
+        ShowDashboard();
         _alarmActive = true;
         _nextAlarmAt = DateTime.MinValue;
         _nextFocusAttemptAt = DateTime.MinValue;
@@ -291,6 +494,10 @@ public partial class MainWindow : Window
         _nextCalendarPoll = DateTime.Now.AddSeconds(5);
         FooterStatusText.Text = $"Erinnerung um {delay.TotalMinutes:0} Minute(n) verschoben.";
         UpdateDashboard(DateTime.Now);
+        if (_runInBackground)
+        {
+            HideToTray();
+        }
     }
 
     private void DismissMeeting()
@@ -308,6 +515,10 @@ public partial class MainWindow : Window
         _nextCalendarPoll = DateTime.MinValue;
         FooterStatusText.Text = "Termin-Erinnerung bestätigt.";
         _ = PollCalendarAsync();
+        if (_runInBackground)
+        {
+            HideToTray();
+        }
     }
 
     private void EmergencyExit()
@@ -325,6 +536,10 @@ public partial class MainWindow : Window
         _nextCalendarPoll = DateTime.MinValue;
         FooterStatusText.Text = "Notausstieg verwendet – der aktuelle Alarm wurde beendet.";
         _ = PollCalendarAsync();
+        if (_runInBackground)
+        {
+            HideToTray();
+        }
     }
 
     private void JoinMeeting()
@@ -429,11 +644,36 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        if (_runInBackground && !_isExiting)
+        {
+            e.Cancel = true;
+            HideToTray();
+            return;
+        }
+
         _timer.Stop();
         _overlays.CloseAll();
 
         SetEmergencyHotKeyEnabled(false);
         _source?.RemoveHook(WindowMessageHook);
-        _calendar.Dispose();
+
+        if (_trayIcon is not null)
+        {
+            _trayIcon.Visible = false;
+            _trayIcon.Dispose();
+            _trayIcon = null;
+        }
+        _trayIconImage?.Dispose();
+
+        if (_calendarInitialization.IsValueCreated)
+        {
+            _ = _calendarInitialization.Value.ContinueWith(task =>
+            {
+                if (task.Status == TaskStatus.RanToCompletion)
+                {
+                    task.Result.Dispose();
+                }
+            }, TaskScheduler.Default);
+        }
     }
 }

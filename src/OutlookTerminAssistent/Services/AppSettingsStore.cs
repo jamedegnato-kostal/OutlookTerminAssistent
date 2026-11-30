@@ -8,6 +8,7 @@ internal sealed class AppSettings
 {
     public bool RunInBackground { get; set; }
     public bool StartWithWindows { get; set; }
+    public int ReminderLeadTimeSeconds { get; set; } = 60;
 }
 
 internal static class AppSettingsStore
@@ -30,8 +31,15 @@ internal static class AppSettingsStore
                 return new AppSettings();
             }
 
-            return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsFilePath))
-                   ?? new AppSettings();
+            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsFilePath))
+                           ?? new AppSettings();
+
+            if (settings.ReminderLeadTimeSeconds is not (60 or 120 or 300 or 600 or 900 or 1800))
+            {
+                settings.ReminderLeadTimeSeconds = 60;
+            }
+
+            return settings;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -42,6 +50,11 @@ internal static class AppSettingsStore
     public static void Save(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        if (settings.ReminderLeadTimeSeconds is not (60 or 120 or 300 or 600 or 900 or 1800))
+        {
+            settings.ReminderLeadTimeSeconds = 60;
+        }
+
         var directory = Path.GetDirectoryName(SettingsFilePath)
                         ?? throw new InvalidOperationException("Der Einstellungen-Ordner konnte nicht bestimmt werden.");
         Directory.CreateDirectory(directory);

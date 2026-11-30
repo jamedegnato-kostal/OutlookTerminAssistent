@@ -62,16 +62,22 @@ in `#FFFFFF` definiert, damit alle verwendeten Oberflächen zentral benannt sind
 - WinForms-Meeting-Overlay: dieselbe Palette und dieselbe Text-Hierarchie.
 - Mehrmonitor-Dimmer: neutrales, dunkelblaues Overlay statt grünstichigem Schwarz.
 - App- und Tray-Icon: eigenständiges Kalender-Symbol in KOSTAL-Blau, Hellblau
-  und Grau; kein KOSTAL-Unternehmenslogo.
+  und Grau.
+- GitHub-Projektseite: KOSTAL-Wortmarke im README als unveränderte, extern
+  eingebundene Grafik von der offiziellen KOSTAL-Website; das Repository-Banner,
+  die Status-Badges und die Dokumentationsdarstellung verwenden die KOSTAL-Palette.
 - Bedienbarkeit: Hauptaktionen mindestens 44 px hoch; Erinnerungs-Auswahl 42 px.
 - Technische Schutzmaßnahmen: Ein-Instanz-Sperre und atomare Speicherung von
   Benutzereinstellungen.
 
 ## Abgrenzung und Freigabe
 
-Die Anwendung verwendet die bereitgestellten Farbwerte, aber kein offizielles
-KOSTAL-Logo und behauptet keine offizielle Freigabe oder Unterstützung durch
-KOSTAL.
+Die Anwendung verwendet die bereitgestellten Farbwerte. Die GitHub-README zeigt
+zusätzlich die unveränderte KOSTAL-Wortmarke, die direkt von der offiziellen
+KOSTAL-Website geladen wird: https://www.kostal.com/ . Die Marke und das Logo
+bleiben Eigentum der Leopold Kostal GmbH & Co. KG. Die Verwendung dient hier
+lediglich der Kennzeichnung der Designreferenz und stellt keine offizielle
+Freigabe, Partnerschaft oder Unterstützung durch KOSTAL dar.
 
 Der GitHub-Release `v0.8.0` ist weiterhin der vorherige Stand ohne KOSTAL-
 Branding. Der KOSTAL-Quellstand ist auf `main`; ein eigener Release-Tag und

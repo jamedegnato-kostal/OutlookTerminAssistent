@@ -6,7 +6,7 @@ namespace OutlookTerminAssistent;
 
 public partial class App : System.Windows.Application
 {
-    private const string InstanceMutexName = @"Local\OutlookTerminAssistent.KostalEdition";
+    private const string InstanceMutexName = @"Local\OutlookTerminAssistent";
     private static Mutex? _instanceMutex;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -25,8 +25,8 @@ public partial class App : System.Windows.Application
             _instanceMutex.Dispose();
             _instanceMutex = null;
             System.Windows.MessageBox.Show(
-                "Die KOSTAL Edition läuft bereits. Öffne das vorhandene Fenster über das Infobereichssymbol.",
-                "Outlook Termin Assistent – KOSTAL Edition",
+                "Der Outlook Termin Assistent läuft bereits. Öffne das vorhandene Fenster über das Infobereichssymbol.",
+                "Outlook Termin Assistent",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             Shutdown();
@@ -34,12 +34,29 @@ public partial class App : System.Windows.Application
         }
         DispatcherUnhandledException += (_, args) =>
         {
+            DiagnosticsLog.Write("UnhandledDispatcherException", args.Exception);
             System.Windows.MessageBox.Show(
-                $"Unerwarteter Fehler:\n{args.Exception.Message}",
-                "Outlook Termin Assistent – KOSTAL Edition",
+                "Ein unerwarteter Fehler ist aufgetreten. Die Anwendung wird sicher beendet. " +
+                "Technische Diagnosedaten wurden lokal gespeichert.",
+                "Outlook Termin Assistent",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
-            args.Handled = true;
+            // Do not swallow an unhandled UI exception and continue in an unknown state.
+            args.Handled = false;
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception exception)
+            {
+                DiagnosticsLog.Write("UnhandledAppDomainException", exception);
+            }
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            DiagnosticsLog.Write("UnobservedTaskException", args.Exception);
+            args.SetObserved();
         };
 
         var settings = AppSettingsStore.Load();

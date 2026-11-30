@@ -42,9 +42,11 @@ Der Outlook Termin Assistent beobachtet den Standardkalender des **klassischen O
 
 ## Download für Windows
 
-**[Zu den aktuellen Builds und Downloads auf GitHub Actions](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions)**
+**[Aktuelle stabile Version und beide EXE-Downloads – GitHub Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/latest)**
 
-Öffne den neuesten erfolgreichen Lauf des Workflows **Build** und lade unter **Artifacts** eine der beiden Varianten herunter:
+[Alle CI-Builds und Test-Artefakte ansehen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions)
+
+Im Release findest du die beiden direkt herunterladbaren EXE-Dateien. Der jeweilige CI-Lauf bleibt zusätzlich als Build-Nachweis unter **Actions** verfügbar:
 
 | Paket | Geeignet für |
 |---|---|

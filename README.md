@@ -8,7 +8,7 @@
 
 - Eigenständige Windows-Anwendung auf .NET 10 und WPF
 - Kalenderlesen über das Outlook Object Model des klassischen Outlooks
-- Kalenderzugriff auf einem separaten STA-Thread
+- Kalenderzugriff über einen dauerhaften STA-Dispatcher mit Nachrichtenpumpe; COM-Abfragen werden serialisiert
 - Wiederholungsversuche bei vorübergehend beschäftigtem Outlook
 - Erkennung bevorstehender Besprechungen im Standardkalender
 - Standard-Erinnerung 60 Sekunden vor Beginn

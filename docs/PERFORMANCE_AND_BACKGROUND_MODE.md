@@ -2,7 +2,7 @@
 
 ## Schnellstart
 
-Version 0.6 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruktor:
+Version 0.7 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruktor:
 
 - Das WPF-Hauptfenster wird zuerst erstellt und angezeigt.
 - Der langlebige Outlook-STA-Dispatcher wird erst beim ersten Kalenderabruf über einen Hintergrundtask initialisiert.
@@ -12,7 +12,7 @@ Version 0.6 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruk
 
 Die bisherige portable Einzel-EXE verwendet `IncludeNativeLibrariesForSelfExtract=true`. Dadurch werden native .NET-Laufzeitbibliotheken aus dem Bundle nach `%TEMP%\\.net` extrahiert, bevor der verwaltete App-Code und damit auch das WPF-Fenster starten kann. Deshalb reichte das verzögerte Initialisieren des Outlook-STA-Threads allein nicht aus, um den sichtbaren Prozessstart deutlich zu beschleunigen.
 
-Version 0.6 veröffentlicht zusätzlich eine Framework-dependent Fast-Start-EXE. Sie bündelt weiterhin die App in einer einzelnen EXE, nutzt aber die auf Windows installierte .NET 10 Desktop Runtime und enthält die native Laufzeit nicht selbst. Dadurch entfällt das Bundle-Entpacken der nativen .NET-Runtime beim App-Start. Voraussetzung ist die einmalige Installation der .NET 10 Desktop Runtime x64. Die vollständig selbstenthaltende EXE bleibt als portable Alternative erhalten.
+Version 0.7 veröffentlicht zusätzlich eine Framework-dependent Fast-Start-EXE. Sie bündelt weiterhin die App in einer einzelnen EXE, nutzt aber die auf Windows installierte .NET 10 Desktop Runtime und enthält die native Laufzeit nicht selbst. Dadurch entfällt das Bundle-Entpacken der nativen .NET-Runtime beim App-Start. Voraussetzung ist die einmalige Installation der .NET 10 Desktop Runtime x64. Die vollständig selbstenthaltende EXE bleibt als portable Alternative erhalten.
 
 ReadyToRun wurde im CI testweise aktiviert. Die unkomprimierte EXE-Datei maß dabei rund 190,9 MB gegenüber rund 173,1 MB ohne ReadyToRun (+17,8 MB). Die komprimierten GitHub-Artefakte lagen bei rund 77,1 MB bzw. 71,2 MB. Ohne belastbare Messung auf dem Zielgerät ist ReadyToRun nicht Teil des Standardbuilds. Die Single-EXE-Konfiguration bleibt bestehen; native Laufzeitbestandteile dürfen beim ersten Start weiterhin nach `%TEMP%\.net` entpackt werden.
 
@@ -32,6 +32,8 @@ Ist der Hintergrundmodus aktiv, wird das Dashboard beim Start ohne sichtbares Fe
 Das Schließen-Symbol des Fensters blendet die Anwendung bei aktiviertem Hintergrundmodus nur aus. **Beenden** im Tray-Kontextmenü beendet den Prozess tatsächlich.
 
 ## Einstellungen
+
+Der Meeting-Timer zeigt die verbleibende Zeit bis zum Beginn als große MM:SS-Ziffern. Darunter wird zwischen „BIS ZUM MEETING“ und „ÜBERFÄLLIG“ unterschieden; bei Kalenderfehlern erscheint ein klarer Verbindungsstatus. Die Vorlaufzeit bleibt direkt unter dem Timer sichtbar.
 
 Die Benutzereinstellungen liegen in:
 

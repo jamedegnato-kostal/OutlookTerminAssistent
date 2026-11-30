@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private DateTime _nextFocusAttemptAt;
     private bool _alarmActive;
     private bool _calendarPollInProgress;
+    private bool _calendarErrorActive;
     private IntPtr _windowHandle;
     private HwndSource? _source;
     private bool _hotKeyRegistered;
@@ -146,7 +147,10 @@ public partial class MainWindow : Window
             StartAlarm(_currentMeeting);
         }
 
-        UpdateDashboard(now);
+        if (!_calendarErrorActive)
+        {
+            UpdateDashboard(now);
+        }
     }
 
     private async Task PollCalendarAsync()
@@ -164,6 +168,7 @@ public partial class MainWindow : Window
         {
             var now = DateTime.Now;
             var upcoming = await _calendar.GetUpcomingMeetingsAsync(now, TimeSpan.FromHours(24));
+            _calendarErrorActive = false;
 
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(47, 140, 82));
             OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
@@ -225,6 +230,7 @@ public partial class MainWindow : Window
         }
         catch (InvalidOperationException ex)
         {
+            _calendarErrorActive = true;
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 153, 54));
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
             NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
@@ -234,6 +240,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            _calendarErrorActive = true;
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 71, 71));
             OutlookStatusText.Text = "Kalenderfehler";
             NextMeetingText.Text = "Unerwarteter Kalenderfehler";

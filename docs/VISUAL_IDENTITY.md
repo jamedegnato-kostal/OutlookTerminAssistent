@@ -1,30 +1,48 @@
 # Visuelles Erscheinungsbild
 
-Die Anwendung verwendet eine fest definierte Blau- und Graupalette. Die Farbwerte wurden für den vorgesehenen Einsatz bei KOSTAL vorgegeben und werden zentral in der Anwendung gepflegt. Das Farbsystem ist eine Gestaltungsgrundlage – keine eigene Produktedition und keine Aussage über eine offizielle Unternehmensveröffentlichung.
+Die Anwendung nutzt die vorgegebenen KOSTAL-Blau- und Grauabstufungen als konsistentes Gestaltungssystem. Die Farbwerte bleiben unverändert; abgeleitete Töne werden ausschließlich für Interaktionszustände und lesbare Textfarben eingesetzt.
 
 ## Kernpalette
 
 | Token | Verwendung | HEX |
 |---|---|---:|
-| Dunkelblau | Primärfarbe, wichtige Aktionen, Countdown-Akzent | #4b73a5 |
-| Mittelblau | Sekundärflächen und Akzente | #8cafd2 |
-| Hellblau | Flächen für Timer, Hinweise und sekundäre Elemente | #d2e3eb |
+| KOSTAL-Blau, dunkel | Primärfarbe, wichtige Aktionen, Countdown | #4b73a5 |
+| KOSTAL-Blau, mittel | Sekundärflächen und Akzente | #8cafd2 |
+| Hellblau | Timer-Flächen, Hinweise und sekundäre Elemente | #d2e3eb |
 | Schwarz | Neutrale Grundfarbe | #000000 |
-| Dunkelgrau | Zurückhaltende und deaktivierte Elemente | #828787 |
-| Mittelgrau | Rahmen und Trennlinien | #c8cdcd |
-| Hellgrau | App-Hintergrund und ruhige Flächen | #ebeded |
+| Grau, dunkel | Zurückhaltende und deaktivierte Elemente | #828787 |
+| Grau, mittel | Rahmen und Trennlinien | #c8cdcd |
+| Grau, hell | App-Hintergrund und ruhige Flächen | #ebeded |
 
 ## Semantische UI-Tokens
 
-Die Kernfarben werden nicht unkritisch als kleine Textfarben eingesetzt. Für gut lesbaren Text auf hellblauen und grauen Flächen gelten:
+Die Kernfarben werden nicht unkritisch als kleine Textfarben eingesetzt. Für gut lesbaren Text auf hellen Flächen gelten:
 
 - Primärer Text: #1f2a34
 - Sekundärer Text: #505c66
 - Karten und Overlay-Inhalt: #ffffff
 - Primäre Schaltfläche: #4b73a5 mit weißer Schrift
-- Hover/Pressed: abgeleitete Zustände #3f6593 / #355780
+- Hover/Pressed: #3f6593 / #355780
 
-Die abgeleiteten Zustände dienen nur der Interaktion und ersetzen nicht die vorgegebenen Kernfarben. Warnungen und Fehler behalten eindeutige Statusfarben.
+Die abgeleiteten Interaktionsfarben ersetzen nicht die vorgegebenen Kernfarben. Warnungen und Fehler behalten eindeutige Statusfarben.
+
+## Wortmarke und Platzierung
+
+Die vom Projektverantwortlichen bereitgestellte KOSTAL-Wortmarke liegt lokal unter:
+
+- `docs/assets/kostal-logo.png` für README und Repository-Banner
+- `src/OutlookTerminAssistent/Assets/kostal-logo.png` für den Anwendungskopf
+
+Die Wortmarke wird unverändert auf einer weißen Fläche dargestellt. Sie wird weder neu eingefärbt noch gestaucht oder angeschnitten. Eine lokale Datei stellt sicher, dass README und Programm nicht von einem externen Logo-Server abhängig sind.
+
+## Programmsymbol
+
+Das eigenständige Symbol des Outlook Termin Assistenten verbindet zwei unmittelbar verständliche Elemente:
+
+- Kalenderblatt als Hinweis auf den Outlook-Terminbezug
+- Uhr als Hinweis auf Vorlaufzeit, Countdown und Erinnerung
+
+Das Symbol verwendet KOSTAL-Blau, Mittelblau, Hellblau und neutrale Grautöne. Es ist bewusst kein Ersatz für die KOSTAL-Wortmarke. Die Windows-Anwendung verwendet `Assets/OutlookTerminAssistent.ico`; die editierbare SVG-Vorlage liegt unter `docs/assets/outlook-termin-assistent-icon.svg`.
 
 ## Kontrast und Bedienbarkeit
 
@@ -41,14 +59,12 @@ Hauptaktionen sind mindestens 44 px hoch. Der Notausstieg bleibt als kleine, abe
 
 ## Umgesetzte Bereiche
 
-- WPF-Hauptfenster: zentrale Palette, helle neutrale Karten und sichtbare Tastatur-Fokusrahmen.
+- WPF-Hauptfenster: zentrale Palette, helle neutrale Karten, KOSTAL-Wortmarke und sichtbare Tastatur-Fokusrahmen.
 - WinForms-Meeting-Overlay: dieselbe Palette und konsistente Text-Hierarchie.
 - Mehrmonitor-Dimmer: neutrales dunkelblaues Overlay.
-- App- und Tray-Icon: eigenständiges Kalender-Symbol in Blau, Hellblau und Grau.
-- Repository-Banner und Status-Badges: gleiche Farbwelt.
+- App- und Tray-Icon: eigenständiges Kalender-Uhr-Symbol in Blau, Hellblau und Grau.
+- Repository-Banner und Status-Badges: gleiche Farbwelt und lokal eingebundene Wortmarke.
 
 ## Projekt- und Markenkontext
 
-Outlook Termin Assistent ist eine eigenständige Entwicklung von Jeff Amedegnato. Die Farbgestaltung ist für den vorgesehenen Einsatz bei KOSTAL abgestimmt. Die im README angezeigte KOSTAL-Wortmarke dient ausschließlich zur Einordnung des Einsatzkontexts und bleibt Eigentum der Leopold Kostal GmbH & Co. KG.
-
-Das Projekt ist keine offizielle KOSTAL-Softwareveröffentlichung. Eine Freigabe, Partnerschaft oder Unterstützung durch das Unternehmen wird nicht behauptet. Entwicklung und Projektverantwortung liegen bei Jeff Amedegnato.
+Outlook Termin Assistent ist eine eigenständige Entwicklung von Jeff Amedegnato für den vorgesehenen Einsatz bei KOSTAL. Die KOSTAL-Wortmarke und die Farbwerte kennzeichnen diesen Einsatzkontext; sie machen das Programm nicht zu einer offiziellen KOSTAL-Softwareveröffentlichung. Eine Freigabe, Partnerschaft oder Unterstützung durch das Unternehmen wird nicht behauptet. Markenrechte verbleiben bei ihren jeweiligen Inhabern.

@@ -29,6 +29,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets/OutlookTerminAssistent.ico" />
+    <Resource Include="Assets/kostal-logo.png" />
     <None Remove="Assets/OutlookTerminAssistent.ico" />
   </ItemGroup>
 </Project>

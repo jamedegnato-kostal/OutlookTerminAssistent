@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="https://www.kostal.com/_assets/f775f199efc6aa2a4b7036a982c93afe/Images/Frontend/group_logo.svg" alt="KOSTAL" width="210" />
+<img src="docs/assets/kostal-logo.png" alt="KOSTAL-Wortmarke" width="190" />&nbsp;&nbsp;&nbsp;<img src="docs/assets/outlook-termin-assistent-icon.svg" alt="Outlook Termin Assistent – Kalender mit Uhr" width="68" />
 
 </div>
 

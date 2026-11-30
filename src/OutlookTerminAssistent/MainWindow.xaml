@@ -136,6 +136,7 @@
                     <ColumnDefinition Width="60"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <Image Width="52" Height="52" VerticalAlignment="Center"
@@ -149,7 +150,17 @@
                                FontSize="11" Foreground="#505C66" Margin="0,4,0,0"/>
                 </StackPanel>
 
-                <Border Grid.Column="2" Background="#DFFFFFFF"
+                <Border Grid.Column="2" Background="#FFFFFF"
+                        BorderBrush="#C8CDCD" BorderThickness="1"
+                        CornerRadius="10" Padding="8,5" Margin="0,0,14,0"
+                        VerticalAlignment="Center"
+                        ToolTip="KOSTAL – vorgesehener Einsatzkontext">
+                    <Image Width="112" Height="24" Source="Assets/kostal-logo.png"
+                           Stretch="Uniform" VerticalAlignment="Center"
+                           AutomationProperties.Name="KOSTAL-Wortmarke"/>
+                </Border>
+
+                <Border Grid.Column="3" Background="#DFFFFFFF"
                         BorderBrush="#C8FFFFFF" BorderThickness="1"
                         CornerRadius="20" Padding="14,10"
                         VerticalAlignment="Center">

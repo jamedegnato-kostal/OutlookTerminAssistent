@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">Outlook Termin Assistent</title><desc id="desc">Kalenderblatt mit Uhr als Symbol für rechtzeitige Besprechungserinnerungen.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4B73A5"/><stop offset="1" stop-color="#8CAFD2"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+<rect x="9" y="9" width="238" height="238" rx="54" fill="url(#bg)"/>
+<rect x="43" y="39" width="150" height="158" rx="22" fill="#1F2A34" opacity=".22" filter="url(#shadow)"/>
+<rect x="34" y="31" width="155" height="160" rx="22" fill="#FFFFFF" stroke="#D2E3EB" stroke-width="4"/>
+<path d="M34 53q0-22 22-22h111q22 0 22 22v35H34z" fill="#4B73A5"/>
+<rect x="70" y="17" width="13" height="43" rx="6.5" fill="#EBEDED" stroke="#C8CDCD" stroke-width="2"/>
+<rect x="139" y="17" width="13" height="43" rx="6.5" fill="#EBEDED" stroke="#C8CDCD" stroke-width="2"/>
+<path d="M51 101h120" stroke="#D2E3EB" stroke-width="5" stroke-linecap="round"/>
+<g fill="#EBEDED"><rect x="54" y="116" width="18" height="18" rx="5"/><rect x="83" y="116" width="18" height="18" rx="5"/><rect x="112" y="116" width="18" height="18" rx="5"/><rect x="141" y="116" width="18" height="18" rx="5"/><rect x="54" y="146" width="18" height="18" rx="5"/><rect x="83" y="146" width="18" height="18" rx="5"/><rect x="141" y="146" width="18" height="18" rx="5"/></g>
+<rect x="112" y="146" width="18" height="18" rx="5" fill="#8CAFD2"/>
+<circle cx="181" cy="181" r="67" fill="#FFFFFF" stroke="#C8CDCD" stroke-width="5"/>
+<circle cx="181" cy="181" r="57" fill="#4B73A5" stroke="#D2E3EB" stroke-width="3"/>
+<g fill="#D2E3EB"><circle cx="181" cy="140" r="3.5"/><circle cx="222" cy="181" r="3.5"/><circle cx="181" cy="222" r="3.5"/><circle cx="140" cy="181" r="3.5"/></g>
+<path d="M181 155v26l24 14" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="181" cy="181" r="5" fill="#FFFFFF"/>
+</svg>

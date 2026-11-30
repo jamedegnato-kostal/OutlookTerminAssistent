@@ -1,6 +1,6 @@
 # Roadmap – Outlook Termin Assistent
 
-## Bereits umgesetzt (v0.9.0)
+## In Version 0.10.0 umgesetzt
 
 - [x] Eigenständiges Repository und klare technische Abgrenzung zum Inspirationsprojekt
 - [x] C#/.NET 10 Windows-Anwendung mit WPF-Dashboard und WinForms-Overlays
@@ -8,20 +8,24 @@
 - [x] Langlebiger STA-Dispatcher für Outlook-COM-Aufrufe und OLE Message Filter
 - [x] Kalenderabfrage im 24-Stunden-Fenster mit begrenzter Traversierung
 - [x] Mehrmonitor-Dimmer und Erinnerungsfenster auf allen erkannten Monitoren
+- [x] Aktive Overlays werden nach Änderungen der Windows-Monitoranordnung neu aufgebaut
 - [x] Countdown, wiederholter Alarmton, Fokus-Wiederholungsversuche und Notausstieg
 - [x] Meeting-Link-Erkennung für Teams, Zoom und Webex; Beitritt nur nach bewusstem Klick
 - [x] Snooze um 1 oder 5 Minuten und Termin als erledigt markieren
+- [x] Erledigte Termininstanzen werden lokal gespeichert (maximal 256 Einträge)
+- [x] Snooze-Zeitpunkte bleiben nach einem Neustart erhalten und sind an die Termininstanz gebunden
 - [x] Vorlaufzeit 1, 2, 5, 10, 15 oder 30 Minuten konfigurierbar
 - [x] Tray-Hintergrundmodus und benutzerbezogener Windows-Autostart
-- [x] Lokale Benutzereinstellungen unter %LOCALAPPDATA%/OutlookTerminAssistent/settings.json
+- [x] Atomare Speicherung der Benutzereinstellungen
+- [x] Beschädigte Einstellungsdateien werden vor dem Rückfall auf Standardwerte gesichert
+- [x] Datensparsames lokales Diagnoseprotokoll ohne Kalenderbetreff, Textkörper oder Meeting-Links
+- [x] Einheitliche Produktidentität in EXE-Metadaten, Fenstern, Tray und Ressourcen
 - [x] Zwei Windows-x64-Einzel-EXE-Varianten: Fast-Start mit .NET 10 Desktop Runtime und self-contained
 - [x] CI-Build, Authenticode-Signierung und Signaturprüfung
+- [x] Automatisierte Tests für die Erinnerungszeit- und Snooze-Berechnung
 - [x] Blau-/Graufarbgestaltung für den vorgesehenen Einsatz bei KOSTAL
 - [x] Eigenständiges Kalender-App-Icon ohne Unternehmenslogo
-- [x] Tastatur-Fokuszustände, Kontrastregeln und Mindesthöhen für Hauptaktionen verbessert
-- [x] Ein-Instanz-Sperre gegen doppelte Countdown- und Alarmprozesse
-- [x] Atomare Speicherung der Benutzereinstellungen
-- [x] Repository-Auftritt mit Projektbanner, klarer Projektzuordnung und Release-Downloads überarbeitet
+- [x] Repository-Auftritt mit Projektbanner, Dokumentation und Release-Downloads überarbeitet
 
 ## Priorität 1 – Stabilität auf echten Zielgeräten
 
@@ -40,12 +44,13 @@ Diese Punkte benötigen praktische Tests auf Windows mit klassischem Outlook; ei
 ## Priorität 2 – Automatisierte Qualitätssicherung
 
 - [ ] Kalenderzugriff hinter einer testbaren Schnittstelle kapseln; Outlook-COM bleibt ein Adapter
-- [ ] Unit-Tests für Terminidentität, Dismissal, Snooze und Alarmzeitpunkte ergänzen
+- [ ] Unit-Tests für Terminidentität, Dismissal, Snooze und Alarmzeitpunkte erweitern
 - [ ] Tests für Serien- und Einzeltermine sowie Terminverschiebungen ergänzen
 - [ ] Tests für Zeitzonen, Sommerzeit und verspätete Timer-Ticks ergänzen
 - [ ] Tests für fehlerhafte/fehlende Einstellungen und Settings-Migration ergänzen
 - [ ] Integrationstests mit simulierten Outlook-Antworten ergänzen
 - [ ] Reproduzierbare Diagnosedaten ohne Betreff, Body oder vertrauliche Kalenderinhalte anbieten
+- [ ] Persistenz der Alarmzustände und das Verhalten bei einer Settings-Migration testen
 
 ## Priorität 3 – Produktfunktionen
 
@@ -60,8 +65,10 @@ Diese Punkte benötigen praktische Tests auf Windows mit klassischem Outlook; ei
 
 ## Nächster Release-Schritt
 
-v0.9.0 ist veröffentlicht. Der nächste Release sollte auf praktischen Tests mit klassischem Outlook, mehreren Monitoren und unterschiedlichen DPI-Einstellungen aufbauen.
+Version 0.10.0 wird nach erfolgreichem Build auf `main` automatisch veröffentlicht. Vor einer breiteren Nutzung sind die noch offenen Praxistests mit klassischem Outlook, mehreren Monitoren, Docking und unterschiedlichen DPI-Einstellungen erforderlich.
 
 ## Abnahmekriterium für das Kernziel
 
 Ein Termin wird zuverlässig erkannt. Im Mehrbildschirm-Modus erscheinen synchronisierte Alarmfenster auf allen normalen Desktop-Monitoren. Normale Klicks auf die abgedeckten Anwendungen werden abgefangen. Wenn Windows eine Fokusübernahme blockiert oder eine geschützte Systemoberfläche Vorrang hat, werden die Grenzen respektiert und Fallbacks ausgelöst. Der Benutzer kann jederzeit den Notausstieg verwenden oder bewusst teilnehmen bzw. snoozen.
+
+Ein erfolgreicher CI-Build bestätigt Kompilierung und automatisierte Tests, ersetzt aber keinen Live-Test mit einem echten Outlook-Profil.

@@ -184,6 +184,7 @@ jobs:
 
       - name: Clean up temporary signing certificate
         if: always()
+        continue-on-error: true
         shell: pwsh
         run: |
           $thumbprint = $env:OUTLOOK_SIGN_CERT_THUMBPRINT

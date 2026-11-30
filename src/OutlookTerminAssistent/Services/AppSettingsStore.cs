@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Win32;
 
@@ -58,7 +59,27 @@ internal static class AppSettingsStore
         var directory = Path.GetDirectoryName(SettingsFilePath)
                         ?? throw new InvalidOperationException("Der Einstellungen-Ordner konnte nicht bestimmt werden.");
         Directory.CreateDirectory(directory);
-        File.WriteAllText(SettingsFilePath, JsonSerializer.Serialize(settings, JsonOptions));
+
+        // Write beside the target and rename only after the complete JSON payload
+        // is on disk. A process interruption can no longer leave a half-written
+        // settings.json that resets the user's preferences on the next launch.
+        var temporaryPath = Path.Combine(
+            directory,
+            $".{Path.GetFileName(SettingsFilePath)}.{Guid.NewGuid():N}.tmp");
+
+        try
+        {
+            var json = JsonSerializer.Serialize(settings, JsonOptions);
+            File.WriteAllText(temporaryPath, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            File.Move(temporaryPath, SettingsFilePath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+            {
+                File.Delete(temporaryPath);
+            }
+        }
     }
 
     public static void SetStartWithWindows(bool enabled)

@@ -624,16 +624,12 @@ public partial class MainWindow : Window
         var hasPersistedSnooze =
             !string.IsNullOrWhiteSpace(_settings.SnoozedMeetingEntryId) ||
             _settings.SnoozedUntilLocal is not null;
-        var snoozeBelongsToAnotherMeeting =
-            !string.IsNullOrWhiteSpace(_settings.SnoozedMeetingEntryId) &&
-            !string.Equals(
-                _settings.SnoozedMeetingEntryId,
-                meeting.EntryId,
-                StringComparison.OrdinalIgnoreCase);
         var snoozeExpired = _settings.SnoozedUntilLocal is null ||
                             _settings.SnoozedUntilLocal.Value <= now;
 
-        if (hasPersistedSnooze && (snoozeBelongsToAnotherMeeting || snoozeExpired))
+        // Keep a snooze for its original appointment even when an earlier
+        // appointment temporarily becomes the selected calendar candidate.
+        if (hasPersistedSnooze && snoozeExpired)
         {
             _settings.SnoozedMeetingEntryId = null;
             _settings.SnoozedUntilLocal = null;

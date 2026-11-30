@@ -2,26 +2,26 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
-        <!-- Official KOSTAL screen palette supplied for this dedicated edition. -->
-        <SolidColorBrush x:Key="KostalBlueDarkBrush" Color="#4B73A5"/>
-        <SolidColorBrush x:Key="KostalBlueMediumBrush" Color="#8CAFD2"/>
-        <SolidColorBrush x:Key="KostalBlueLightBrush" Color="#D2E3EB"/>
+        <!-- Central application color palette. Core values are documented in docs/VISUAL_IDENTITY.md. -->
+        <SolidColorBrush x:Key="BrandBlueDarkBrush" Color="#4B73A5"/>
+        <SolidColorBrush x:Key="BrandBlueMediumBrush" Color="#8CAFD2"/>
+        <SolidColorBrush x:Key="BrandBlueLightBrush" Color="#D2E3EB"/>
 
-        <SolidColorBrush x:Key="KostalGrayDarkBrush" Color="#828787"/>
-        <SolidColorBrush x:Key="KostalGrayMediumBrush" Color="#C8CDCD"/>
-        <SolidColorBrush x:Key="KostalGrayLightBrush" Color="#EBEDED"/>
-        <SolidColorBrush x:Key="KostalBlackBrush" Color="#000000"/>
+        <SolidColorBrush x:Key="BrandGrayDarkBrush" Color="#828787"/>
+        <SolidColorBrush x:Key="BrandGrayMediumBrush" Color="#C8CDCD"/>
+        <SolidColorBrush x:Key="BrandGrayLightBrush" Color="#EBEDED"/>
+        <SolidColorBrush x:Key="BrandBlackBrush" Color="#000000"/>
 
-        <!-- Accessible semantic text colors on the light brand surfaces. -->
-        <SolidColorBrush x:Key="KostalTextBrush" Color="#1F2A34"/>
-        <SolidColorBrush x:Key="KostalMutedTextBrush" Color="#505C66"/>
-        <SolidColorBrush x:Key="KostalSurfaceBrush" Color="#FFFFFF"/>
+        <!-- Accessible semantic text colors on the light light surfaces. -->
+        <SolidColorBrush x:Key="BrandTextBrush" Color="#1F2A34"/>
+        <SolidColorBrush x:Key="BrandMutedTextBrush" Color="#505C66"/>
+        <SolidColorBrush x:Key="BrandSurfaceBrush" Color="#FFFFFF"/>
 
         <!-- Interaction states are derived from the supplied core palette. -->
-        <SolidColorBrush x:Key="KostalBlueHoverBrush" Color="#3F6593"/>
-        <SolidColorBrush x:Key="KostalBluePressedBrush" Color="#355780"/>
-        <SolidColorBrush x:Key="KostalBlueLightHoverBrush" Color="#C0D7E8"/>
-        <SolidColorBrush x:Key="KostalBlueLightPressedBrush" Color="#8CAFD2"/>
+        <SolidColorBrush x:Key="BrandBlueHoverBrush" Color="#3F6593"/>
+        <SolidColorBrush x:Key="BrandBluePressedBrush" Color="#355780"/>
+        <SolidColorBrush x:Key="BrandBlueLightHoverBrush" Color="#C0D7E8"/>
+        <SolidColorBrush x:Key="BrandBlueLightPressedBrush" Color="#8CAFD2"/>
 
         <!-- Compatibility aliases for existing control resources. -->
         <SolidColorBrush x:Key="AccentBrush" Color="#4B73A5"/>

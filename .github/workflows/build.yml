@@ -87,12 +87,12 @@ jobs:
         shell: pwsh
         run: |
           $certificatePath = $env:OUTLOOK_SIGN_CERT_PUBLIC_PATH
-          & certutil.exe -user -addstore -f Root $certificatePath
+          & certutil.exe -addstore -f Root $certificatePath
           if ($LASTEXITCODE -ne 0) {
             throw "Could not add the temporary certificate to the CI Root store."
           }
 
-          & certutil.exe -user -addstore -f TrustedPublisher $certificatePath
+          & certutil.exe -addstore -f TrustedPublisher $certificatePath
           if ($LASTEXITCODE -ne 0) {
             throw "Could not add the temporary certificate to the CI TrustedPublisher store."
           }
@@ -189,12 +189,12 @@ jobs:
         run: |
           $thumbprint = $env:OUTLOOK_SIGN_CERT_THUMBPRINT
           if (-not [string]::IsNullOrWhiteSpace($thumbprint)) {
-            & certutil.exe -user -delstore Root $thumbprint
+            & certutil.exe -delstore Root $thumbprint
             if ($LASTEXITCODE -ne 0) {
               Write-Warning "Could not remove temporary Root certificate; it will be discarded with the ephemeral runner."
             }
 
-            & certutil.exe -user -delstore TrustedPublisher $thumbprint
+            & certutil.exe -delstore TrustedPublisher $thumbprint
             if ($LASTEXITCODE -ne 0) {
               Write-Warning "Could not remove temporary TrustedPublisher certificate."
             }

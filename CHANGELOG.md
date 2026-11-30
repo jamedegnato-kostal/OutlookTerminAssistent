@@ -4,20 +4,23 @@ Alle für Anwender relevanten Änderungen werden hier nach Version dokumentiert.
 
 ## 0.9.0 – 2026-11-30
 
-### Branding und Bedienung
-- KOSTAL-Blau und Grauabstufungen in Hauptfenster, Countdown, Meeting-Overlay und Mehrmonitor-Dimmer übernommen.
-- Eigenständiges Kalender-App-Symbol in der KOSTAL-Farbpalette ergänzt.
-- GitHub-Projektseite mit offizieller, unveränderter KOSTAL-Wortmarke, KOSTAL-Banner und konsistenten Badge-Farben ergänzt.
+### Oberfläche und Bedienung
+- Blau- und Grauabstufungen für den vorgesehenen Einsatz bei KOSTAL in Hauptfenster, Countdown, Meeting-Overlay und Mehrmonitor-Dimmer übernommen.
+- Eigenständiges Kalender-App-Symbol in der abgestimmten Farbpalette ergänzt.
 - Tastatur-Fokuszustände, Farbkontrast und Mindestgrößen der Hauptaktionen verbessert.
 
 ### Stabilität
 - Benutzereinstellungen werden über eine temporäre Datei atomar gespeichert.
-- Zweiter Prozess derselben KOSTAL-Ausgabe wird durch eine lokale Mutex-Sperre abgefangen, um doppelte Alarme zu verhindern.
+- Ein-Instanz-Sperre verhindert doppelte Alarmprozesse.
+
+### Repository
+- Projektbanner, README und Dokumentationsgestaltung überarbeitet.
+- Projektzuordnung klargestellt: eigenständige Entwicklung von Jeff Amedegnato für den Einsatz bei KOSTAL.
 
 ### Status
-- KOSTAL-Edition basiert auf dem am 30.11.2026 nach `main` gemergten PR #23.
+- Die Farbgestaltung ist Bestandteil von main und wird mit v0.9.0 veröffentlicht.
 - Praktischer Outlook-/Mehrmonitor-/DPI-Test auf dem Zielgerät ist separat durchzuführen.
-- Der frühere Release `v0.8.0` bleibt unverändert.
+- Der frühere Release v0.8.0 bleibt unverändert.
 
 ## 0.8.0 – 2026-11-30
 
@@ -37,5 +40,5 @@ Alle für Anwender relevanten Änderungen werden hier nach Version dokumentiert.
 - Countdown zeigt den Zustand bis zum Termin und bei überfälligen Terminen deutlicher an.
 
 ### Sicherheit und Veröffentlichung
-- Windows-Testdateien werden im CI-Build mit einem selbstsignierten Code-Signing-Zertifikat mit dem Betreff „Jeff Amedegnato“ signiert.
+- Windows-Testdateien werden im CI-Build mit einem selbstsignierten Code-Signing-Zertifikat mit dem Betreff Jeff Amedegnato signiert.
 - Dokumentation erklärt die Grenzen eines selbstsignierten Zertifikats und mögliche Windows-Warnungen.

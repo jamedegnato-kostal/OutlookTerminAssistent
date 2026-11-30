@@ -107,12 +107,13 @@ internal sealed class ReminderOverlayForm : Form
             Color.FromArgb(100, 123, 108), false, ContentAlignment.MiddleLeft);
         detailsLabel.AutoEllipsis = true;
 
-        var countdownSurface = new RoundedGradientPanel(20)
+        var countdownSurface = new RoundedGradientPanel(
+            Color.FromArgb(248, 254, 249),
+            Color.FromArgb(232, 245, 236),
+            20)
         {
             Location = new Point(30, 177),
-            Size = new Size(contentWidth - 60, 112),
-            RadiusTopColor = Color.FromArgb(248, 254, 249),
-            RadiusBottomColor = Color.FromArgb(232, 245, 236)
+            Size = new Size(contentWidth - 60, 112)
         };
 
         var countdownEyebrow = CreateLabel(
@@ -446,12 +447,13 @@ internal sealed class ReminderOverlayForm : Form
     private sealed class RoundedGradientPanel : Panel
     {
         private readonly int _radius;
+        private readonly Color _topColor;
+        private readonly Color _bottomColor;
 
-        public Color RadiusTopColor { get; set; }
-        public Color RadiusBottomColor { get; set; }
-
-        public RoundedGradientPanel(int radius)
+        public RoundedGradientPanel(Color topColor, Color bottomColor, int radius)
         {
+            _topColor = topColor;
+            _bottomColor = bottomColor;
             _radius = radius;
             SetStyle(
                 ControlStyles.UserPaint |
@@ -485,7 +487,7 @@ internal sealed class ReminderOverlayForm : Form
             using var path = CreateRoundedRectangle(
                 new Rectangle(0, 0, ClientSize.Width - 1, ClientSize.Height - 1), _radius);
             using var brush = new LinearGradientBrush(
-                ClientRectangle, RadiusTopColor, RadiusBottomColor, 90f);
+                ClientRectangle, _topColor, _bottomColor, 90f);
             e.Graphics.FillPath(brush, path);
 
             using var outline = new Pen(Color.FromArgb(220, 255, 255, 255), 1f);

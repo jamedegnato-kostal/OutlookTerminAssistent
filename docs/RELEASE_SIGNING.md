@@ -1,12 +1,12 @@
 # Authenticode-Signatur für Windows
 
-## Signatur in v0.7
+## Signatur in v0.8.0
 
 Beide Windows-EXEs werden im GitHub-Actions-Build signiert. Wenn keine extern bereitgestellte PFX-Datei in den Repository-Secrets hinterlegt ist, erzeugt der CI-Runner ein temporäres selbstsigniertes Code-Signing-Zertifikat mit dem Subjekt:
 
 `CN=Jeff Amedegnato`
 
-Die EXEs werden mit SHA-256 signiert und mit dem RFC-3161-Zeitstempel von DigiCert versehen. Der Build installiert das Zertifikat nur vorübergehend in den Zertifikatsspeicher des Wegwerf-CI-Runners, damit SignTool die Signatur prüfen kann. Danach werden Zertifikat und privater Schlüssel vom Runner entfernt. Der private Schlüssel wird weder in das Repository geschrieben noch als Build-Artefakt hochgeladen.
+Die EXEs werden mit SHA-256 signiert. Beim selbstsignierten Fallback wird kein vertrauenswürdiger Zeitstempel angefügt; bei einem über die Repository-Secrets bereitgestellten PFX-Zertifikat verwendet der Build den DigiCert-RFC-3161-Zeitstempel. Der Build installiert das Zertifikat nur vorübergehend in den Zertifikatsspeicher des Wegwerf-CI-Runners, damit SignTool die Signatur prüfen kann. Danach werden Zertifikat und privater Schlüssel vom Runner entfernt. Der private Schlüssel wird weder in das Repository geschrieben noch als Build-Artefakt hochgeladen.
 
 **Wichtig:** „Jeff Amedegnato“ ist bei diesem selbstsignierten Zertifikat ein selbst gewählter Zertifikatsname. Eine öffentliche Zertifizierungsstelle bestätigt damit keine Identität. Auf einem Windows-PC, der dieses Zertifikat nicht selbst als vertrauenswürdig installiert hat, können weiterhin „Unbekannter Herausgeber“ und eine SmartScreen-Warnung erscheinen. Das ist bei einem selbstsignierten Zertifikat erwartetes Verhalten.
 

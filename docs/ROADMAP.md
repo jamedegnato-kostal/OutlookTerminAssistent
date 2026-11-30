@@ -1,49 +1,66 @@
-# Roadmap
+# Roadmap – Outlook Termin Assistent
 
-## Phase 0 – Grundlagen und erster Prototyp
-- [x] Eigenständiges Repository angelegt
-- [x] Herkunft von OutlookBetterReminders / Ben Spiller dokumentiert
-- [x] Produktanforderungen und Sicherheitsgrenzen definiert
-- [x] Windows-Anwendung mit .NET 10, WPF und WinForms angelegt
-- [x] Kalenderzugriff auf eine laufende klassische Outlook-Instanz implementiert
-- [x] Outlook-Termine im 24-Stunden-Fenster einlesen
-- [x] Mehrmonitor-Vollbild-Overlays implementiert
-- [x] Normale Mausinteraktionen unter den Overlays abfangen
-- [x] Countdown und wiederholten Alarmton implementiert
-- [x] Fokusanforderung und erneute Aktivierungsversuche implementiert
-- [x] Snooze 20 Sekunden und 1 Minute implementiert
-- [x] Teams-/Zoom-/Webex-Link-Erkennung und bewusste Teilnahme-Aktion implementiert
-- [x] Sichtbaren Notausstieg und globale Notfall-Tastenkombination implementiert
-- [x] Testalarm auf allen Monitoren implementiert
-- [x] Windows-CI-Build erfolgreich kompiliert
-- [ ] Selbstenthaltendes Windows-ZIP erfolgreich erzeugen und herunterladen
-- [ ] Praktischer Test mit Outlook und mehreren Monitoren
+## Bereits umgesetzt (Basis v0.8.0)
 
-## Phase 1 – Prototyp stabilisieren
-- [ ] Microsoft 365 klassisches Outlook praktisch testen
-- [ ] Monitorwechsel, unterschiedliche DPI und Docking testen
-- [ ] Fokusübernahme und Fallback in Browser, Excel, Teams und Vollbild testen
-- [ ] Outlook-COM-Aufrufe auf Fehler und Ressourcenfreigabe prüfen
-- [ ] Terminverschiebungen, Absagen und Synchronisationsverzögerungen testen
-- [ ] Start nach Windows-Anmeldung und Outlook-Neustart testen
+- [x] Eigenständiges Repository und klare technische Abgrenzung zum Inspirationsprojekt
+- [x] C#/.NET 10 Windows-Anwendung mit WPF-Dashboard und WinForms-Overlays
+- [x] Bindung ausschließlich an eine bereits laufende klassische Outlook-Instanz
+- [x] Langlebiger STA-Dispatcher für Outlook-COM-Aufrufe und OLE Message Filter
+- [x] Kalenderabfrage im 24-Stunden-Fenster mit begrenzter Traversierung
+- [x] Mehrmonitor-Dimmer und Erinnerungsfenster auf allen erkannten Monitoren
+- [x] Countdown, wiederholter Alarmton, Fokus-Wiederholungsversuche und Notausstieg
+- [x] Meeting-Link-Erkennung für Teams, Zoom und Webex; Beitritt nur nach bewusstem Klick
+- [x] Snooze um 1 oder 5 Minuten und Termin als erledigt markieren
+- [x] Vorlaufzeit 1, 2, 5, 10, 15 oder 30 Minuten konfigurierbar
+- [x] Tray-Hintergrundmodus und benutzerbezogener Windows-Autostart
+- [x] Lokale Benutzereinstellungen unter `%LOCALAPPDATA%\\OutlookTerminAssistent\\settings.json`
+- [x] Zwei Windows-x64-Einzel-EXE-Varianten: Fast-Start mit .NET 10 Desktop Runtime und self-contained
+- [x] CI-Build, Authenticode-Signierung und Signaturprüfung
+- [x] KOSTAL-Edition auf separatem Branch mit Blau/Grau-Design, eigenem Kalender-Icon und Kontrastregeln
+- [x] KOSTAL-spezifische Ein-Instanz-Sperre gegen doppelte Countdown- und Alarmprozesse
+- [x] Atomare Speicherung der Benutzereinstellungen in der KOSTAL-Edition
 
-## Phase 2 – Zuverlässige Alarm-Engine
-- [ ] Mehrere konfigurierbare Erinnerungsstufen
-- [ ] Wiederherstellung nach Standby und Ruhezustand
-- [ ] Gleichzeitige und überlappende Besprechungen behandeln
-- [ ] Konfigurierbare Sounds und Sprachansagen
-- [ ] Einstellungen lokal speichern
-- [ ] Diagnosemodus ohne vertrauliche Kalenderdaten
-- [ ] Unit- und Integrationstests ergänzen
+## Priorität 1 – Stabilität auf echten Zielgeräten
 
-## Phase 3 – Produktreife
-- [ ] Moderne Einstellungsoberfläche
-- [ ] Kalenderauswahl für mehrere Outlook-Konten
-- [ ] Robuste Fehlerbehandlung und Statusmeldungen
-- [ ] Signierter Installer
-- [ ] Updatekonzept
-- [ ] Release-Dokumentation und Screenshots
+Diese Punkte benötigen praktische Tests auf Windows mit klassischem Outlook; ein erfolgreicher CI-Build reicht dafür nicht aus.
+
+- [ ] Microsoft 365 klassisches Outlook mit dem tatsächlich verwendeten Profil testen
+- [ ] Neue, geänderte, abgesagte und gelöschte Termine während des Betriebs prüfen
+- [ ] Serientermine, Ausnahmen und verschobene einzelne Vorkommen prüfen
+- [ ] Lokale Zeit, Zeitzonenwechsel und Sommer-/Winterzeit testen
+- [ ] Outlook-Neustart, Anmeldewechsel und längere Synchronisierungsunterbrechung testen
+- [ ] Standby, Ruhezustand und Aufwachen mit fälliger Erinnerung testen
+- [ ] Ein- und Ausstecken von Monitoren, Docking, Auflösung und DPI-Skalierung testen
+- [ ] Fokusübernahme, Taskleisten-Fallback und Vollbild-Apps mit Browser, Teams und Office testen
+- [ ] Tageslauf mit hoher Kalenderlast sowie Speicher- und CPU-Verbrauch messen
+
+## Priorität 2 – Automatisierte Qualitätssicherung
+
+Vor einer größeren Erweiterung sollte die Kernlogik ohne laufendes Outlook testbar werden.
+
+- [ ] Kalenderzugriff hinter einer testbaren Schnittstelle kapseln; Outlook-COM bleibt ein Adapter
+- [ ] Unit-Tests für Terminidentität, Dismissal, Snooze und Alarmzeitpunkte ergänzen
+- [ ] Tests für Serien- und Einzeltermine sowie Terminverschiebungen ergänzen
+- [ ] Tests für Zeitzonen, Sommerzeit und verspätete Timer-Ticks ergänzen
+- [ ] Tests für fehlerhafte/fehlende Einstellungen und Settings-Migration ergänzen
+- [ ] Integrationstests mit simulierten Outlook-Antworten ergänzen
+- [ ] Reproduzierbare Diagnosedaten ohne Betreff, Body oder vertrauliche Kalenderinhalte anbieten
+
+## Priorität 3 – Produktfunktionen
+
+- [ ] Mehrere gestaffelte Erinnerungen pro Termin und Eskalationsstufen
+- [ ] Überlappende Besprechungen erkennen und sinnvoll priorisieren
+- [ ] Mehrere Kalender und zusätzliche Outlook-Konten gezielt auswählen
+- [ ] Einstellungsseite für Ton, Lautstärke, Wiederholung, Fokus und Overlay-Verhalten
+- [ ] Kalender-/Verbindungsstatus mit klaren Wiederherstellungsaktionen
+- [ ] Signierter Installer und optionale verwaltete Verteilung (z. B. Unternehmenssoftware)
+- [ ] Updatekonzept mit nachvollziehbarem Rollback
+- [ ] Konfigurationsschema versionieren und Migrationen bereitstellen
+
+## KOSTAL-Edition – getrennte Auslieferung
+
+Die KOSTAL-Farbvariante bleibt auf `brand/kostal-edition`; die allgemeine Ausgabe auf `main` wird nicht automatisch umgestaltet. Ein eigener Release wird erst nach Windows-CI und praktischem Outlook-/Mehrmonitor-Test erstellt.
 
 ## Abnahmekriterium für das Kernziel
 
-Ein Termin wird rechtzeitig erkannt. Im Mehrbildschirm-Modus werden alle normalen Desktop-Monitore mit synchronen Alarm-Overlays abgedeckt und darunterliegende App-Klicks abgefangen. Wenn Windows die Fokusübernahme blockiert oder eine Systemoberfläche Vorrang erhält, werden die Grenzen respektiert und Fallbacks ausgelöst. Der Benutzer kann jederzeit den Notausstieg verwenden oder bewusst teilnehmen bzw. snoozen.
+Ein Termin wird zuverlässig erkannt. Im Mehrbildschirm-Modus erscheinen synchronisierte Alarmfenster auf allen normalen Desktop-Monitoren. Normale Klicks auf die abgedeckten Anwendungen werden abgefangen. Wenn Windows eine Fokusübernahme blockiert oder eine geschützte Systemoberfläche Vorrang hat, werden die Grenzen respektiert und Fallbacks ausgelöst. Der Benutzer kann jederzeit den Notausstieg verwenden oder bewusst teilnehmen bzw. snoozen.

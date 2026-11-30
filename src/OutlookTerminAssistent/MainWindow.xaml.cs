@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using OutlookTerminAssistent.Branding;
 using OutlookTerminAssistent.Interop;
 using OutlookTerminAssistent.Models;
 using OutlookTerminAssistent.Services;
@@ -21,10 +22,10 @@ public partial class MainWindow : Window
 
     // Countdown colors are immutable and reused instead of allocating two new
     // SolidColorBrush instances on every one-second dashboard refresh.
-    private static readonly SolidColorBrush CountdownNormalBrush = CreateFrozenBrush(38, 119, 70);
+    private static readonly SolidColorBrush CountdownNormalBrush = CreateFrozenBrush(75, 115, 165);
     private static readonly SolidColorBrush CountdownOverdueBrush = CreateFrozenBrush(164, 86, 63);
-    private static readonly SolidColorBrush CountdownUnavailableBrush = CreateFrozenBrush(123, 143, 128);
-    private static readonly SolidColorBrush CountdownStateNormalBrush = CreateFrozenBrush(102, 129, 111);
+    private static readonly SolidColorBrush CountdownUnavailableBrush = CreateFrozenBrush(80, 92, 102);
+    private static readonly SolidColorBrush CountdownStateNormalBrush = CreateFrozenBrush(80, 92, 102);
 
     private readonly Lazy<Task<OutlookCalendarService>> _calendarInitialization =
         new(() => Task.Run(static () => new OutlookCalendarService()));
@@ -136,7 +137,7 @@ public partial class MainWindow : Window
         _trayIcon = new System.Windows.Forms.NotifyIcon
         {
             Icon = _trayIconImage,
-            Text = "Outlook Termin Assistent",
+            Text = "Outlook Termin Assistent – KOSTAL Edition",
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -195,7 +196,7 @@ public partial class MainWindow : Window
 
             System.Windows.MessageBox.Show(
                 $"Autostart konnte nicht eingerichtet werden:\n{ex.Message}",
-                "Outlook Termin Assistent",
+                "Outlook Termin Assistent – KOSTAL Edition",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
@@ -288,7 +289,7 @@ public partial class MainWindow : Window
         {
             _trayIcon.ShowBalloonTip(
                 5000,
-                "Outlook Termin Assistent",
+                "Outlook Termin Assistent – KOSTAL Edition",
                 message,
                 System.Windows.Forms.ToolTipIcon.Warning);
         }
@@ -425,7 +426,7 @@ public partial class MainWindow : Window
                 preferredOutlookItemId);
             _calendarErrorActive = false;
 
-            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(47, 140, 82));
+            OutlookStatusDot.Fill = new SolidColorBrush(KostalPalette.BlueDarkMedia);
             OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
 
             var nextCandidate = upcoming.FirstOrDefault(meeting =>

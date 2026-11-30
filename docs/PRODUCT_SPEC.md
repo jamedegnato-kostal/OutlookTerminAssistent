@@ -33,7 +33,7 @@ Der Terminassistent soll dieses Risiko reduzieren, indem er vorab erinnert und k
 - Großes, gut sichtbares Erinnerungsfenster.
 - Optionaler Mehrbildschirm-Unterbrechungsmodus: auf jedem angeschlossenen Monitor ein randloses, abgedunkeltes Topmost-Vollbildfenster anzeigen; Countdown und Meeting-Aktionen synchron auf allen Displays darstellen.
 - Die Overlay-Fenster fangen normale Mausinteraktionen auf den abgedeckten Monitoren ab, sodass darunterliegende Anwendungen während des Alarms nicht angeklickt werden können.
-- Einen sichtbaren Notausstieg und eine konfigurierbare Notfall-Tastenkombination bereitstellen; der Notausstieg darf nicht durch normale Alarmaktionen blockiert werden.
+- Einen dezenten, kleinen Notausstieg als Textaktion und die globale Notfall-Tastenkombination Strg + Shift + T bereitstellen; die Tastenkombination nur während eines aktiven Alarms registrieren und nach dessen Ende freigeben. Der Notausstieg darf nicht durch normale Alarmaktionen blockiert werden.
 - Monitoränderungen (Anschluss, Trennung, Auflösungs-/DPI-Wechsel) während des Alarms erkennen und die Overlay-Fenster sicher neu anordnen.
 - Fenster als Topmost anzeigen und Vordergrundaktivierung anfordern.
 - Bei blockierter Fokusübernahme: Taskleistenblinken, wiederholbarer Ton und erneute Aktivierungsversuche.

@@ -4,8 +4,8 @@ using System.Windows.Forms;
 namespace OutlookTerminAssistent.Views;
 
 /// <summary>
-/// Translucent full-monitor shade. It dims the current desktop but does not emulate
-/// or access the Windows UAC secure desktop.
+/// A normal translucent desktop overlay. It softens the background while keeping
+/// the user's desktop context visible. It does not emulate or access UAC Secure Desktop.
 /// </summary>
 internal sealed class ScreenDimmerForm : Form
 {
@@ -16,8 +16,8 @@ internal sealed class ScreenDimmerForm : Form
         Bounds = screen.Bounds;
         ShowInTaskbar = false;
         TopMost = true;
-        BackColor = Color.FromArgb(9, 24, 14);
-        Opacity = 0.54;
+        BackColor = Color.FromArgb(19, 34, 26);
+        Opacity = 0.46;
         DoubleBuffered = true;
     }
 }

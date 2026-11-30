@@ -228,7 +228,7 @@ public partial class MainWindow : Window
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 153, 54));
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
             NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
-            MeetingDetailsText.Text = ex.Message;
+            MeetingDetailsText.Text = FormatExceptionDetails(ex);
             CountdownText.Text = "Warte auf Kalenderverbindung …";
             FooterStatusText.Text = "Outlook prüfen und anschließend erneut aktualisieren.";
         }
@@ -236,8 +236,10 @@ public partial class MainWindow : Window
         {
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 71, 71));
             OutlookStatusText.Text = "Kalenderfehler";
-            MeetingDetailsText.Text = ex.Message;
-            FooterStatusText.Text = "Unerwarteter Kalenderfehler. Bitte Details prüfen.";
+            NextMeetingText.Text = "Unerwarteter Kalenderfehler";
+            MeetingDetailsText.Text = FormatExceptionDetails(ex);
+            CountdownText.Text = "Fehlerdetails siehe links";
+            FooterStatusText.Text = $"Fehler: {ex.GetType().Name} · HRESULT 0x{ex.HResult:X8}";
         }
         finally
         {
@@ -379,6 +381,36 @@ public partial class MainWindow : Window
         CountdownText.Text = _alarmActive
             ? FormatCountdown(_currentMeeting.StartTime - now)
             : $"Erinnerung um {_reminderAt:HH:mm}";
+    }
+
+    private static string FormatExceptionDetails(Exception exception)
+    {
+        var details = new List<string>();
+        Exception? current = exception;
+        var depth = 0;
+
+        while (current is not null && depth < 4)
+        {
+            var typeName = current.GetType().FullName ?? current.GetType().Name;
+            var message = string.IsNullOrWhiteSpace(current.Message)
+                ? "(keine Fehlermeldung geliefert)"
+                : current.Message.Trim();
+            var label = depth == 0 ? "Fehlertyp" : "Innere Ausnahme";
+
+            details.Add($"{label}: {typeName}");
+            details.Add($"Meldung: {message}");
+            details.Add($"HRESULT: 0x{current.HResult:X8}");
+
+            current = current.InnerException;
+            depth++;
+        }
+
+        if (exception.InnerException is null)
+        {
+            details.Add("Keine innere Ausnahme vorhanden.");
+        }
+
+        return string.Join(Environment.NewLine, details);
     }
 
     private static string FormatCountdown(TimeSpan remaining)

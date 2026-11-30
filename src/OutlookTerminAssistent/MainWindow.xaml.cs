@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Media;
 using System.Windows;
 using System.Windows.Interop;
@@ -12,7 +13,8 @@ namespace OutlookTerminAssistent;
 
 public partial class MainWindow : Window
 {
-    private static readonly TimeSpan ReminderLeadTime = TimeSpan.FromSeconds(60);
+    private TimeSpan ReminderLeadTime =>
+        TimeSpan.FromSeconds(_settings.ReminderLeadTimeSeconds);
     private static readonly TimeSpan CalendarPollInterval = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan AlarmRepeatInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan FocusRetryInterval = TimeSpan.FromSeconds(2);
@@ -48,8 +50,12 @@ public partial class MainWindow : Window
         _runInBackground = settings.RunInBackground;
         InitializeComponent();
         BackgroundModeButton.Content = _runInBackground
-            ? "Hintergrund deaktivieren"
-            : "Im Hintergrund weiterlaufen";
+            ? "Hintergrundmodus beenden"
+            : "Hintergrundmodus";
+        ReminderLeadTimeComboBox.SelectedValue =
+            settings.ReminderLeadTimeSeconds.ToString(CultureInfo.InvariantCulture);
+        ReminderLeadTimeComboBox.SelectionChanged += ReminderLeadTimeComboBox_SelectionChanged;
+        UpdateReminderLeadDescription();
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += Timer_Tick;
         SourceInitialized += MainWindow_SourceInitialized;
@@ -147,8 +153,8 @@ public partial class MainWindow : Window
         }
 
         BackgroundModeButton.Content = enabled
-            ? "Hintergrund deaktivieren"
-            : "Im Hintergrund weiterlaufen";
+            ? "Hintergrundmodus beenden"
+            : "Hintergrundmodus";
 
         if (enabled)
         {
@@ -190,6 +196,46 @@ public partial class MainWindow : Window
 
     private void BackgroundMode_Click(object sender, RoutedEventArgs e) =>
         SetBackgroundMode(!_runInBackground);
+
+    private void ReminderLeadTimeComboBox_SelectionChanged(
+        object sender,
+        System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (ReminderLeadTimeComboBox.SelectedValue is not string rawValue ||
+            !int.TryParse(rawValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seconds) ||
+            seconds is not (60 or 120 or 300 or 600 or 900 or 1800) ||
+            seconds == _settings.ReminderLeadTimeSeconds)
+        {
+            return;
+        }
+
+        _settings.ReminderLeadTimeSeconds = seconds;
+        AppSettingsStore.Save(_settings);
+
+        if (_currentMeeting is not null && !_alarmActive)
+        {
+            _reminderAt = _currentMeeting.StartTime - ReminderLeadTime;
+        }
+
+        UpdateReminderLeadDescription();
+        FooterStatusText.Text = $"Erinnerung {FormatReminderLeadTime(seconds)} vor dem Termin.";
+        if (!_calendarErrorActive && _currentMeeting is not null)
+        {
+            UpdateDashboard(DateTime.Now);
+        }
+    }
+
+    private void UpdateReminderLeadDescription()
+    {
+        ReminderLeadDescriptionText.Text =
+            $"Erinnerung {FormatReminderLeadTime(_settings.ReminderLeadTimeSeconds)} vor Beginn";
+    }
+
+    private static string FormatReminderLeadTime(int seconds)
+    {
+        var minutes = seconds / 60;
+        return minutes == 1 ? "1 Minute" : $"{minutes} Minuten";
+    }
 
     private void HideToTray()
     {
@@ -600,9 +646,7 @@ public partial class MainWindow : Window
         MeetingDetailsText.Text =
             $"{_currentMeeting.StartTime:dddd, dd. MMMM yyyy · HH:mm}  ·  {_currentMeeting.Location}".TrimEnd(' ', '·');
 
-        CountdownText.Text = _alarmActive
-            ? FormatCountdown(_currentMeeting.StartTime - now)
-            : $"Erinnerung um {_reminderAt:HH:mm}";
+        CountdownText.Text = FormatCountdown(_currentMeeting.StartTime - now);
     }
 
     private static string FormatExceptionDetails(Exception exception)

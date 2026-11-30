@@ -25,7 +25,8 @@ Microsoft führt das Outlook Object Model als verfügbar für klassisches Outloo
 - Datumsfilter werden in lokalem Windows-Datums-/Zeitformat an Outlook übergeben.
 - Sortiert nach Startzeit und verarbeitet bis zu 200 Treffer.
 - Kalender-Scan alle 15 Sekunden; parallele Scans werden verhindert.
-- COM-Fehler zeigen den HRESULT-Code und eine passende Handlungsanweisung.
+- COM-Fehler zeigen Verbindungsschritt, HRESULT-Code und eine passende Handlungsanweisung.
+- Vor dem Lesen wird geprüft, ob `OUTLOOK.EXE` läuft. Die Verbindung zur Running Object Table (ROT) wiederholt `MK_E_UNAVAILABLE` bis zu acht Sekunden, da Office die laufende COM-Instanz verzögert registrieren kann.
 
 ### MeetingLinkExtractor
 - Extrahiert Teams-, Zoom- und Webex-URLs aus dem Terminkörper.
@@ -74,7 +75,7 @@ Windows kann eine erzwungene Fokusübernahme blockieren. Die Anwendung darf und 
 ## Bekannte Einschränkungen v0.4
 - Noch kein klassischer Installer und keine automatische Anmeldung beim Windows-Start.
 - Noch keine dauerhafte Benutzereinstellung oder Konfigurationsdatei.
-- Outlook muss laufen, bevor die Kalenderabfrage funktioniert.
+- Klassisches Outlook muss laufen und sein Profil geladen haben, bevor die Kalenderabfrage funktioniert. Bei der ROT-Registrierung wird bis zu acht Sekunden auf die COM-Verfügbarkeit gewartet.
 - Der Prototyp berücksichtigt zunächst nur den Standardkalender.
 - Mehrere gleichzeitig beginnende Termine werden noch nicht vollständig behandelt.
 - Verpasste Termine nach längerer Abwesenheit oder nach Ruhezustand werden noch nicht zuverlässig rekonstruiert.

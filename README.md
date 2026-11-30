@@ -1,3 +1,9 @@
+<div align="center">
+
+<img src="https://www.kostal.com/_assets/f775f199efc6aa2a4b7036a982c93afe/Images/Frontend/group_logo.svg" alt="KOSTAL Logo" width="250" />
+
+</div>
+
 ![Outlook Termin Assistent – KOSTAL Edition](docs/repository-banner.svg)
 
 <div align="center">

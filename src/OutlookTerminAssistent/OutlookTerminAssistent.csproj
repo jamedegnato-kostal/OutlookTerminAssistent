@@ -12,10 +12,10 @@
     <ApplicationIcon>Assets\OutlookTerminAssistent.ico</ApplicationIcon>
     <RootNamespace>OutlookTerminAssistent</RootNamespace>
     <Version>0.8.0</Version>
-    <Product>Outlook Termin Assistent</Product>
+    <Product>Outlook Termin Assistent – KOSTAL Edition</Product>
     <Company>Jeff Amedegnato</Company>
     <Authors>Jeff Amedegnato</Authors>
-    <Description>Attention-focused meeting reminders for classic Microsoft Outlook on Windows.</Description>
+    <Description>KOSTAL color edition of the Outlook meeting reminder for classic Microsoft Outlook on Windows.</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>

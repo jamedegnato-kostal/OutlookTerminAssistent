@@ -19,6 +19,13 @@ public partial class MainWindow : Window
     private static readonly TimeSpan AlarmRepeatInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan FocusRetryInterval = TimeSpan.FromSeconds(2);
 
+    // Countdown colors are immutable and reused instead of allocating two new
+    // SolidColorBrush instances on every one-second dashboard refresh.
+    private static readonly SolidColorBrush CountdownNormalBrush = CreateFrozenBrush(38, 119, 70);
+    private static readonly SolidColorBrush CountdownOverdueBrush = CreateFrozenBrush(164, 86, 63);
+    private static readonly SolidColorBrush CountdownUnavailableBrush = CreateFrozenBrush(123, 143, 128);
+    private static readonly SolidColorBrush CountdownStateNormalBrush = CreateFrozenBrush(102, 129, 111);
+
     private readonly Lazy<Task<OutlookCalendarService>> _calendarInitialization =
         new(() => Task.Run(static () => new OutlookCalendarService()));
     private readonly AppSettings _settings;
@@ -384,7 +391,9 @@ public partial class MainWindow : Window
             StartAlarm(_currentMeeting);
         }
 
-        if (!_calendarErrorActive)
+        // In tray mode the dashboard is hidden. Keep polling and alarm scheduling
+        // active, but avoid rewriting WPF controls that cannot currently be seen.
+        if (!_calendarErrorActive && IsVisible)
         {
             UpdateDashboard(now);
         }
@@ -405,7 +414,15 @@ public partial class MainWindow : Window
         {
             var now = DateTime.Now;
             var calendar = await _calendarInitialization.Value;
-            var upcoming = await calendar.GetUpcomingMeetingsAsync(now, TimeSpan.FromHours(24));
+            var dismissedSnapshot = new HashSet<string>(
+                _dismissedMeetingIds,
+                StringComparer.OrdinalIgnoreCase);
+            var preferredOutlookItemId = _currentMeeting?.OutlookItemId;
+            var upcoming = await calendar.GetUpcomingMeetingsAsync(
+                now,
+                TimeSpan.FromHours(24),
+                dismissedSnapshot,
+                preferredOutlookItemId);
             _calendarErrorActive = false;
 
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(47, 140, 82));
@@ -684,18 +701,23 @@ public partial class MainWindow : Window
         var overdue = remaining.TotalSeconds < 0;
         CountdownText.Text = FormatCountdown(remaining);
         CountdownStateText.Text = overdue ? "ÜBERFÄLLIG" : "BIS ZUM MEETING";
-        CountdownText.Foreground = new SolidColorBrush(
-            overdue ? System.Windows.Media.Color.FromRgb(164, 86, 63) : System.Windows.Media.Color.FromRgb(38, 119, 70));
-        CountdownStateText.Foreground = new SolidColorBrush(
-            overdue ? System.Windows.Media.Color.FromRgb(164, 86, 63) : System.Windows.Media.Color.FromRgb(102, 129, 111));
+        CountdownText.Foreground = overdue ? CountdownOverdueBrush : CountdownNormalBrush;
+        CountdownStateText.Foreground = overdue ? CountdownOverdueBrush : CountdownStateNormalBrush;
     }
 
     private void SetCountdownUnavailable(string status)
     {
         CountdownText.Text = "--:--";
         CountdownStateText.Text = status;
-        CountdownText.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(123, 143, 128));
-        CountdownStateText.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(123, 143, 128));
+        CountdownText.Foreground = CountdownUnavailableBrush;
+        CountdownStateText.Foreground = CountdownUnavailableBrush;
+    }
+
+    private static SolidColorBrush CreateFrozenBrush(byte red, byte green, byte blue)
+    {
+        var brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(red, green, blue));
+        brush.Freeze();
+        return brush;
     }
 
     private static string FormatCountdown(TimeSpan remaining)

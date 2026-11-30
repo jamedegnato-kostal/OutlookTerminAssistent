@@ -10,7 +10,7 @@ Version 0.5 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruk
 - Die Outlook-STA-Thread-Erzeugung blockiert nicht mehr den synchronen WPF-Fensterkonstruktor.
 - Das Standard-Publish bleibt eine einzelne, selbstenthaltende EXE ohne ReadyToRun.
 
-ReadyToRun wurde im CI testweise aktiviert. Die resultierende EXE wuchs dabei von rund 71 MB auf rund 191 MB. Ohne belastbare Messung auf dem Zielgerät ist dieser Dateigrößenzuwachs nicht Teil des Standardbuilds: eine größere Datei kann Ladezeit und Virenscanner-Prüfung verlängern und den möglichen JIT-Vorteil teilweise aufheben. Die Single-EXE-Konfiguration bleibt bestehen; native Laufzeitbestandteile dürfen beim ersten Start weiterhin nach `%TEMP%\.net` entpackt werden.
+ReadyToRun wurde im CI testweise aktiviert. Die unkomprimierte EXE-Datei maß dabei rund 190,9 MB gegenüber rund 173,1 MB ohne ReadyToRun (+17,8 MB). Die komprimierten GitHub-Artefakte lagen bei rund 77,1 MB bzw. 71,2 MB. Ohne belastbare Messung auf dem Zielgerät ist dieser Mehrumfang nicht Teil des Standardbuilds: eine größere Datei kann Ladezeit und Virenscanner-Prüfung verlängern und den möglichen JIT-Vorteil teilweise aufheben. Die Single-EXE-Konfiguration bleibt bestehen; native Laufzeitbestandteile dürfen beim ersten Start weiterhin nach `%TEMP%\.net` entpackt werden.
 
 ## Hintergrundmodus
 

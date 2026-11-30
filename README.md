@@ -13,7 +13,9 @@
 - Erkennung bevorstehender Besprechungen im Standardkalender
 - Standard-Erinnerung 60 Sekunden vor Beginn
 - Mehrbildschirm-Alarm: ein transparenter, abdunkelnder Overlay-Layer pro Monitor
-- Kompakter Meeting-Dialog mit hellgrünen Büro-Akzenten
+- Aufgeräumter Meeting-Dialog mit abgerundetem, glasartig gestaltetem Außenrahmen und deckender, kontrastreicher Erinnerungskarte
+- Klar priorisierte Alarmaktionen: Zum Meeting, Snooze und Erledigt
+- Dezenter, leicht transparenter Desktop-Dimmer mit sichtbarem Notausstieg
 - Normale Maus-Klicks auf darunterliegenden Apps werden während des Alarms abgefangen
 - Countdown bis zum Beginn und Anzeige überfälliger Termine
 - Wiederholter System-Alarmton

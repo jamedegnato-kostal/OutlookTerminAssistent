@@ -17,7 +17,8 @@ internal sealed class MultiMonitorOverlayService
         Action snooze1,
         Action snooze5,
         Action dismiss,
-        Action emergencyExit)
+        Action emergencyExit,
+        bool emergencyHotKeyAvailable)
     {
         CloseAll();
 
@@ -36,7 +37,7 @@ internal sealed class MultiMonitorOverlayService
         foreach (var screen in screens)
         {
             var form = new ReminderOverlayForm(
-                screen, meeting, join, snooze1, snooze5, dismiss, emergencyExit);
+                screen, meeting, join, snooze1, snooze5, dismiss, emergencyExit, emergencyHotKeyAvailable);
             _forms.Add(form);
             form.Show();
         }

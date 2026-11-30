@@ -20,7 +20,7 @@
 - Wiederholter System-Alarmton
 - Fokusanforderung beim Anzeigen und erneute Versuche alle zwei Sekunden
 - Direkter Teams-/Zoom-/Webex-Link nur nach bewusstem Klick
-- Sichtbarer Notausstieg und globale Notfall-Tastenkombination Strg + Shift + F12
+- Dezenter Notausstieg als kleiner Textlink und globale Tastenkombination Strg + Shift + T (nur während eines aktiven Alarms registriert)
 - Testalarm auf allen Monitoren
 
 ## Windows-Testbuild herunterladen
@@ -47,7 +47,7 @@ Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unte
     dotnet build OutlookTerminAssistent.sln --configuration Release
     dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false
 
-In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit dem neuen Meeting-Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
+In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit dem neuen Meeting-Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + T.
 
 Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die Kalenderverbindung zu testen.
 

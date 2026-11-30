@@ -9,7 +9,7 @@ internal static class NativeMethods
     internal const uint ModControl = 0x0002;
     internal const uint ModShift = 0x0004;
     internal const uint ModNoRepeat = 0x4000;
-    internal const uint VkF12 = 0x7B;
+    internal const uint VkT = 0x54;
     internal const int SwRestore = 9;
 
     [DllImport("user32.dll", SetLastError = true)]

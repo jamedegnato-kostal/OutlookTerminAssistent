@@ -2,7 +2,7 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Aktueller Stand: Windows-Prototyp v0.4. Der Windows-x64-Release wird als einzelne, selbstenthaltende EXE gebaut. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
+> Aktueller Stand: Windows-Prototyp v0.5. Der Windows-x64-Release wird als einzelne, selbstenthaltende EXE gebaut. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
 
 ## Funktionen im Prototyp
 
@@ -22,16 +22,21 @@
 - Direkter Teams-/Zoom-/Webex-Link nur nach bewusstem Klick
 - Dezenter Notausstieg als kleiner Textlink und globale Tastenkombination Strg + Shift + T (nur während eines aktiven Alarms registriert)
 - Testalarm auf allen Monitoren
+- Frühe Anzeige des WPF-Fensters; der Outlook-STA-Dispatcher wird erst danach im Hintergrund initialisiert
+- ReadyToRun-Publish als Startzeit-Optimierung
+- Optionaler Tray-Hintergrundbetrieb: das Hauptfenster bleibt verborgen und öffnet sich erst zur 60-Sekunden-Erinnerung
+- Optionaler Windows-Autostart direkt im Hintergrund
+- Eigenes grünes Kalender-App-Icon für EXE, Taskleiste und Infobereich
 
 ## Windows-Testbuild herunterladen
 
 Nach einem erfolgreichen GitHub-Actions-Lauf findest du unter **Actions → neuester erfolgreicher Build → Artifacts**:
 
-**OutlookTerminAssistent-v0.4-win-x64-single-exe**
+**OutlookTerminAssistent-v0.5-win-x64-single-exe**
 
 Das Artefakt enthält nur OutlookTerminAssistent.exe. Es muss kein Anwendungsordner mit DLL-Dateien entpackt werden. Die eingebetteten nativen .NET-Laufzeitbestandteile können beim Start temporär unter %TEMP%\.net entpackt werden. Die Single-File-Komprimierung ist deaktiviert, um zusätzliche Dekomprimierungsarbeit beim Start zu vermeiden; dadurch kann die EXE größer ausfallen.
 
-Der Build ist selbstenthaltend, aber noch nicht digital signiert. Windows SmartScreen kann deshalb weiterhin „Unbekannter Herausgeber“ anzeigen. Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
+Der Build ist selbstenthaltend. Eine Authenticode-Signatur wird im GitHub-Build nur dann gesetzt, wenn die Secrets `WINDOWS_SIGNING_CERTIFICATE_BASE64` und `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` hinterlegt sind; ohne Zertifikat bleibt die EXE unsigniert. Hinweise dazu stehen in [RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md). Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
 
 ## Voraussetzungen
 
@@ -45,7 +50,7 @@ Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unte
 
     dotnet restore OutlookTerminAssistent.sln
     dotnet build OutlookTerminAssistent.sln --configuration Release
-    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false
+    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:PublishReadyToRun=true -p:DebugType=embedded -p:DebugSymbols=false
 
 In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit dem neuen Meeting-Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + T.
 
@@ -58,6 +63,10 @@ Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die K
 - Falls Outlook bereits geöffnet ist, aber noch nicht verbunden wird: Outlook-Hauptfenster einmal aktivieren und danach in der App **Jetzt aktualisieren** wählen.
 - COM-Fehlermeldungen nennen den betroffenen Verbindungsschritt und den HRESULT-Code. Unerwartete Fehler zeigen zusätzlich Fehlertyp, Meldung, HRESULT und vorhandene innere Ausnahmen im Hauptfenster an. Diese Angaben bei weiteren Problemen vollständig notieren.
 - Outlook und der Assistent müssen unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe laufen.
+
+## Hintergrundbetrieb und Autostart
+
+Über **Im Hintergrund weiterlaufen** wird die App in den Windows-Infobereich minimiert. Sie prüft Outlook weiterhin alle 15 Sekunden. 60 Sekunden vor dem nächsten Termin öffnet sich das Hauptfenster und der Mehrmonitor-Alarm startet. Über das Kontextmenü des Tray-Symbols lassen sich das Fenster anzeigen, der Hintergrundmodus ändern, der Windows-Autostart aktivieren und die App vollständig beenden. Das Schließen des Fensters blendet es bei aktivem Hintergrundmodus nur aus.
 
 ## Herkunft und Danksagung
 
@@ -74,4 +83,6 @@ Dieses Repository ist eine eigenständige Neuentwicklung und kein Fork. Der aktu
 - docs/PRODUCT_SPEC.md
 - docs/TECHNICAL_DESIGN.md
 - docs/ROADMAP.md
+- docs/PERFORMANCE_AND_BACKGROUND_MODE.md
+- docs/RELEASE_SIGNING.md
 - AGENTS.md

@@ -106,42 +106,45 @@ internal sealed class OutlookCalendarService : IDisposable
             restricted = RequireOutlookObject(
                 calendarItems.Restrict(filter), "gefilterte Kalender-Terminsammlung", stage);
             dynamic matchingItems = restricted;
-            var count = Math.Min((int)matchingItems.Count, MaximumItemsToRead);
-            var meetings = new List<Meeting>(Math.Min(count, 20));
+            var meetings = new List<Meeting>(20);
 
-            stage = "Gefilterte Kalendertermine lesen";
-            for (var index = 1; index <= count; index++)
+            // Use Outlook's own collection cursor instead of Item(index). In a
+            // calendar that is being synchronized, an indexed lookup can return
+            // null for an individual position even though the collection is valid.
+            // GetFirst must initialize the cursor before GetNext is called.
+            stage = "Ersten gefilterten Kalendereintrag abrufen";
+            object? appointment = matchingItems.GetFirst();
+            var index = 0;
+
+            while (appointment is not null && index < MaximumItemsToRead)
             {
-                stage = $"Kalendereintrag {index} lesen";
-                object? appointment = null;
+                index++;
+                stage = $"Gefilterten Kalendereintrag {index} lesen";
+
                 try
                 {
-                    appointment = RequireOutlookObject(
-                        matchingItems.Item(index), $"Kalendereintrag {index}", stage);
                     dynamic item = appointment;
 
-                    if ((bool)item.AllDayEvent)
+                    if (!(bool)item.AllDayEvent)
                     {
-                        continue;
+                        var start = Convert.ToDateTime(item.Start, CultureInfo.CurrentCulture);
+                        var end = Convert.ToDateTime(item.End, CultureInfo.CurrentCulture);
+                        var subject = Convert.ToString(item.Subject, CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
+                        var location = Convert.ToString(item.Location, CultureInfo.CurrentCulture) ?? string.Empty;
+                        var body = Convert.ToString(item.Body, CultureInfo.CurrentCulture) ?? string.Empty;
+                        var outlookItemId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture)
+                                            ?? $"{subject}|{start:O}";
+                        var entryId = $"{outlookItemId}|{start.Ticks}";
+
+                        meetings.Add(new Meeting(
+                            entryId,
+                            outlookItemId,
+                            subject,
+                            start,
+                            end,
+                            location,
+                            MeetingLinkExtractor.Extract(body)));
                     }
-
-                    var start = Convert.ToDateTime(item.Start, CultureInfo.CurrentCulture);
-                    var end = Convert.ToDateTime(item.End, CultureInfo.CurrentCulture);
-                    var subject = Convert.ToString(item.Subject, CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
-                    var location = Convert.ToString(item.Location, CultureInfo.CurrentCulture) ?? string.Empty;
-                    var body = Convert.ToString(item.Body, CultureInfo.CurrentCulture) ?? string.Empty;
-                    var outlookItemId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture)
-                                        ?? $"{subject}|{start:O}";
-                    var entryId = $"{outlookItemId}|{start.Ticks}";
-
-                    meetings.Add(new Meeting(
-                        entryId,
-                        outlookItemId,
-                        subject,
-                        start,
-                        end,
-                        location,
-                        MeetingLinkExtractor.Extract(body)));
                 }
                 catch (COMException ex) when (!OutlookComMessageFilter.IsTransient(ex))
                 {
@@ -156,6 +159,14 @@ internal sealed class OutlookCalendarService : IDisposable
                 {
                     ReleaseComObject(appointment);
                 }
+
+                if (index >= MaximumItemsToRead)
+                {
+                    break;
+                }
+
+                stage = $"Nächsten gefilterten Kalendereintrag nach Eintrag {index} abrufen";
+                appointment = matchingItems.GetNext();
             }
 
             return meetings.OrderBy(meeting => meeting.StartTime).ToArray();

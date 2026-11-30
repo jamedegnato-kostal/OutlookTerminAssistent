@@ -56,7 +56,7 @@ Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die K
 - Unterstützt wird das **klassische Outlook für Windows**. Das neue Outlook stellt das benötigte COM-Objektmodell nicht bereit.
 - Nach dem Start muss Outlook das Postfach vollständig geladen haben. Die App wartet beim Verbinden bis zu acht Sekunden auf die Registrierung der laufenden Outlook-COM-Instanz.
 - Falls Outlook bereits geöffnet ist, aber noch nicht verbunden wird: Outlook-Hauptfenster einmal aktivieren und danach in der App **Jetzt aktualisieren** wählen.
-- Fehlermeldungen nennen jetzt den betroffenen Verbindungsschritt und den HRESULT-Code. Diesen Code bei weiteren Problemen vollständig notieren.
+- COM-Fehlermeldungen nennen den betroffenen Verbindungsschritt und den HRESULT-Code. Unerwartete Fehler zeigen zusätzlich Fehlertyp, Meldung, HRESULT und vorhandene innere Ausnahmen im Hauptfenster an. Diese Angaben bei weiteren Problemen vollständig notieren.
 - Outlook und der Assistent müssen unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe laufen.
 
 ## Herkunft und Danksagung

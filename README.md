@@ -11,7 +11,7 @@ Ein schlanker Windows-Assistent für das klassische Microsoft Outlook – mit gu
 [Builds & Downloads](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions) · [Fehler melden](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/issues) · [Projekt ansehen](https://github.com/jamedegnato-kostal/OutlookTerminAssistent)
 
 ![Build](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/workflows/build.yml/badge.svg?branch=main)
-![Version](https://img.shields.io/badge/version-0.7-2ea44f)
+![Version](https://img.shields.io/badge/version-0.8.0-2ea44f)
 ![.NET](https://img.shields.io/badge/.NET-10-512bd4)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078d4)
 ![Outlook](https://img.shields.io/badge/Outlook-classic%20only-0b6a3b)
@@ -24,7 +24,7 @@ Ein schlanker Windows-Assistent für das klassische Microsoft Outlook – mit gu
 
 Der Outlook Termin Assistent beobachtet den Standardkalender des **klassischen Outlook für Windows** und macht bevorstehende Besprechungen deutlich sichtbar. Zum gewählten Erinnerungszeitpunkt öffnet sich ein fokussierter Alarm auf allen angeschlossenen Monitoren.
 
-> **Projektstatus:** Windows-Prototyp v0.7. Die Windows-x64-Pakete werden über GitHub Actions gebaut. Outlook-COM-Verhalten, Autostart und Mehrmonitorbetrieb sollten auf dem jeweiligen Ziel-PC praktisch getestet werden.
+> **Projektstatus:** Windows-Testversion v0.8.0. Die Windows-x64-Pakete werden über GitHub Actions gebaut. Outlook-COM-Verhalten, Autostart und Mehrmonitorbetrieb sollten auf dem jeweiligen Ziel-PC praktisch getestet werden.
 
 ## Funktionen
 
@@ -48,8 +48,8 @@ Der Outlook Termin Assistent beobachtet den Standardkalender des **klassischen O
 
 | Paket | Geeignet für |
 |---|---|
-| `OutlookTerminAssistent-v0.7-win-x64-fast-start-dotnet10` | Schneller Start; benötigt die **.NET 10 Desktop Runtime x64** |
-| `OutlookTerminAssistent-v0.7-win-x64-self-contained` | Portable Variante ohne separat installierte .NET-Laufzeit |
+| `OutlookTerminAssistent-v0.8.0-win-x64-fast-start-dotnet10` | Schneller Start; benötigt die **.NET 10 Desktop Runtime x64** |
+| `OutlookTerminAssistent-v0.8.0-win-x64-self-contained` | Portable Variante ohne separat installierte .NET-Laufzeit |
 
 Microsoft-Laufzeit: [ .NET 10 Download ](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
@@ -76,6 +76,12 @@ GitHub Actions-Artefakte sind zeitlich begrenzt verfügbar (derzeit 14 Tage). F�
 5. Erinnerungs-Vorlaufzeit einstellen; optional den Hintergrundbetrieb aktivieren.
 
 **Notausstieg:** Während eines aktiven Alarms jederzeit **Strg + Shift + T** drücken.
+
+## Version 0.8.0 – Neuerungen
+
+- Schnellere Kalender-Scans: Terminkörper und Meeting-Links werden nur für den nächsten nicht erledigten und den aktuell überwachten Termin gelesen.
+- Weniger UI-Arbeit im Hintergrundmodus und weniger unnötige Ressourcen-Neuerzeugung beim Countdown.
+- Bestehende Alarmaktionen, Outlook-COM-Verbindung und Notausstieg bleiben erhalten.
 
 ## Lokal bauen
 
@@ -127,7 +133,7 @@ Die Idee und der Funktionsumfang wurden durch [OutlookBetterReminders von Ben Sp
 
 <div align="center">
 
-**Outlook Termin Assistent · v0.7**  
+**Outlook Termin Assistent · v0.8.0**  
 Entwickelt von **Jeff Amedegnato**
 
 </div>

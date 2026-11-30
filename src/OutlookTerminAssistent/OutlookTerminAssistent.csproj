@@ -11,7 +11,7 @@
     <AssemblyName>OutlookTerminAssistent</AssemblyName>
     <ApplicationIcon>Assets\OutlookTerminAssistent.ico</ApplicationIcon>
     <RootNamespace>OutlookTerminAssistent</RootNamespace>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <Product>Outlook Termin Assistent – KOSTAL Edition</Product>
     <Company>Jeff Amedegnato</Company>
     <Authors>Jeff Amedegnato</Authors>

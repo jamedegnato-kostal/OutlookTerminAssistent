@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using OutlookTerminAssistent.Models;
@@ -52,18 +53,26 @@ internal sealed class OutlookCalendarService
         object? calendar = null;
         object? items = null;
         object? restricted = null;
+        var stage = "Outlook-Instanz verbinden";
 
         try
         {
             outlook = GetRunningOutlook();
             dynamic outlookApp = outlook;
+
+            stage = "MAPI-Namespace öffnen";
             session = outlookApp.GetNamespace("MAPI");
             dynamic mapi = session;
+
+            stage = "Standardkalender öffnen";
             calendar = mapi.GetDefaultFolder(OlFolderCalendar);
             dynamic calendarFolder = calendar;
+
+            stage = "Kalender-Terminsammlung öffnen";
             items = calendarFolder.Items;
             dynamic calendarItems = items;
 
+            stage = "Kalender-Terminsammlung vorbereiten";
             calendarItems.Sort("[Start]", false);
             calendarItems.IncludeRecurrences = true;
 
@@ -77,11 +86,13 @@ internal sealed class OutlookCalendarService
             var nowText = now.ToString("g", CultureInfo.CurrentCulture);
             var filter = $"[Start] >= '{fromText}' AND [Start] <= '{untilText}' AND [End] >= '{nowText}'";
 
+            stage = "Termine im Zeitfenster filtern";
             restricted = calendarItems.Restrict(filter);
             dynamic matchingItems = restricted;
             var count = Math.Min((int)matchingItems.Count, MaximumItemsToRead);
             var meetings = new List<Meeting>(Math.Min(count, 20));
 
+            stage = "Gefilterte Kalendertermine lesen";
             for (var index = 1; index <= count; index++)
             {
                 object? appointment = null;
@@ -133,21 +144,30 @@ internal sealed class OutlookCalendarService
         catch (COMException ex)
         {
             var code = $"0x{ex.HResult:X8}";
+            var outlookRunning = IsOutlookProcessRunning();
             var message = ex.HResult switch
             {
+                unchecked((int)0x800401E3) when outlookRunning =>
+                    "OUTLOOK.EXE läuft, aber Outlook hat seine COM-Schnittstelle noch nicht in der Windows-Objekttabelle registriert. Outlook vollständig laden lassen, einmal in das Outlook-Hauptfenster wechseln und danach erneut aktualisieren.",
                 unchecked((int)0x800401E3) =>
-                    "Die klassische Outlook-Instanz wurde nicht gefunden. Bitte Outlook vollständig öffnen und das Profil laden.",
+                    "Klassisches Outlook wurde nicht gefunden. Bitte das klassische Outlook öffnen und warten, bis das Postfach vollständig geladen ist. Das neue Outlook unterstützt diesen COM-Zugriff nicht.",
+                unchecked((int)0x80040154) =>
+                    "Die Outlook-COM-Komponente ist nicht registriert. Prüfe, ob das klassische Outlook auf diesem PC installiert ist.",
+                unchecked((int)0x80080005) =>
+                    "Outlook konnte den COM-Server nicht starten. Warte, bis Outlook vollständig geöffnet ist, und versuche es erneut.",
                 unchecked((int)0x80070005) =>
-                    "Outlook verweigert den Kalenderzugriff. Prüfe, ob Outlook und der Assistent unter demselben Windows-Benutzer laufen.",
+                    "Outlook verweigert den Zugriff. Outlook und der Assistent müssen unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe laufen.",
                 unchecked((int)0x80010001) or
                 unchecked((int)0x8001010A) or
                 unchecked((int)0x8001010B) =>
                     "Outlook ist beschäftigt und hat den Kalenderzugriff wiederholt abgelehnt. Schließe offene Outlook-Dialoge und versuche es erneut.",
                 _ =>
-                    "Der Outlook-Kalender konnte nicht gelesen werden."
+                    "Outlook hat den Kalenderzugriff mit einem nicht zugeordneten COM-Fehler abgelehnt."
             };
 
-            throw new InvalidOperationException($"{message} (COM-Fehler {code})", ex);
+            throw new InvalidOperationException(
+                $"{message}\nBetroffener Schritt: {stage}\nHRESULT: {code}",
+                ex);
         }
         finally
         {
@@ -159,6 +179,10 @@ internal sealed class OutlookCalendarService
         }
     }
 
+    private const int MonikerUnavailable = unchecked((int)0x800401E3);
+    private static readonly TimeSpan OutlookRegistrationWait = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan OutlookRegistrationRetry = TimeSpan.FromMilliseconds(250);
+
     private static object GetRunningOutlook()
     {
         var result = CLSIDFromProgID("Outlook.Application", out var classId);
@@ -167,13 +191,55 @@ internal sealed class OutlookCalendarService
             Marshal.ThrowExceptionForHR(result);
         }
 
-        result = GetActiveObject(ref classId, IntPtr.Zero, out var activeObject);
-        if (result != 0)
+        if (!IsOutlookProcessRunning())
         {
-            Marshal.ThrowExceptionForHR(result);
+            Marshal.ThrowExceptionForHR(MonikerUnavailable);
         }
 
-        return activeObject;
+        // Office can register its running object in the ROT only after its startup
+        // sequence has progressed and the Outlook window has yielded focus.
+        // Retry MK_E_UNAVAILABLE briefly instead of reporting a false "not running".
+        var deadline = DateTime.UtcNow + OutlookRegistrationWait;
+        do
+        {
+            result = GetActiveObject(ref classId, IntPtr.Zero, out var activeObject);
+            if (result == 0)
+            {
+                return activeObject;
+            }
+
+            if (result != MonikerUnavailable)
+            {
+                Marshal.ThrowExceptionForHR(result);
+            }
+
+            if (!IsOutlookProcessRunning())
+            {
+                break;
+            }
+
+            Thread.Sleep(OutlookRegistrationRetry);
+        }
+        while (DateTime.UtcNow < deadline);
+
+        Marshal.ThrowExceptionForHR(result);
+        throw new COMException("Die laufende Outlook-Instanz konnte nicht verbunden werden.", result);
+    }
+
+    private static bool IsOutlookProcessRunning()
+    {
+        var processes = Process.GetProcessesByName("OUTLOOK");
+        try
+        {
+            return processes.Length > 0;
+        }
+        finally
+        {
+            foreach (var process in processes)
+            {
+                process.Dispose();
+            }
+        }
     }
 
     private static void ReleaseComObject(object? value)

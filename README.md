@@ -51,6 +51,14 @@ In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die trans
 
 Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die Kalenderverbindung zu testen.
 
+## Fehlerbehebung: Outlook-Kalender wird nicht verbunden
+
+- Unterstützt wird das **klassische Outlook für Windows**. Das neue Outlook stellt das benötigte COM-Objektmodell nicht bereit.
+- Nach dem Start muss Outlook das Postfach vollständig geladen haben. Die App wartet beim Verbinden bis zu acht Sekunden auf die Registrierung der laufenden Outlook-COM-Instanz.
+- Falls Outlook bereits geöffnet ist, aber noch nicht verbunden wird: Outlook-Hauptfenster einmal aktivieren und danach in der App **Jetzt aktualisieren** wählen.
+- Fehlermeldungen nennen jetzt den betroffenen Verbindungsschritt und den HRESULT-Code. Diesen Code bei weiteren Problemen vollständig notieren.
+- Outlook und der Assistent müssen unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe laufen.
+
 ## Herkunft und Danksagung
 
 Die Idee und der Funktionsumfang wurden durch OutlookBetterReminders von Ben Spiller inspiriert:

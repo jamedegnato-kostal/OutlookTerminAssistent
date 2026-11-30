@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using OutlookTerminAssistent.Branding;
 using OutlookTerminAssistent.Models;
 using OutlookTerminAssistent.Services;
 
@@ -53,14 +54,14 @@ internal sealed class ReminderOverlayForm : Form
         ShowInTaskbar = false;
         TopMost = true;
         KeyPreview = true;
-        BackColor = Color.FromArgb(220, 239, 225);
+        BackColor = KostalPalette.BlueLight;
         Opacity = 0.91;
         DoubleBuffered = true;
         Region = CreateRoundedRegion(ClientRectangle, 38);
 
         _contentPanel = new Panel
         {
-            BackColor = Color.FromArgb(250, 252, 250),
+            BackColor = KostalPalette.Surface,
             Location = new Point(15, 15),
             Size = new Size(width - 30, height - 30),
             Padding = new Padding(0)
@@ -70,24 +71,24 @@ internal sealed class ReminderOverlayForm : Form
         Controls.Add(_contentPanel);
 
         var eyebrow = CreateLabel(
-            "●   MEETING-ERINNERUNG",
+            "●   KOSTAL EDITION · MEETING-ERINNERUNG",
             9.5f,
             FontStyle.Bold,
-            Color.FromArgb(67, 132, 86),
+            KostalPalette.BlueDark,
             new Rectangle(34, 22, _contentPanel.Width - 68, 22));
 
         var heading = CreateLabel(
             "Zeit für dein Meeting",
             20,
             FontStyle.Bold,
-            Color.FromArgb(29, 66, 42),
+            KostalPalette.Text,
             new Rectangle(34, 54, _contentPanel.Width - 68, 34));
 
         var subject = CreateLabel(
             _meeting.Subject,
             25,
             FontStyle.Bold,
-            Color.FromArgb(28, 53, 37),
+            KostalPalette.Text,
             new Rectangle(34, 96, _contentPanel.Width - 68, 58));
         subject.AutoEllipsis = true;
 
@@ -99,7 +100,7 @@ internal sealed class ReminderOverlayForm : Form
             details,
             11,
             FontStyle.Regular,
-            Color.FromArgb(105, 127, 112),
+            KostalPalette.MutedText,
             new Rectangle(36, 159, _contentPanel.Width - 72, 26));
         detailsLabel.AutoEllipsis = true;
 
@@ -107,7 +108,7 @@ internal sealed class ReminderOverlayForm : Form
         var countdownY = Math.Max(196, buttonY - 164);
         var countdownSurface = new Panel
         {
-            BackColor = Color.FromArgb(232, 244, 235),
+            BackColor = KostalPalette.BlueLight,
             Location = new Point(30, countdownY),
             Size = new Size(_contentPanel.Width - 60, 106)
         };
@@ -118,13 +119,13 @@ internal sealed class ReminderOverlayForm : Form
             "BEGINNT IN",
             9,
             FontStyle.Bold,
-            Color.FromArgb(76, 125, 88),
+            KostalPalette.BlueDark,
             new Rectangle(22, 14, 180, 18));
         _countdownLabel = CreateLabel(
             "00:00",
             35,
             FontStyle.Bold,
-            Color.FromArgb(36, 111, 62),
+            KostalPalette.BlueDark,
             new Rectangle(22, 34, 218, 58));
         var countdownHintText = string.IsNullOrWhiteSpace(_meeting.JoinUrl)
             ? "In diesem Outlook-Termin ist kein Beitrittslink hinterlegt."
@@ -133,7 +134,7 @@ internal sealed class ReminderOverlayForm : Form
             countdownHintText,
             10,
             FontStyle.Regular,
-            Color.FromArgb(91, 119, 99),
+            KostalPalette.MutedText,
             new Rectangle(250, 22, countdownSurface.Width - 274, 62));
         countdownHint.TextAlign = ContentAlignment.MiddleLeft;
 
@@ -148,7 +149,7 @@ internal sealed class ReminderOverlayForm : Form
                 : "Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden.",
             10,
             FontStyle.Regular,
-            Color.FromArgb(100, 120, 106),
+            KostalPalette.MutedText,
             new Rectangle(34, buttonY - 33, _contentPanel.Width - 68, 24));
         _statusLabel.AutoEllipsis = true;
 
@@ -159,10 +160,10 @@ internal sealed class ReminderOverlayForm : Form
 
         var joinButton = CreateButton(
             "Meeting beitreten",
-            Color.FromArgb(45, 136, 78),
+            KostalPalette.BlueDark,
             Color.White,
-            Color.FromArgb(36, 117, 65),
-            Color.FromArgb(30, 98, 54));
+            KostalPalette.BlueDarkHover,
+            KostalPalette.BlueDarkPressed);
         joinButton.Enabled = !string.IsNullOrWhiteSpace(_meeting.JoinUrl);
         joinButton.AccessibleName = "Meeting beitreten";
         joinButton.SetBounds(horizontalMargin, buttonY, buttonWidth, buttonHeight);
@@ -170,30 +171,30 @@ internal sealed class ReminderOverlayForm : Form
 
         var snooze1Button = CreateButton(
             "1 Min. später",
-            Color.FromArgb(232, 242, 235),
-            Color.FromArgb(42, 91, 57),
-            Color.FromArgb(216, 235, 222),
-            Color.FromArgb(203, 226, 211));
+            KostalPalette.GrayLight,
+            KostalPalette.Text,
+            KostalPalette.BlueLightHover,
+            KostalPalette.BlueLightPressed);
         snooze1Button.AccessibleName = "Erinnerung um eine Minute verschieben";
         snooze1Button.SetBounds(horizontalMargin + buttonWidth + gap, buttonY, buttonWidth, buttonHeight);
         snooze1Button.Click += (_, _) => _snooze1();
 
         var snooze5Button = CreateButton(
             "5 Min. später",
-            Color.FromArgb(232, 242, 235),
-            Color.FromArgb(42, 91, 57),
-            Color.FromArgb(216, 235, 222),
-            Color.FromArgb(203, 226, 211));
+            KostalPalette.GrayLight,
+            KostalPalette.Text,
+            KostalPalette.BlueLightHover,
+            KostalPalette.BlueLightPressed);
         snooze5Button.AccessibleName = "Erinnerung um fünf Minuten verschieben";
         snooze5Button.SetBounds(horizontalMargin + (buttonWidth + gap) * 2, buttonY, buttonWidth, buttonHeight);
         snooze5Button.Click += (_, _) => _snooze5();
 
         var dismissButton = CreateButton(
             "Erledigt",
-            Color.FromArgb(246, 249, 246),
-            Color.FromArgb(74, 102, 82),
-            Color.FromArgb(234, 243, 236),
-            Color.FromArgb(223, 236, 226));
+            KostalPalette.GrayLight,
+            KostalPalette.MutedText,
+            KostalPalette.BlueLight,
+            KostalPalette.BlueMedium);
         dismissButton.AccessibleName = "Termin-Erinnerung als erledigt markieren";
         dismissButton.SetBounds(horizontalMargin + (buttonWidth + gap) * 3, buttonY, buttonWidth, buttonHeight);
         dismissButton.Click += (_, _) => _dismiss();
@@ -202,7 +203,7 @@ internal sealed class ReminderOverlayForm : Form
             "Auf allen angeschlossenen Monitoren angezeigt.",
             8.5f,
             FontStyle.Regular,
-            Color.FromArgb(131, 148, 136),
+            KostalPalette.MutedText,
             new Rectangle(34, _contentPanel.Height - 36, _contentPanel.Width - 300, 18));
 
         var emergencyText = emergencyHotKeyAvailable
@@ -212,10 +213,10 @@ internal sealed class ReminderOverlayForm : Form
         {
             Text = emergencyText,
             Font = new Font("Segoe UI", 8f, FontStyle.Regular),
-            ForeColor = Color.FromArgb(102, 125, 108),
-            LinkColor = Color.FromArgb(102, 125, 108),
-            ActiveLinkColor = Color.FromArgb(45, 136, 78),
-            VisitedLinkColor = Color.FromArgb(102, 125, 108),
+            ForeColor = KostalPalette.MutedText,
+            LinkColor = KostalPalette.MutedText,
+            ActiveLinkColor = KostalPalette.BlueDark,
+            VisitedLinkColor = KostalPalette.MutedText,
             LinkBehavior = LinkBehavior.HoverUnderline,
             LinkArea = new LinkArea(0, "Notausstieg".Length),
             BackColor = Color.Transparent,
@@ -263,7 +264,7 @@ internal sealed class ReminderOverlayForm : Form
         var innerBounds = ClientRectangle;
         innerBounds.Inflate(-3, -3);
         using var innerPath = CreateRoundedPath(innerBounds, 34);
-        using var innerPen = new Pen(Color.FromArgb(65, 66, 129, 83), 1);
+        using var innerPen = new Pen(Color.FromArgb(65, 75, 115, 165), 1);
         e.Graphics.DrawPath(innerPen, innerPath);
     }
 
@@ -400,7 +401,7 @@ internal sealed class ReminderOverlayForm : Form
             bounds.Inflate(-1, -1);
             using var path = CreateRoundedPath(bounds, Math.Min(18, bounds.Height / 2));
             var fill = !Enabled
-                ? Color.FromArgb(226, 232, 227)
+                ? KostalPalette.GrayLight
                 : _pressed ? _pressedColor
                 : _hovered ? _hoverColor
                 : _baseColor;
@@ -410,12 +411,12 @@ internal sealed class ReminderOverlayForm : Form
                 e.Graphics.FillPath(brush, path);
             }
 
-            using (var pen = new Pen(Color.FromArgb(34, 78, 118, 88), 1))
+            using (var pen = new Pen(Color.FromArgb(34, 75, 115, 165), 1))
             {
                 e.Graphics.DrawPath(pen, path);
             }
 
-            var textColor = Enabled ? ForeColor : Color.FromArgb(145, 158, 148);
+            var textColor = Enabled ? ForeColor : KostalPalette.GrayDark;
             TextRenderer.DrawText(
                 e.Graphics,
                 Text,
@@ -430,7 +431,7 @@ internal sealed class ReminderOverlayForm : Form
 
             if (Focused && ShowFocusCues)
             {
-                using var focusPen = new Pen(Color.FromArgb(170, 45, 136, 78), 1)
+                using var focusPen = new Pen(Color.FromArgb(170, 75, 115, 165), 1)
                 {
                     DashStyle = DashStyle.Dot
                 };

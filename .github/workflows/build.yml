@@ -14,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "tests/**"
       - "*.sln"
       - "Directory.*"
       - "global.json"
@@ -23,6 +24,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "tests/**"
       - "*.sln"
       - "Directory.*"
       - "global.json"
@@ -50,6 +52,20 @@ jobs:
         run: dotnet restore OutlookTerminAssistent.sln
       - name: Build
         run: dotnet build OutlookTerminAssistent.sln --configuration Release --no-restore
+      - name: Run automated tests
+        run: dotnet test tests/OutlookTerminAssistent.Tests/OutlookTerminAssistent.Tests.csproj --configuration Release --no-build --no-restore
+
+      - name: Read application version
+        id: version
+        shell: pwsh
+        run: |
+          $project = Get-Content "src/OutlookTerminAssistent/OutlookTerminAssistent.csproj" -Raw
+          $match = [regex]::Match($project, '<Version>([^<]+)</Version>')
+          if (-not $match.Success -or $match.Groups[1].Value -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Could not read a valid application version from the project file."
+          }
+          "value=$($match.Groups[1].Value)" >> $env:GITHUB_OUTPUT
+
       - name: Publish portable self-contained single EXE
         run: dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false --output artifacts/publish
 
@@ -255,7 +271,7 @@ jobs:
       - name: Upload portable self-contained EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.9.0-win-x64-self-contained
+          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-self-contained
           path: artifacts/publish/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14
@@ -263,7 +279,7 @@ jobs:
       - name: Upload fast-start EXE
         uses: actions/upload-artifact@v4
         with:
-          name: OutlookTerminAssistent-v0.9.0-win-x64-fast-start-dotnet10
+          name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-fast-start-dotnet10
           path: artifacts/fast-start/OutlookTerminAssistent.exe
           if-no-files-found: error
           retention-days: 14

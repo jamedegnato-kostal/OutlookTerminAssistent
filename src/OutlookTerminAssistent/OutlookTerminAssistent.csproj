@@ -11,11 +11,11 @@
     <AssemblyName>OutlookTerminAssistent</AssemblyName>
     <ApplicationIcon>Assets\OutlookTerminAssistent.ico</ApplicationIcon>
     <RootNamespace>OutlookTerminAssistent</RootNamespace>
-    <Version>0.9.0</Version>
-    <Product>Outlook Termin Assistent – KOSTAL Edition</Product>
+    <Version>0.10.0</Version>
+    <Product>Outlook Termin Assistent</Product>
     <Company>Jeff Amedegnato</Company>
     <Authors>Jeff Amedegnato</Authors>
-    <Description>KOSTAL color edition of the Outlook meeting reminder for classic Microsoft Outlook on Windows.</Description>
+    <Description>Windows meeting reminder for classic Microsoft Outlook with a multi-monitor alarm overlay.</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
@@ -24,6 +24,9 @@
     <DebugType>embedded</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OutlookTerminAssistent.Tests" />
+  </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets/OutlookTerminAssistent.ico" />
     <None Remove="Assets/OutlookTerminAssistent.ico" />

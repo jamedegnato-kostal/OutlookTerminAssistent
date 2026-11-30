@@ -2,6 +2,29 @@
 
 Alle für Anwender relevanten Änderungen werden hier nach Version dokumentiert. Interne Refactorings und reine Repository-Wartung werden nur aufgenommen, wenn sie das Nutzungsverhalten beeinflussen.
 
+## 0.10.0 – 2026-11-30
+
+### Produktidentität
+- Produktname in EXE-Metadaten, Mutex, Hauptfenster, Tray-Menü und Erinnerungs-Overlay vereinheitlicht.
+- „KOSTAL Edition“ als Produktbezeichnung entfernt; die Anwendung bleibt eine eigenständige Entwicklung.
+- Farbressourcen und zentrale Palette neutral benannt; die abgestimmten Blau- und Grautöne bleiben unverändert.
+
+### Zuverlässigkeit
+- Erledigte Termininstanzen werden lokal gespeichert und nach einem Neustart weiter berücksichtigt.
+- Snooze-Zeitpunkte bleiben nach einem Neustart erhalten und sind an die konkrete Termininstanz gebunden.
+- Aktive Mehrmonitor-Overlays werden bei geänderter Monitoranordnung neu aufgebaut.
+- Outlook-Einzelfehler und Fehler beim Laden von Einstellungen werden lokal protokolliert.
+- Fehlerhaftes Einstellungs-JSON wird gesichert, statt stillschweigend überschrieben zu werden.
+- Unbehandelte UI-Ausnahmen werden protokolliert; die Anwendung setzt nach einem unbekannten Fehlerzustand nicht einfach fort.
+
+### Qualität und Build
+- Tests für Erinnerungszeit und Snooze-Verhalten ergänzt.
+- Die CI-Pipeline führt die Tests vor dem Publish aus.
+- Namen der Build-Artefakte werden aus der Projektversion abgeleitet.
+
+### Noch erforderlich
+- Praktische Tests mit klassischem Outlook, Serienterminen, Docking, mehreren Monitoren und DPI-Wechseln bleiben erforderlich.
+
 ## 0.9.0 – 2026-11-30
 
 ### Oberfläche und Bedienung
@@ -15,7 +38,7 @@ Alle für Anwender relevanten Änderungen werden hier nach Version dokumentiert.
 
 ### Repository
 - Projektbanner, README und Dokumentationsgestaltung überarbeitet.
-- Projektzuordnung klargestellt: eigenständige Entwicklung von Jeff Amedegnato für den Einsatz bei KOSTAL.
+- Projektzuordnung klargestellt: eigenständige Entwicklung von Jeff Amedegnato für den vorgesehenen Einsatz bei KOSTAL.
 
 ### Status
 - Die Farbgestaltung ist Bestandteil von main und wird mit v0.9.0 veröffentlicht.

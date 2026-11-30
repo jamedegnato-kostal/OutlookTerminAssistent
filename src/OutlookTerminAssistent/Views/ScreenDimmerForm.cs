@@ -17,7 +17,7 @@ internal sealed class ScreenDimmerForm : Form
         Bounds = screen.Bounds;
         ShowInTaskbar = false;
         TopMost = true;
-        BackColor = KostalPalette.Dimmer;
+        BackColor = BrandPalette.Dimmer;
         Opacity = 0.56;
         DoubleBuffered = true;
     }

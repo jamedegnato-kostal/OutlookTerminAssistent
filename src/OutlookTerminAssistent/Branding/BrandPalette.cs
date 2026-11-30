@@ -4,11 +4,11 @@ using MediaColor = System.Windows.Media.Color;
 namespace OutlookTerminAssistent.Branding;
 
 /// <summary>
-/// Central color tokens for the dedicated KOSTAL visual edition.
-/// The supplied KOSTAL HEX values remain unchanged; derived colors are only
+/// Central color tokens for the application-wide visual palette.
+/// The defined HEX values remain unchanged; derived colors are only
 /// used for interaction states and accessible text contrast.
 /// </summary>
-internal static class KostalPalette
+internal static class BrandPalette
 {
     public static readonly DrawingColor BlueDark = DrawingColor.FromArgb(75, 115, 165);
     public static readonly DrawingColor BlueMedium = DrawingColor.FromArgb(140, 175, 210);
@@ -20,7 +20,7 @@ internal static class KostalPalette
     public static readonly DrawingColor GrayMedium = DrawingColor.FromArgb(200, 205, 205);
     public static readonly DrawingColor GrayLight = DrawingColor.FromArgb(235, 237, 237);
 
-    // Dark neutral text is used on pale brand surfaces to preserve WCAG AA contrast.
+    // Dark neutral text is used on pale neutral surfaces to preserve WCAG AA contrast.
     public static readonly DrawingColor Text = DrawingColor.FromArgb(31, 42, 52);
     public static readonly DrawingColor MutedText = DrawingColor.FromArgb(80, 92, 102);
 

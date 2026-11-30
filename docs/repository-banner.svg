@@ -17,7 +17,7 @@
     <text x="100" y="236" fill="#FFFFFF" font-size="72" font-weight="750" letter-spacing="-2">Outlook Termin</text>
     <text x="100" y="318" fill="#FFFFFF" font-size="72" font-weight="750" letter-spacing="-2">Assistent</text>
     <text x="105" y="378" fill="#EBEDED" font-size="27">Wichtige Besprechungen. Im Blick. Zur richtigen Zeit.</text>
-    <text x="105" y="426" fill="#D2E3EB" font-size="20">Entwickelt von Jeff Amedegnato · für den Einsatz bei KOSTAL</text>
+    <text x="105" y="426" fill="#D2E3EB" font-size="20">Eigenständig entwickelt von Jeff Amedegnato · vorgesehen für KOSTAL</text>
     <rect x="105" y="466" width="116" height="5" rx="2.5" fill="#D2E3EB"/><rect x="230" y="466" width="54" height="5" rx="2.5" fill="#8CAFD2"/><rect x="293" y="466" width="26" height="5" rx="2.5" fill="#EBEDED"/>
   </g>
   <g transform="translate(1040 62)">

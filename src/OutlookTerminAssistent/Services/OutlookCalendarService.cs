@@ -211,12 +211,14 @@ internal sealed class OutlookCalendarService : IDisposable
                 }
                 catch (COMException ex) when (!OutlookComMessageFilter.IsTransient(ex))
                 {
-                    // Ignore a single non-transient item error, for example an item
-                    // that changed or disappeared while Outlook synchronized.
+                    // Outlook may remove or mutate an item during synchronization.
+                    // Skip only that item, but retain a local diagnostic without logging
+                    // subject, location, body, or meeting links.
+                    DiagnosticsLog.Write("CalendarItemSkipped", ex, $"Index={index}");
                 }
-                catch (InvalidCastException)
+                catch (InvalidCastException ex)
                 {
-                    // Ignore non-appointment items in the calendar collection.
+                    DiagnosticsLog.Write("CalendarNonAppointmentSkipped", ex, $"Index={index}");
                 }
                 finally
                 {
@@ -241,6 +243,13 @@ internal sealed class OutlookCalendarService : IDisposable
                 appointment = matchingItems.GetNext();
             }
 
+            if (index >= MaximumItemsToRead)
+            {
+                DiagnosticsLog.Write(
+                    "CalendarScanLimitReached",
+                    detail: $"MaximumItems={MaximumItemsToRead}; later matching entries may not be included.");
+            }
+
             var result = new List<Meeting>(2);
             if (nextCandidate is not null)
             {
@@ -260,12 +269,14 @@ internal sealed class OutlookCalendarService : IDisposable
         }
         catch (RuntimeBinderException ex)
         {
+            DiagnosticsLog.Write("OutlookDynamicCallFailed", ex, $"Stage={stage}");
             throw new InvalidOperationException(
                 $"Ein dynamischer Outlook-Aufruf ist fehlgeschlagen. Betroffener Schritt: {stage}. Details: {ex.Message}",
                 ex);
         }
         catch (COMException ex)
         {
+            DiagnosticsLog.Write("OutlookComCallFailed", ex, $"Stage={stage}");
             var code = $"0x{ex.HResult:X8}";
             var outlookRunning = IsOutlookProcessRunning();
             var message = ex.HResult switch

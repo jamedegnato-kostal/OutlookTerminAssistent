@@ -55,6 +55,13 @@ public partial class MainWindow : Window
     internal MainWindow(AppSettings settings)
     {
         _settings = settings;
+        foreach (var entryId in (settings.DismissedMeetingIds ?? []).TakeLast(256))
+        {
+            if (!string.IsNullOrWhiteSpace(entryId))
+            {
+                _dismissedMeetingIds.Add(entryId);
+            }
+        }
         _runInBackground = settings.RunInBackground;
         InitializeComponent();
         BackgroundModeButton.Content = _runInBackground
@@ -137,7 +144,7 @@ public partial class MainWindow : Window
         _trayIcon = new System.Windows.Forms.NotifyIcon
         {
             Icon = _trayIconImage,
-            Text = "Outlook Termin Assistent – KOSTAL Edition",
+            Text = "Outlook Termin Assistent",
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -153,7 +160,7 @@ public partial class MainWindow : Window
 
         _runInBackground = enabled;
         _settings.RunInBackground = enabled;
-        AppSettingsStore.Save(_settings);
+        SaveSettingsSafely("BackgroundMode");
 
         if (_backgroundMenuItem is not null && _backgroundMenuItem.Checked != enabled)
         {
@@ -196,7 +203,7 @@ public partial class MainWindow : Window
 
             System.Windows.MessageBox.Show(
                 $"Autostart konnte nicht eingerichtet werden:\n{ex.Message}",
-                "Outlook Termin Assistent – KOSTAL Edition",
+                "Outlook Termin Assistent",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
@@ -218,7 +225,7 @@ public partial class MainWindow : Window
         }
 
         _settings.ReminderLeadTimeSeconds = seconds;
-        AppSettingsStore.Save(_settings);
+        SaveSettingsSafely("ReminderLeadTime");
 
         if (_currentMeeting is not null && !_alarmActive)
         {
@@ -289,7 +296,7 @@ public partial class MainWindow : Window
         {
             _trayIcon.ShowBalloonTip(
                 5000,
-                "Outlook Termin Assistent – KOSTAL Edition",
+                "Outlook Termin Assistent",
                 message,
                 System.Windows.Forms.ToolTipIcon.Warning);
         }
@@ -426,7 +433,7 @@ public partial class MainWindow : Window
                 preferredOutlookItemId);
             _calendarErrorActive = false;
 
-            OutlookStatusDot.Fill = new SolidColorBrush(KostalPalette.BlueDarkMedia);
+            OutlookStatusDot.Fill = new SolidColorBrush(BrandPalette.BlueDarkMedia);
             OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
 
             var nextCandidate = upcoming.FirstOrDefault(meeting =>
@@ -450,13 +457,8 @@ public partial class MainWindow : Window
                         ? nextCandidate
                         : updated;
 
-                    if (selected.EntryId != _currentMeeting.EntryId ||
-                        selected.StartTime != _currentMeeting.StartTime)
-                    {
-                        _reminderAt = selected.StartTime - ReminderLeadTime;
-                    }
-
                     _currentMeeting = selected;
+                    ScheduleReminderForCurrentMeeting(selected, now);
                     FooterStatusText.Text = "Kalender erfolgreich aktualisiert.";
                     UpdateDashboard(now);
                     return;
@@ -476,7 +478,7 @@ public partial class MainWindow : Window
 
             if (_currentMeeting is not null)
             {
-                _reminderAt = _currentMeeting.StartTime - ReminderLeadTime;
+                ScheduleReminderForCurrentMeeting(_currentMeeting, now);
             }
 
             FooterStatusText.Text = _currentMeeting is null
@@ -486,6 +488,7 @@ public partial class MainWindow : Window
         }
         catch (InvalidOperationException ex)
         {
+            DiagnosticsLog.Write("CalendarConnectionFailed", ex);
             var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 153, 54));
@@ -501,6 +504,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            DiagnosticsLog.Write("CalendarPollFailed", ex);
             var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 71, 71));
@@ -553,7 +557,10 @@ public partial class MainWindow : Window
 
         SetEmergencyHotKeyEnabled(false);
         _alarmActive = false;
-        _reminderAt = DateTime.Now.Add(delay);
+        _settings.SnoozedMeetingEntryId = _currentMeeting.EntryId;
+        _settings.SnoozedUntilLocal = DateTime.Now.Add(delay);
+        _reminderAt = _settings.SnoozedUntilLocal.Value;
+        SaveSettingsSafely("Snooze");
         _overlays.CloseAll();
         _nextCalendarPoll = DateTime.Now.AddSeconds(5);
         FooterStatusText.Text = $"Erinnerung um {delay.TotalMinutes:0} Minute(n) verschoben.";
@@ -571,6 +578,7 @@ public partial class MainWindow : Window
         if (_currentMeeting is not null)
         {
             _dismissedMeetingIds.Add(_currentMeeting.EntryId);
+            PersistDismissedMeeting(_currentMeeting.EntryId);
         }
 
         _alarmActive = false;
@@ -585,6 +593,63 @@ public partial class MainWindow : Window
         }
     }
 
+    private void PersistDismissedMeeting(string entryId)
+    {
+        _settings.DismissedMeetingIds = _dismissedMeetingIds.TakeLast(256).ToList();
+        ClearPersistedSnooze(entryId);
+        SaveSettingsSafely("DismissedMeeting");
+    }
+
+    private void ClearPersistedSnooze(string entryId)
+    {
+        if (!string.Equals(_settings.SnoozedMeetingEntryId, entryId, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _settings.SnoozedMeetingEntryId = null;
+        _settings.SnoozedUntilLocal = null;
+    }
+
+    private void ScheduleReminderForCurrentMeeting(Meeting meeting, DateTime now)
+    {
+        _reminderAt = ReminderSchedule.GetReminderAt(
+            meeting.StartTime,
+            ReminderLeadTime,
+            meeting.EntryId,
+            _settings.SnoozedMeetingEntryId,
+            _settings.SnoozedUntilLocal,
+            now);
+
+        var hasPersistedSnooze =
+            !string.IsNullOrWhiteSpace(_settings.SnoozedMeetingEntryId) ||
+            _settings.SnoozedUntilLocal is not null;
+        var snoozeExpired = _settings.SnoozedUntilLocal is null ||
+                            _settings.SnoozedUntilLocal.Value <= now;
+
+        // Keep a snooze for its original appointment even when an earlier
+        // appointment temporarily becomes the selected calendar candidate.
+        if (hasPersistedSnooze && snoozeExpired)
+        {
+            _settings.SnoozedMeetingEntryId = null;
+            _settings.SnoozedUntilLocal = null;
+            SaveSettingsSafely("ClearExpiredSnooze");
+        }
+    }
+
+    private void SaveSettingsSafely(string operation)
+    {
+        try
+        {
+            AppSettingsStore.Save(_settings);
+        }
+        catch (Exception ex)
+        {
+            DiagnosticsLog.Write("SettingsSaveFailed", ex, $"Operation={operation}");
+            FooterStatusText.Text = "Einstellungen konnten nicht gespeichert werden. Details stehen im Diagnoseprotokoll.";
+        }
+    }
+
     private void EmergencyExit()
     {
         SetEmergencyHotKeyEnabled(false);
@@ -592,6 +657,7 @@ public partial class MainWindow : Window
         if (_currentMeeting is not null)
         {
             _dismissedMeetingIds.Add(_currentMeeting.EntryId);
+            PersistDismissedMeeting(_currentMeeting.EntryId);
         }
 
         _alarmActive = false;
@@ -621,6 +687,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            DiagnosticsLog.Write("MeetingLinkOpenFailed", ex);
             FooterStatusText.Text = $"Meeting-Link konnte nicht geöffnet werden: {ex.Message}";
         }
     }
@@ -737,7 +804,7 @@ public partial class MainWindow : Window
         }
 
         _timer.Stop();
-        _overlays.CloseAll();
+        _overlays.Dispose();
 
         SetEmergencyHotKeyEnabled(false);
         _source?.RemoveHook(WindowMessageHook);

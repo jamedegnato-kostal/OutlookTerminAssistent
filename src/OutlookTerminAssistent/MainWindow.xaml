@@ -276,7 +276,7 @@
                                            Margin="0,3,0,0"/>
                             </StackPanel>
                             <TextBlock Grid.Column="1"
-                                       Text="STRG + SHIFT + F12  ·  NOTAUSSTIEG"
+                                       Text="STRG + SHIFT + T  ·  NOTAUSSTIEG"
                                        FontSize="9" FontWeight="SemiBold"
                                        Foreground="#718879"
                                        VerticalAlignment="Center"/>

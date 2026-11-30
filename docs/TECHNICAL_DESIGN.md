@@ -9,9 +9,7 @@
 - Ziel: Windows 10/11 x64 und klassisches Outlook für Windows
 - Nicht unterstützt: neues Outlook für Windows und Outlook im Browser
 
-Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil.
-Sie bindet sich an die in der Windows Running Object Table registrierte Instanz
-von `Outlook.Application`.
+Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. Sie bindet sich an die in der Windows Running Object Table registrierte Instanz von `Outlook.Application`.
 
 ## Architektur
 
@@ -22,6 +20,7 @@ von `Outlook.Application`.
 - Ein langlebiger STA-Dispatcher mit Windows-Nachrichtenpumpe serialisiert sämtliche Outlook Object Model-Aufrufe.
 - Das Hauptfenster verwendet einen DispatcherTimer mit einem Sekundentakt für Countdown und Alarmplanung.
 - Im versteckten Tray-Modus werden keine unsichtbaren Dashboard-Texte sekündlich neu geschrieben; Kalender-Polling und Alarmplanung laufen weiter.
+- Eine lokale Mutex-Sperre mit dem Namen `Local\\OutlookTerminAssistent` verhindert doppelte Anwendungsinstanzen.
 
 ### OutlookCalendarService
 
@@ -35,7 +34,8 @@ von `Outlook.Application`.
 - Begrenzt die Traversierung auf maximal 200 Einträge pro Scan.
 - Materialisiert nur den frühesten nicht erledigten Termin und – sofern ein anderer Termin bereits überwacht wird – eine aktualisierte Kopie dieses Termins.
 - Der potenziell große Outlook-Terminkörper (`Body`) und der darin erkannte Beitrittslink werden nur für diese maximal zwei Termine gelesen.
-- Einzelne nicht mehr verfügbare bzw. nicht konvertierbare Kalendereinträge werden übersprungen; kritische COM-Fehler werden mit Schritt und HRESULT weitergegeben.
+- Einzelne nicht mehr verfügbare oder nicht konvertierbare Kalendereinträge werden übersprungen und ohne Betreff, Ort, Body oder Meeting-Link lokal protokolliert.
+- Das Erreichen des 200-Einträge-Limits wird protokolliert, weil spätere Termine in einem stark belegten Kalender sonst außerhalb des Scans liegen können.
 - COM-Referenzen werden explizit freigegeben.
 - Kalender-Polling erfolgt alle 15 Sekunden; parallele Scans werden verhindert.
 
@@ -45,6 +45,7 @@ von `Outlook.Application`.
 - Aufrufe werden alle 250 ms bis maximal 15 Sekunden erneut versucht.
 - Alle COM-Aufrufe bleiben auf demselben STA-Thread; es wird kein neuer COM-Thread pro Poll erzeugt.
 - Der Message Filter wird nach dem Kalenderaufruf zurückgesetzt.
+- Kritische COM-Fehler werden mit betroffenem Schritt und HRESULT angezeigt und lokal protokolliert.
 - Diese Architektur ersetzt keine Tests gegen echte Outlook-Profile und produktive Microsoft-365-Synchronisierung.
 
 ### MeetingLinkExtractor
@@ -53,15 +54,16 @@ von `Outlook.Application`.
 - Es findet kein automatischer Meeting-Beitritt statt.
 - Ein gefundener Link wird nur nach bewusstem Klick auf „Meeting beitreten“ geöffnet.
 
-### Alarmplanung
+### Alarmplanung und persistenter Zustand
 
 - Konfigurierbare Vorlaufzeit: 1, 2, 5, 10, 15 oder 30 Minuten.
 - Alarmton wird während des aktiven Alarms alle fünf Sekunden wiederholt.
 - Die Anwendung fordert den Vordergrund während des Alarms alle zwei Sekunden erneut an.
 - Snooze: eine oder fünf Minuten.
-- Ein erledigter Termin wird während der laufenden Anwendung über eine In-Memory-ID-Menge unterdrückt.
+- Erledigte Termininstanzen werden lokal in den Benutzereinstellungen gespeichert. Die Liste ist auf 256 Einträge begrenzt.
 - Wiederkehrende Vorkommen werden anhand von Outlook-Element-ID und Startzeit getrennt.
-- Die Liste erledigter Termine wird derzeit nicht über einen Prozessneustart hinweg gespeichert.
+- Ein Snooze speichert die zugehörige Termininstanz und den lokalen Zeitpunkt. Beim Neustart wird der Zeitpunkt nur auf diese Termininstanz angewendet.
+- Die Erinnerungszeit-Berechnung liegt in einer separaten, automatisiert getesteten Klasse.
 - Überlappende Besprechungen und mehrere gestaffelte Erinnerungen pro Termin sind noch nicht vollständig umgesetzt.
 
 ### MultiMonitorOverlayService
@@ -70,6 +72,7 @@ von `Outlook.Application`.
 - Die Fenster werden als Topmost angezeigt und fangen normale Mausinteraktionen auf den abgedeckten Monitoren ab.
 - Die Fokusanforderung wird für die Monitore koordiniert.
 - Bei blockierter Windows-Fokusübernahme laufen Alarmton und erneute Aktivierungsversuche weiter.
+- Änderungen an der Windows-Monitoranordnung werden über `SystemEvents.DisplaySettingsChanged` erkannt. Aktive Dimmer und Erinnerungsfenster werden auf dem WPF-UI-Thread mit der neuen Monitorliste neu aufgebaut.
 - UAC Secure Desktop, Strg+Alt+Entf, Task-Manager und geschützte Systemoberflächen werden nicht nachgebildet oder umgangen.
 
 ### FocusManager und Notausstieg
@@ -80,7 +83,7 @@ von `Outlook.Application`.
 - Ist die Tastenkombination belegt, bleibt der anklickbare Notausstieg im Alarmfenster verfügbar.
 - Es werden keine globalen Low-Level-Tastatur- oder Maushooks installiert.
 
-## Einstellungen und Hintergrundbetrieb
+## Einstellungen, Diagnose und Hintergrundbetrieb
 
 Die Benutzereinstellungen liegen lokal unter:
 
@@ -90,66 +93,39 @@ Gespeichert werden:
 - `RunInBackground`
 - `StartWithWindows`
 - `ReminderLeadTimeSeconds`
+- `DismissedMeetingIds` (maximal 256 IDs)
+- `SnoozedMeetingEntryId`
+- `SnoozedUntilLocal`
 
-Der optionale Windows-Autostart verwendet den benutzerbezogenen Registry-Pfad
-`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` und benötigt keine Administratorrechte.
+Der optionale Windows-Autostart verwendet den benutzerbezogenen Registry-Pfad `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` und benötigt keine Administratorrechte.
 
-Die KOSTAL-Ausgabe schreibt die Einstellungen zunächst in eine temporäre
-Datei im selben Verzeichnis und ersetzt anschließend die Zieldatei. Damit wird
-ein teilweise geschriebener JSON-Zustand bei einem Prozessabbruch vermieden.
-Ein versioniertes Konfigurationsschema und automatische Migrationen sind noch
-offen.
+Die Einstellungen werden zunächst in eine temporäre Datei im selben Verzeichnis geschrieben, auf den Datenträger geleert und anschließend atomar ersetzt. Fehlerhaftes JSON wird vor dem Rückfall auf Standardwerte unter einem zeitgestempelten Dateinamen gesichert. Eine versionierte Konfigurationsmigration ist noch offen.
 
-Die App verwendet eine lokale Mutex-Sperre
-`Local\\OutlookTerminAssistent.KostalEdition`. Ein zweiter Start zeigt einen
-Hinweis an und beendet den zusätzlichen Prozess, damit keine doppelten
-Countdown- und Alarmprozesse entstehen.
+Das Diagnoseprotokoll liegt unter `%LOCALAPPDATA%\\OutlookTerminAssistent\\logs\\application.log`. Es speichert Kategorien, Zeitstempel, Exception-Typen und HRESULT-Werte. Kalenderinhalte wie Betreff, Ort, Body und Meeting-URLs gehören nicht in dieses Protokoll. Die Logdatei ist auf 512 KB begrenzt; eine vorherige Datei wird als `.1` aufbewahrt.
 
-## KOSTAL-Edition – visuelles System in main
+## Visuelles Erscheinungsbild
 
-Die KOSTAL-Farbgestaltung und das eigenständige Kalender-Symbol wurden in PR
-#23 geprüft und am 30. November 2026 nach `main` gemergt. Die vor dem Branding
-veröffentlichte Release-Version `v0.8.0` bleibt unverändert und enthält diese
-visuellen Änderungen nicht.
+Die Anwendung verwendet eine zentrale Klasse `BrandPalette` mit den abgestimmten Blau- und Grauwerten. Die Originalfarben bleiben unverändert; abgeleitete Farben werden nur für Interaktionszustände und lesbare Textkontraste eingesetzt. Das Produkt selbst bleibt eine eigenständige Entwicklung von Jeff Amedegnato, vorgesehen für den Einsatz bei KOSTAL. Eine offizielle KOSTAL-Veröffentlichung oder -Freigabe wird nicht behauptet.
 
-| Farbe | HEX | Verwendung |
-|---|---:|---|
-| KOSTAL-Blau dunkel | `#4B73A5` | Primäre Aktion, Countdown, Branding |
-| KOSTAL-Blau mittel | `#8CAFD2` | Sekundärflächen und Akzente |
-| Hellblau | `#D2E3EB` | Karten-/Timerflächen |
-| Schwarz | `#000000` | Marken-Neutralfarbe |
-| Grau dunkel | `#828787` | Zurückhaltende/disabled Elemente |
-| Grau mittel | `#C8CDCD` | Rahmen und Trennlinien |
-| Grau hell | `#EBEDED` | App-Hintergrund |
-
-Für kleine Texte werden kontraststarke neutrale Textfarben verwendet:
-`#1F2A34` und `#505C66`. Weißer Text auf KOSTAL-Blau dunkel erreicht
-4,89:1 Kontrast. Die Farb- und Kontrastregeln sind in
-[KOSTAL_BRAND.md](KOSTAL_BRAND.md) dokumentiert.
-
-Das App-Symbol ist ein eigenständiges Kalender-Symbol in dieser Farbpalette;
-es verwendet kein offizielles KOSTAL-Unternehmenslogo und stellt keine
-offizielle Freigabe oder Unterstützung durch KOSTAL dar.
+Die Farb- und Kontrastregeln stehen in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md). Das App-Symbol ist ein eigenständiges Kalender-Symbol und kein offizielles Unternehmenslogo.
 
 ## Build und Verteilung
 
 - Windows x64, Single-File-Publish.
 - Fast-Start-Ausgabe benötigt die .NET 10 Desktop Runtime x64.
 - Self-contained-Ausgabe enthält die .NET-Laufzeit.
-- CI baut beide Varianten, signiert sie und prüft die Authenticode-Signaturen.
+- CI baut beide Varianten, führt automatisierte Tests aus, signiert sie und prüft die Authenticode-Signaturen.
 - Ohne öffentlich vertrauenswürdiges Zertifikat kann Windows weiterhin „Unbekannter Herausgeber“ bzw. eine SmartScreen-Warnung anzeigen.
-- Der Release `v0.8.0` bleibt der vorherige Stand ohne KOSTAL-Branding. Ein neuer KOSTAL-Release erfordert noch praktische Tests mit klassischem Outlook, mehreren Monitoren und DPI-Skalierung.
+- Das Release wird nach einem erfolgreichen Build auf `main` aus dem zugehörigen Workflow-Artefakt und den passenden Release Notes erzeugt.
 
 ## Bekannte Einschränkungen und nächste technische Schritte
 
-1. Es gibt noch keinen automatisierten Test-Lauf für Outlook-Serientermine, Terminänderungen, Sommerzeit und Dismissal-Verhalten.
+1. Die automatisierten Tests decken bislang nur die deterministische Erinnerungszeit- und Snooze-Berechnung ab.
 2. Der COM-Zugriff ist an den Standardkalender gebunden; zusätzliche Konten und freigegebene Kalender sind offen.
-3. Mehrere gleichzeitig beginnende Termine und mehrere Erinnerungsstufen sind offen.
-4. Eine Dismissal-Liste geht beim Beenden der Anwendung verloren.
-5. Die Einstellungsdatei hat noch keine Schema-Version oder Migration; fehlerhaftes JSON führt derzeit zum Rückfall auf Standardwerte.
+3. Neue, geänderte, abgesagte und gelöschte Termine sowie Serienausnahmen müssen gegen echte Outlook-Profile getestet werden.
+4. Überlappende Besprechungen und mehrere Erinnerungsstufen sind offen.
+5. Die Einstellungsdatei hat noch keine Schema-Version oder Migration.
 6. Standby/Wiederaufnahme, Uhrzeitänderung und lange Synchronisationsunterbrechungen benötigen Tests auf Zielgeräten.
 7. Monitorwechsel, unterschiedliche DPI-Skalierung und Fokusverhalten müssen auf realer Windows-Hardware geprüft werden.
 
-Ein erfolgreicher CI-Build belegt Kompilierung, Publish und Signaturprüfung. Er
-belegt ausdrücklich keinen erfolgreichen Outlook-COM-Laufzeittest auf einem
-bestimmten Benutzer-PC.
+Ein erfolgreicher CI-Build belegt Kompilierung, Publish und automatisierte Tests. Er belegt ausdrücklich keinen erfolgreichen Outlook-COM-Laufzeittest auf einem bestimmten Benutzer-PC.

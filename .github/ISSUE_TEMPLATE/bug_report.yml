@@ -1,0 +1,68 @@
+name: Fehler melden
+description: Einen reproduzierbaren Fehler im Outlook Termin Assistent melden
+title: "[Fehler]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte keine Kalenderinhalte, Teilnehmernamen, Meeting-Links, E-Mail-Adressen oder anderen vertraulichen Outlook-Daten einfügen. Fehlermeldungen vor dem Absenden entsprechend bereinigen.
+  - type: input
+    id: version
+    attributes:
+      label: App-Version
+      description: Zum Beispiel 0.7.0
+      placeholder: 0.7.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows-Version
+      description: Windows 10/11 und möglichst Build-Nummer
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: outlook
+    attributes:
+      label: Outlook-Version
+      options:
+        - Klassisches Outlook für Windows
+        - Neues Outlook für Windows
+        - Outlook im Browser
+        - Unbekannt
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+      placeholder: Was sollte passieren?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Tatsächliches Verhalten
+      description: Vollständige Fehlermeldung inklusive HRESULT, aber ohne persönliche oder vertrauliche Daten.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Schritte zur Reproduktion
+      placeholder: |
+        1. Outlook starten
+        2. Assistent öffnen
+        3. ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vor dem Absenden
+      options:
+        - label: Ich habe geprüft, dass keine Kalenderdaten, Meeting-URLs, Tokens oder persönlichen Daten enthalten sind.
+          required: true
+        - label: Ich habe die Schritte zur Reproduktion so genau wie möglich beschrieben.
+          required: true

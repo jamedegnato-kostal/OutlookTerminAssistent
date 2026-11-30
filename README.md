@@ -113,6 +113,9 @@ Weitere Hinweise: [Hintergrundbetrieb & Performance](docs/PERFORMANCE_AND_BACKGR
 - [Roadmap](docs/ROADMAP.md)
 - [Performance & Hintergrundbetrieb](docs/PERFORMANCE_AND_BACKGROUND_MODE.md)
 - [Release-Signierung](docs/RELEASE_SIGNING.md)
+- [Änderungsprotokoll](CHANGELOG.md)
+- [Support & Fehlerbehebung](SUPPORT.md)
+- [Sicherheitsrichtlinie](SECURITY.md)
 - [Mitwirken](CONTRIBUTING.md)
 - [Hinweise & Herkunft](NOTICE.md)
 

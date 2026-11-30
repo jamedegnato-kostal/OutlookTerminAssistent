@@ -1,0 +1,32 @@
+name: Funktionswunsch
+description: Eine Verbesserung oder neue Funktion vorschlagen
+title: "[Idee]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+      description: Beschreibe den konkreten Arbeitsablauf oder die Einschränkung.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Gewünschte Lösung
+      description: Wie sollte sich der Assistent aus deiner Sicht verhalten?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen oder zusätzliche Hinweise
+      description: Optional – andere Ansätze, Screenshots ohne persönliche Daten oder Randbedingungen.
+    validations:
+      required: false
+  - type: checkboxes
+    id: compatibility
+    attributes:
+      label: Kompatibilität
+      options:
+        - label: Der Vorschlag bezieht sich auf das klassische Outlook für Windows oder auf die allgemeine Windows-Oberfläche.
+          required: false

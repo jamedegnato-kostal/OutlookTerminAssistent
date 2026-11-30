@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Hilfe zu Installation und Bedienung
+    url: https://github.com/jamedegnato-kostal/OutlookTerminAssistent/blob/main/SUPPORT.md
+    about: Bitte zuerst die Support-Hinweise und die Fehlerbehebung lesen.
+  - name: Projektdokumentation
+    url: https://github.com/jamedegnato-kostal/OutlookTerminAssistent#dokumentation
+    about: Technisches Design, Roadmap und weitere Projektdokumente.

@@ -12,18 +12,18 @@
         <SolidColorBrush x:Key="BrandGrayLightBrush" Color="#EBEDED"/>
         <SolidColorBrush x:Key="BrandBlackBrush" Color="#000000"/>
 
-        <!-- Accessible semantic text colors on the light light surfaces. -->
+        <!-- Accessible semantic text colors on light neutral surfaces. -->
         <SolidColorBrush x:Key="BrandTextBrush" Color="#1F2A34"/>
         <SolidColorBrush x:Key="BrandMutedTextBrush" Color="#505C66"/>
         <SolidColorBrush x:Key="BrandSurfaceBrush" Color="#FFFFFF"/>
 
-        <!-- Interaction states are derived from the supplied core palette. -->
+        <!-- Interaction states are derived from the defined core palette. -->
         <SolidColorBrush x:Key="BrandBlueHoverBrush" Color="#3F6593"/>
         <SolidColorBrush x:Key="BrandBluePressedBrush" Color="#355780"/>
         <SolidColorBrush x:Key="BrandBlueLightHoverBrush" Color="#C0D7E8"/>
         <SolidColorBrush x:Key="BrandBlueLightPressedBrush" Color="#8CAFD2"/>
 
-        <!-- Compatibility aliases for existing control resources. -->
+        <!-- Compatibility aliases retained for existing controls. -->
         <SolidColorBrush x:Key="AccentBrush" Color="#4B73A5"/>
         <SolidColorBrush x:Key="TextBrush" Color="#1F2A34"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#505C66"/>

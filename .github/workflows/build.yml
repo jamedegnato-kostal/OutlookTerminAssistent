@@ -90,14 +90,17 @@ jobs:
               $signArgs = @(
                 "sign",
                 "/fd", "SHA256",
-                "/tr", "http://timestamp.digicert.com",
-                "/td", "SHA256",
                 "/d", "Outlook Termin Assistent",
                 "/du", "https://github.com/jamedegnato-kostal/OutlookTerminAssistent"
               )
 
               if ($usingRepositoryCertificate) {
-                $signArgs += @("/f", $certificatePath)
+                # A CA-issued certificate receives a trusted RFC 3161 timestamp.
+                $signArgs += @(
+                  "/tr", "http://timestamp.digicert.com",
+                  "/td", "SHA256",
+                  "/f", $certificatePath
+                )
                 if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGNING_CERTIFICATE_PASSWORD)) {
                   $signArgs += @("/p", $env:CODE_SIGNING_CERTIFICATE_PASSWORD)
                 }

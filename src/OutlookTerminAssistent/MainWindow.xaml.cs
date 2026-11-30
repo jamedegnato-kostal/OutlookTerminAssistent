@@ -395,5 +395,6 @@ public partial class MainWindow : Window
 
         SetEmergencyHotKeyEnabled(false);
         _source?.RemoveHook(WindowMessageHook);
+        _calendar.Dispose();
     }
 }

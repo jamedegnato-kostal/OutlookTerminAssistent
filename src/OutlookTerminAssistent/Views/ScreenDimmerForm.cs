@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using OutlookTerminAssistent.Branding;
 
 namespace OutlookTerminAssistent.Views;
 
@@ -16,7 +17,7 @@ internal sealed class ScreenDimmerForm : Form
         Bounds = screen.Bounds;
         ShowInTaskbar = false;
         TopMost = true;
-        BackColor = Color.FromArgb(13, 30, 21);
+        BackColor = KostalPalette.Dimmer;
         Opacity = 0.56;
         DoubleBuffered = true;
     }

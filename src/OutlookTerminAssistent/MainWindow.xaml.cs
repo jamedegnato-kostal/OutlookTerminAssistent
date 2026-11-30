@@ -55,15 +55,44 @@ public partial class MainWindow : Window
         _source = HwndSource.FromHwnd(_windowHandle);
         _source?.AddHook(WindowMessageHook);
 
-        _hotKeyRegistered = NativeMethods.RegisterHotKey(
-            _windowHandle,
-            NativeMethods.EmergencyHotKeyId,
-            NativeMethods.ModControl | NativeMethods.ModShift | NativeMethods.ModNoRepeat,
-            NativeMethods.VkF12);
+        FooterStatusText.Text =
+            "Notausstieg: Strg + Shift + T (nur während eines Alarms aktiv)";
+    }
 
-        FooterStatusText.Text = _hotKeyRegistered
-            ? "Notausstieg bereit: Strg + Shift + F12"
-            : "Notfall-Tastenkombination konnte nicht registriert werden.";
+    private void SetEmergencyHotKeyEnabled(bool enabled)
+    {
+        if (_windowHandle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        if (enabled)
+        {
+            if (_hotKeyRegistered)
+            {
+                return;
+            }
+
+            _hotKeyRegistered = NativeMethods.RegisterHotKey(
+                _windowHandle,
+                NativeMethods.EmergencyHotKeyId,
+                NativeMethods.ModControl | NativeMethods.ModShift | NativeMethods.ModNoRepeat,
+                NativeMethods.VkT);
+
+            if (!_hotKeyRegistered)
+            {
+                FooterStatusText.Text =
+                    "Strg + Shift + T ist belegt; der Notausstieg bleibt über den kleinen Textlink erreichbar.";
+            }
+
+            return;
+        }
+
+        if (_hotKeyRegistered)
+        {
+            NativeMethods.UnregisterHotKey(_windowHandle, NativeMethods.EmergencyHotKeyId);
+            _hotKeyRegistered = false;
+        }
     }
 
     private IntPtr WindowMessageHook(
@@ -221,6 +250,7 @@ public partial class MainWindow : Window
         _alarmActive = true;
         _nextAlarmAt = DateTime.MinValue;
         _nextFocusAttemptAt = DateTime.MinValue;
+        SetEmergencyHotKeyEnabled(true);
 
         _overlays.Show(
             meeting,
@@ -241,6 +271,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        SetEmergencyHotKeyEnabled(false);
         _alarmActive = false;
         _reminderAt = DateTime.Now.Add(delay);
         _overlays.CloseAll();
@@ -251,6 +282,8 @@ public partial class MainWindow : Window
 
     private void DismissMeeting()
     {
+        SetEmergencyHotKeyEnabled(false);
+
         if (_currentMeeting is not null)
         {
             _dismissedMeetingIds.Add(_currentMeeting.EntryId);
@@ -266,6 +299,8 @@ public partial class MainWindow : Window
 
     private void EmergencyExit()
     {
+        SetEmergencyHotKeyEnabled(false);
+
         if (_currentMeeting is not null)
         {
             _dismissedMeetingIds.Add(_currentMeeting.EntryId);
@@ -354,11 +389,7 @@ public partial class MainWindow : Window
         _timer.Stop();
         _overlays.CloseAll();
 
-        if (_hotKeyRegistered && _windowHandle != IntPtr.Zero)
-        {
-            NativeMethods.UnregisterHotKey(_windowHandle, NativeMethods.EmergencyHotKeyId);
-        }
-
+        SetEmergencyHotKeyEnabled(false);
         _source?.RemoveHook(WindowMessageHook);
     }
 }

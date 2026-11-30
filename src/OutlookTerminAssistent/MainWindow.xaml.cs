@@ -422,6 +422,7 @@ public partial class MainWindow : Window
         }
         catch (InvalidOperationException ex)
         {
+            var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 153, 54));
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
@@ -429,10 +430,14 @@ public partial class MainWindow : Window
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
             CountdownText.Text = "Warte auf Kalenderverbindung …";
             FooterStatusText.Text = "Outlook prüfen und anschließend erneut aktualisieren.";
-            NotifyBackgroundError("Kalenderzugriff nicht möglich. Outlook-Verbindung prüfen.");
+            if (notifyBackground)
+            {
+                NotifyBackgroundError("Kalenderzugriff nicht möglich. Outlook-Verbindung prüfen.");
+            }
         }
         catch (Exception ex)
         {
+            var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 71, 71));
             OutlookStatusText.Text = "Kalenderfehler";
@@ -440,7 +445,10 @@ public partial class MainWindow : Window
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
             CountdownText.Text = "Fehlerdetails siehe links";
             FooterStatusText.Text = $"Fehler: {ex.GetType().Name} · HRESULT 0x{ex.HResult:X8}";
-            NotifyBackgroundError("Unerwarteter Kalenderfehler. Details über das Tray-Menü anzeigen.");
+            if (notifyBackground)
+            {
+                NotifyBackgroundError("Unerwarteter Kalenderfehler. Details über das Tray-Menü anzeigen.");
+            }
         }
         finally
         {

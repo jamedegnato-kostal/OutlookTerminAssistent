@@ -15,6 +15,7 @@ internal static class KostalPalette
     public static readonly DrawingColor BlueLight = DrawingColor.FromArgb(210, 227, 235);
 
     public static readonly DrawingColor Black = DrawingColor.FromArgb(0, 0, 0);
+    public static readonly DrawingColor Surface = DrawingColor.FromArgb(255, 255, 255);
     public static readonly DrawingColor GrayDark = DrawingColor.FromArgb(130, 135, 135);
     public static readonly DrawingColor GrayMedium = DrawingColor.FromArgb(200, 205, 205);
     public static readonly DrawingColor GrayLight = DrawingColor.FromArgb(235, 237, 237);

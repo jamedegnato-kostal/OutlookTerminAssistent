@@ -2,7 +2,7 @@
 
 ## Schnellstart
 
-Version 0.5 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruktor:
+Version 0.6 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruktor:
 
 - Das WPF-Hauptfenster wird zuerst erstellt und angezeigt.
 - Der langlebige Outlook-STA-Dispatcher wird erst beim ersten Kalenderabruf über einen Hintergrundtask initialisiert.
@@ -10,7 +10,11 @@ Version 0.5 nimmt die Outlook-Initialisierung aus dem synchronen Fensterkonstruk
 - Die Outlook-STA-Thread-Erzeugung blockiert nicht mehr den synchronen WPF-Fensterkonstruktor.
 - Das Standard-Publish bleibt eine einzelne, selbstenthaltende EXE ohne ReadyToRun.
 
-ReadyToRun wurde im CI testweise aktiviert. Die unkomprimierte EXE-Datei maß dabei rund 190,9 MB gegenüber rund 173,1 MB ohne ReadyToRun (+17,8 MB). Die komprimierten GitHub-Artefakte lagen bei rund 77,1 MB bzw. 71,2 MB. Ohne belastbare Messung auf dem Zielgerät ist dieser Mehrumfang nicht Teil des Standardbuilds: eine größere Datei kann Ladezeit und Virenscanner-Prüfung verlängern und den möglichen JIT-Vorteil teilweise aufheben. Die Single-EXE-Konfiguration bleibt bestehen; native Laufzeitbestandteile dürfen beim ersten Start weiterhin nach `%TEMP%\.net` entpackt werden.
+Die bisherige portable Einzel-EXE verwendet `IncludeNativeLibrariesForSelfExtract=true`. Dadurch werden native .NET-Laufzeitbibliotheken aus dem Bundle nach `%TEMP%\\.net` extrahiert, bevor der verwaltete App-Code und damit auch das WPF-Fenster starten kann. Deshalb reichte das verzögerte Initialisieren des Outlook-STA-Threads allein nicht aus, um den sichtbaren Prozessstart deutlich zu beschleunigen.
+
+Version 0.6 veröffentlicht zusätzlich eine Framework-dependent Fast-Start-EXE. Sie bündelt weiterhin die App in einer einzelnen EXE, nutzt aber die auf Windows installierte .NET 10 Desktop Runtime und enthält die native Laufzeit nicht selbst. Dadurch entfällt das Bundle-Entpacken der nativen .NET-Runtime beim App-Start. Voraussetzung ist die einmalige Installation der .NET 10 Desktop Runtime x64. Die vollständig selbstenthaltende EXE bleibt als portable Alternative erhalten.
+
+ReadyToRun wurde im CI testweise aktiviert. Die unkomprimierte EXE-Datei maß dabei rund 190,9 MB gegenüber rund 173,1 MB ohne ReadyToRun (+17,8 MB). Die komprimierten GitHub-Artefakte lagen bei rund 77,1 MB bzw. 71,2 MB. Ohne belastbare Messung auf dem Zielgerät ist ReadyToRun nicht Teil des Standardbuilds. Die Single-EXE-Konfiguration bleibt bestehen; native Laufzeitbestandteile dürfen beim ersten Start weiterhin nach `%TEMP%\.net` entpackt werden.
 
 ## Hintergrundmodus
 
@@ -23,7 +27,7 @@ Das Kontextmenü des Infobereich-Symbols bietet:
 - **Mit Windows starten**: Eintrag unter `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` setzen oder entfernen. Wird diese Option aktiviert, wird der Hintergrundmodus ebenfalls eingeschaltet.
 - **Beenden**: Prozess vollständig schließen.
 
-Ist der Hintergrundmodus aktiv, wird das Dashboard beim Start ohne sichtbares Fenster aufgebaut. 60 Sekunden vor dem nächsten Termin zeigt der Assistent das Dashboard und startet die bestehenden Mehrmonitor-Erinnerungsfenster. Nach Snooze, Erledigt oder Notausstieg kehrt die App in den Infobereich zurück.
+Ist der Hintergrundmodus aktiv, wird das Dashboard beim Start ohne sichtbares Fenster aufgebaut. Zur vom Benutzer ausgewählten Vorlaufzeit (1, 2, 5, 10, 15 oder 30 Minuten) zeigt der Assistent das Dashboard und startet die bestehenden Mehrmonitor-Erinnerungsfenster. Nach Snooze, Erledigt oder Notausstieg kehrt die App in den Infobereich zurück.
 
 Das Schließen-Symbol des Fensters blendet die Anwendung bei aktiviertem Hintergrundmodus nur aus. **Beenden** im Tray-Kontextmenü beendet den Prozess tatsächlich.
 
@@ -34,6 +38,10 @@ Die Benutzereinstellungen liegen in:
 `%LOCALAPPDATA%\OutlookTerminAssistent\settings.json`
 
 Der Autostart-Eintrag ist benutzerbezogen und benötigt keine Administratorrechte. Er kann jederzeit über das Tray-Kontextmenü entfernt werden.
+
+## Konfigurierbare Erinnerung
+
+Die Erinnerung vor einem Meeting kann auf 1, 2, 5, 10, 15 oder 30 Minuten gesetzt werden. Die Auswahl wird in `%LOCALAPPDATA%\\OutlookTerminAssistent\\settings.json` gespeichert und nach einem Neustart wiederhergestellt. Eine Änderung während ein Meeting überwacht wird, berechnet den Erinnerungszeitpunkt neu; ein bereits laufender Alarm wird nicht zurückgesetzt.
 
 ## Messung nach Installation
 

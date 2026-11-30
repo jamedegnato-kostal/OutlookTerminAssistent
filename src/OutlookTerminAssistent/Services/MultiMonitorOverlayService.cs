@@ -14,17 +14,17 @@ internal sealed class MultiMonitorOverlayService
     public void Show(
         Meeting meeting,
         Action join,
-        Action snooze20,
-        Action snooze60,
+        Action snooze1,
+        Action snooze5,
         Action dismiss,
         Action emergencyExit)
     {
         CloseAll();
 
-        var screens = Screen.AllScreens.OrderBy(screen => screen.Primary).ToArray();
+        var screens = Screen.AllScreens.OrderByDescending(screen => screen.Primary).ToArray();
 
-        // First place a translucent shade on each monitor. These windows catch normal
-        // clicks on the covered desktop without disabling system shortcuts.
+        // The translucent forest-green layer softens the desktop without attempting
+        // to reproduce or access the Windows UAC secure desktop.
         foreach (var screen in screens)
         {
             var dimmer = new ScreenDimmerForm(screen);
@@ -32,11 +32,11 @@ internal sealed class MultiMonitorOverlayService
             dimmer.Show();
         }
 
-        // Then show a compact, opaque-enough dialog centered on each monitor.
+        // The reminder card itself stays high-contrast and readable above the glass layer.
         foreach (var screen in screens)
         {
             var form = new ReminderOverlayForm(
-                screen, meeting, join, snooze20, snooze60, dismiss, emergencyExit);
+                screen, meeting, join, snooze1, snooze5, dismiss, emergencyExit);
             _forms.Add(form);
             form.Show();
         }

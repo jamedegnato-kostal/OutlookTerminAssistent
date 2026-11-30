@@ -2,7 +2,7 @@
 
 **Ein Windows-Terminassistent für Microsoft Outlook, der wichtige Besprechungen deutlich und zuverlässig in den Mittelpunkt rückt.**
 
-> Aktueller Stand: Windows-Prototyp v0.3. Der Windows-x64-Release wird als einzelne, selbstenthaltende EXE gebaut. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
+> Aktueller Stand: Windows-Prototyp v0.4. Der Windows-x64-Release wird als einzelne, selbstenthaltende EXE gebaut. Der reale Outlook- und Mehrmonitorbetrieb muss weiterhin praktisch getestet werden.
 
 ## Funktionen im Prototyp
 
@@ -13,12 +13,12 @@
 - Erkennung bevorstehender Besprechungen im Standardkalender
 - Standard-Erinnerung 60 Sekunden vor Beginn
 - Mehrbildschirm-Alarm: ein transparenter, abdunkelnder Overlay-Layer pro Monitor
-- Kompakter Meeting-Dialog mit hellgrünen Büro-Akzenten
+- Aufgeräumter Meeting-Dialog mit hellem Liquid-Glass-Rahmen und kontrastreicher Terminfläche
+- Lesbarer Countdown und klare Aktionen: Meeting beitreten, 1 Minute später, 5 Minuten später oder erledigt
 - Normale Maus-Klicks auf darunterliegenden Apps werden während des Alarms abgefangen
 - Countdown bis zum Beginn und Anzeige überfälliger Termine
 - Wiederholter System-Alarmton
 - Fokusanforderung beim Anzeigen und erneute Versuche alle zwei Sekunden
-- Snooze für 20 Sekunden oder 1 Minute
 - Direkter Teams-/Zoom-/Webex-Link nur nach bewusstem Klick
 - Sichtbarer Notausstieg und globale Notfall-Tastenkombination Strg + Shift + F12
 - Testalarm auf allen Monitoren
@@ -27,9 +27,9 @@
 
 Nach einem erfolgreichen GitHub-Actions-Lauf findest du unter **Actions → neuester erfolgreicher Build → Artifacts**:
 
-**OutlookTerminAssistent-v0.3-win-x64-single-exe**
+**OutlookTerminAssistent-v0.4-win-x64-single-exe**
 
-Das Artefakt enthält nur OutlookTerminAssistent.exe. Es muss kein Anwendungsordner mit DLL-Dateien entpackt werden. Die eingebetteten nativen .NET-Laufzeitbestandteile können beim Start temporär unter %TEMP%\.net entpackt werden.
+Das Artefakt enthält nur OutlookTerminAssistent.exe. Es muss kein Anwendungsordner mit DLL-Dateien entpackt werden. Die eingebetteten nativen .NET-Laufzeitbestandteile können beim Start temporär unter %TEMP%\.net entpackt werden. Die Single-File-Komprimierung ist deaktiviert, um zusätzliche Dekomprimierungsarbeit beim Start zu vermeiden; dadurch kann die EXE größer ausfallen.
 
 Der Build ist selbstenthaltend, aber noch nicht digital signiert. Windows SmartScreen kann deshalb weiterhin „Unbekannter Herausgeber“ anzeigen. Das Paket wird nach 14 Tagen automatisch aus den GitHub-Actions-Artefakten entfernt.
 
@@ -45,9 +45,9 @@ Das neue Outlook und Outlook im Browser werden vom aktuellen Prototyp nicht unte
 
     dotnet restore OutlookTerminAssistent.sln
     dotnet build OutlookTerminAssistent.sln --configuration Release
-    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded -p:DebugSymbols=false
+    dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=embedded -p:DebugSymbols=false
 
-In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit kompaktem Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
+In der Oberfläche zuerst **Testalarm** verwenden. Der Testalarm zeigt die transparenten Overlays mit dem neuen Meeting-Dialog sofort auf allen angeschlossenen Monitoren. Notausstieg: Strg + Shift + F12.
 
 Danach klassisches Outlook öffnen und **Jetzt aktualisieren** wählen, um die Kalenderverbindung zu testen.
 

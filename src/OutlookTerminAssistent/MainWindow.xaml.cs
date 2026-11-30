@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Media;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using OutlookTerminAssistent.Interop;
 using OutlookTerminAssistent.Models;
@@ -61,7 +62,7 @@ public partial class MainWindow : Window
             NativeMethods.VkF12);
 
         FooterStatusText.Text = _hotKeyRegistered
-            ? "Notausstieg: Strg + Shift + F12"
+            ? "Notausstieg bereit: Strg + Shift + F12"
             : "Notfall-Tastenkombination konnte nicht registriert werden.";
     }
 
@@ -135,7 +136,7 @@ public partial class MainWindow : Window
             var now = DateTime.Now;
             var upcoming = await _calendar.GetUpcomingMeetingsAsync(now, TimeSpan.FromHours(24));
 
-            OutlookStatusDot.Fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(47, 145, 78));
+            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(47, 140, 82));
             OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
 
             var nextCandidate = upcoming.FirstOrDefault(meeting =>
@@ -195,7 +196,7 @@ public partial class MainWindow : Window
         }
         catch (InvalidOperationException ex)
         {
-            OutlookStatusDot.Fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 119, 6));
+            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(217, 153, 54));
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
             NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
             MeetingDetailsText.Text = ex.Message;
@@ -204,7 +205,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            OutlookStatusDot.Fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(220, 75, 75));
+            OutlookStatusDot.Fill = new SolidColorBrush(Color.FromRgb(198, 71, 71));
             OutlookStatusText.Text = "Kalenderfehler";
             MeetingDetailsText.Text = ex.Message;
             FooterStatusText.Text = "Unerwarteter Kalenderfehler. Bitte Details prüfen.";
@@ -224,12 +225,12 @@ public partial class MainWindow : Window
         _overlays.Show(
             meeting,
             JoinMeeting,
-            () => Snooze(TimeSpan.FromSeconds(20)),
             () => Snooze(TimeSpan.FromMinutes(1)),
+            () => Snooze(TimeSpan.FromMinutes(5)),
             DismissMeeting,
             EmergencyExit);
 
-        FooterStatusText.Text = $"Alarm aktiv auf {Math.Max(1, System.Windows.Forms.Screen.AllScreens.Length)} Monitor(en).";
+        FooterStatusText.Text = $"Erinnerung aktiv auf {Math.Max(1, System.Windows.Forms.Screen.AllScreens.Length)} Monitor(en).";
         UpdateDashboard(DateTime.Now);
     }
 
@@ -244,7 +245,7 @@ public partial class MainWindow : Window
         _reminderAt = DateTime.Now.Add(delay);
         _overlays.CloseAll();
         _nextCalendarPoll = DateTime.Now.AddSeconds(5);
-        FooterStatusText.Text = $"Erinnerung um {delay.TotalSeconds:0} Sekunden verschoben.";
+        FooterStatusText.Text = $"Erinnerung um {delay.TotalMinutes:0} Minute(n) verschoben.";
         UpdateDashboard(DateTime.Now);
     }
 
@@ -338,7 +339,7 @@ public partial class MainWindow : Window
 
         CountdownText.Text = _alarmActive
             ? FormatCountdown(_currentMeeting.StartTime - now)
-            : $"Erinnerung um {_reminderAt:HH:mm:ss}";
+            : $"Erinnerung um {_reminderAt:HH:mm}";
     }
 
     private static string FormatCountdown(TimeSpan remaining)

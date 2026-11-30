@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using OutlookTerminAssistent.Models;
 using OutlookTerminAssistent.Services;
@@ -6,17 +7,19 @@ using OutlookTerminAssistent.Services;
 namespace OutlookTerminAssistent.Views;
 
 /// <summary>
-/// Compact reminder dialog. A separate translucent dimmer covers its monitor.
+/// High-contrast reminder content inside a soft, rounded glass-tinted frame.
+/// The desktop dimmer remains a separate translucent window on each monitor.
 /// </summary>
 internal sealed class ReminderOverlayForm : Form
 {
     private readonly Meeting _meeting;
     private readonly Action _join;
-    private readonly Action _snooze20;
-    private readonly Action _snooze60;
+    private readonly Action _snooze1;
+    private readonly Action _snooze5;
     private readonly Action _dismiss;
     private readonly Action _emergencyExit;
     private readonly Label _countdownLabel;
+    private readonly Label _statusLabel;
     private readonly Panel _contentPanel;
     private bool _allowClose;
 
@@ -24,20 +27,20 @@ internal sealed class ReminderOverlayForm : Form
         Screen screen,
         Meeting meeting,
         Action join,
-        Action snooze20,
-        Action snooze60,
+        Action snooze1,
+        Action snooze5,
         Action dismiss,
         Action emergencyExit)
     {
         _meeting = meeting;
         _join = join;
-        _snooze20 = snooze20;
-        _snooze60 = snooze60;
+        _snooze1 = snooze1;
+        _snooze5 = snooze5;
         _dismiss = dismiss;
         _emergencyExit = emergencyExit;
 
-        var width = Math.Min(640, Math.Max(500, screen.Bounds.Width - 48));
-        var height = Math.Min(390, Math.Max(340, screen.Bounds.Height - 48));
+        var width = Math.Min(720, Math.Max(560, screen.Bounds.Width - 48));
+        var height = Math.Min(500, Math.Max(460, screen.Bounds.Height - 80));
 
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
@@ -48,83 +51,184 @@ internal sealed class ReminderOverlayForm : Form
         ShowInTaskbar = false;
         TopMost = true;
         KeyPreview = true;
-        BackColor = Color.FromArgb(12, 31, 20);
-        Opacity = 0.98;
+        BackColor = Color.FromArgb(220, 239, 225);
+        Opacity = 0.91;
         DoubleBuffered = true;
+        Region = CreateRoundedRegion(ClientRectangle, 38);
 
         _contentPanel = new Panel
         {
-            BackColor = Color.FromArgb(24, 55, 36),
-            Size = new Size(width - 16, height - 16),
-            Location = new Point(8, 8),
-            BorderStyle = BorderStyle.FixedSingle
+            BackColor = Color.FromArgb(250, 252, 250),
+            Location = new Point(15, 15),
+            Size = new Size(width - 30, height - 30),
+            Padding = new Padding(0)
         };
+        _contentPanel.Region = CreateRoundedRegion(
+            new Rectangle(0, 0, _contentPanel.Width, _contentPanel.Height), 31);
         Controls.Add(_contentPanel);
 
-        var eyebrow = CreateLabel("MEETING IN KÜRZE", 10, 18, Color.FromArgb(164, 230, 178), true);
-        var title = CreateLabel(_meeting.Subject, 25, 48, Color.White, true);
-        title.Height = 62;
-        title.AutoEllipsis = true;
+        var eyebrow = CreateLabel(
+            "●   MEETING-ERINNERUNG",
+            9.5f,
+            FontStyle.Bold,
+            Color.FromArgb(67, 132, 86),
+            new Rectangle(34, 22, _contentPanel.Width - 68, 22));
+
+        var heading = CreateLabel(
+            "Zeit für dein Meeting",
+            20,
+            FontStyle.Bold,
+            Color.FromArgb(29, 66, 42),
+            new Rectangle(34, 54, _contentPanel.Width - 68, 34));
+
+        var subject = CreateLabel(
+            _meeting.Subject,
+            25,
+            FontStyle.Bold,
+            Color.FromArgb(28, 53, 37),
+            new Rectangle(34, 96, _contentPanel.Width - 68, 58));
+        subject.AutoEllipsis = true;
 
         var startText = _meeting.StartTime.ToString("dddd, dd. MMMM · HH:mm");
         var details = string.IsNullOrWhiteSpace(_meeting.Location)
             ? startText
-            : $"{startText}   ·   {_meeting.Location}";
-        var detailsLabel = CreateLabel(details, 13, 113, Color.FromArgb(202, 224, 207), false);
-        detailsLabel.Height = 30;
+            : startText + "   ·   " + _meeting.Location;
+        var detailsLabel = CreateLabel(
+            details,
+            11,
+            FontStyle.Regular,
+            Color.FromArgb(105, 127, 112),
+            new Rectangle(36, 159, _contentPanel.Width - 72, 26));
+        detailsLabel.AutoEllipsis = true;
 
-        _countdownLabel = CreateLabel("00:00", 48, 150, Color.FromArgb(226, 250, 231), true);
-        _countdownLabel.Height = 76;
-        _countdownLabel.TextAlign = ContentAlignment.MiddleCenter;
-
-        var status = CreateLabel("Bitte jetzt zum Meeting wechseln.", 12, 228,
-            Color.FromArgb(210, 230, 215), false);
-        status.Height = 28;
-        status.TextAlign = ContentAlignment.MiddleCenter;
-
-        const int horizontalMargin = 18;
-        const int gap = 9;
-        const int buttonHeight = 46;
         var buttonY = _contentPanel.Height - 91;
+        var countdownY = Math.Max(196, buttonY - 164);
+        var countdownSurface = new Panel
+        {
+            BackColor = Color.FromArgb(232, 244, 235),
+            Location = new Point(30, countdownY),
+            Size = new Size(_contentPanel.Width - 60, 106)
+        };
+        countdownSurface.Region = CreateRoundedRegion(
+            new Rectangle(0, 0, countdownSurface.Width, countdownSurface.Height), 25);
+
+        var countdownTitle = CreateLabel(
+            "BEGINNT IN",
+            9,
+            FontStyle.Bold,
+            Color.FromArgb(76, 125, 88),
+            new Rectangle(22, 14, 180, 18));
+        _countdownLabel = CreateLabel(
+            "00:00",
+            35,
+            FontStyle.Bold,
+            Color.FromArgb(36, 111, 62),
+            new Rectangle(22, 34, 218, 58));
+        _countdownLabel.Font = new Font("Segoe UI", 35, FontStyle.Bold);
+
+        var countdownHintText = string.IsNullOrWhiteSpace(_meeting.JoinUrl)
+            ? "In diesem Outlook-Termin ist kein Beitrittslink hinterlegt."
+            : "Mit „Meeting beitreten“ öffnest du den hinterlegten Einwahllink.";
+        var countdownHint = CreateLabel(
+            countdownHintText,
+            10,
+            FontStyle.Regular,
+            Color.FromArgb(91, 119, 99),
+            new Rectangle(250, 22, countdownSurface.Width - 274, 62));
+        countdownHint.TextAlign = ContentAlignment.MiddleLeft;
+
+        countdownSurface.Controls.AddRange(new Control[]
+        {
+            countdownTitle, _countdownLabel, countdownHint
+        });
+
+        _statusLabel = CreateLabel(
+            string.IsNullOrWhiteSpace(_meeting.JoinUrl)
+                ? "Bitte wechsle jetzt zum Termin. Ein Beitrittslink wurde nicht gefunden."
+                : "Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden.",
+            10,
+            FontStyle.Regular,
+            Color.FromArgb(100, 120, 106),
+            new Rectangle(34, buttonY - 33, _contentPanel.Width - 68, 24));
+        _statusLabel.AutoEllipsis = true;
+
+        const int horizontalMargin = 28;
+        const int gap = 10;
+        const int buttonHeight = 48;
         var buttonWidth = (_contentPanel.Width - horizontalMargin * 2 - gap * 3) / 4;
 
-        var joinButton = CreateButton("TEILNEHMEN", Color.FromArgb(47, 145, 78));
+        var joinButton = CreateButton(
+            "Meeting beitreten",
+            Color.FromArgb(45, 136, 78),
+            Color.White,
+            Color.FromArgb(36, 117, 65),
+            Color.FromArgb(30, 98, 54));
         joinButton.Enabled = !string.IsNullOrWhiteSpace(_meeting.JoinUrl);
+        joinButton.AccessibleName = "Meeting beitreten";
         joinButton.SetBounds(horizontalMargin, buttonY, buttonWidth, buttonHeight);
         joinButton.Click += (_, _) => _join();
 
-        var snooze20Button = CreateButton("20 SEK.", Color.FromArgb(57, 91, 66));
-        snooze20Button.SetBounds(horizontalMargin + buttonWidth + gap, buttonY, buttonWidth, buttonHeight);
-        snooze20Button.Click += (_, _) => _snooze20();
+        var snooze1Button = CreateButton(
+            "1 Min. später",
+            Color.FromArgb(232, 242, 235),
+            Color.FromArgb(42, 91, 57),
+            Color.FromArgb(216, 235, 222),
+            Color.FromArgb(203, 226, 211));
+        snooze1Button.AccessibleName = "Erinnerung um eine Minute verschieben";
+        snooze1Button.SetBounds(horizontalMargin + buttonWidth + gap, buttonY, buttonWidth, buttonHeight);
+        snooze1Button.Click += (_, _) => _snooze1();
 
-        var snooze60Button = CreateButton("1 MIN.", Color.FromArgb(57, 91, 66));
-        snooze60Button.SetBounds(horizontalMargin + (buttonWidth + gap) * 2, buttonY, buttonWidth, buttonHeight);
-        snooze60Button.Click += (_, _) => _snooze60();
+        var snooze5Button = CreateButton(
+            "5 Min. später",
+            Color.FromArgb(232, 242, 235),
+            Color.FromArgb(42, 91, 57),
+            Color.FromArgb(216, 235, 222),
+            Color.FromArgb(203, 226, 211));
+        snooze5Button.AccessibleName = "Erinnerung um fünf Minuten verschieben";
+        snooze5Button.SetBounds(horizontalMargin + (buttonWidth + gap) * 2, buttonY, buttonWidth, buttonHeight);
+        snooze5Button.Click += (_, _) => _snooze5();
 
-        var dismissButton = CreateButton("ERLEDIGT", Color.FromArgb(129, 63, 66));
+        var dismissButton = CreateButton(
+            "Erledigt",
+            Color.FromArgb(246, 249, 246),
+            Color.FromArgb(74, 102, 82),
+            Color.FromArgb(234, 243, 236),
+            Color.FromArgb(223, 236, 226));
+        dismissButton.AccessibleName = "Termin-Erinnerung als erledigt markieren";
         dismissButton.SetBounds(horizontalMargin + (buttonWidth + gap) * 3, buttonY, buttonWidth, buttonHeight);
         dismissButton.Click += (_, _) => _dismiss();
 
-        var emergencyButton = new Button
+        var footerText = CreateLabel(
+            "Auf allen angeschlossenen Monitoren angezeigt.",
+            8.5f,
+            FontStyle.Regular,
+            Color.FromArgb(131, 148, 136),
+            new Rectangle(34, _contentPanel.Height - 36, _contentPanel.Width - 300, 18));
+
+        var emergencyButton = new RoundedActionButton
         {
-            Text = "NOTAUSSTIEG  ·  STRG + SHIFT + F12",
-            FlatStyle = FlatStyle.Flat,
-            BackColor = _contentPanel.BackColor,
-            ForeColor = Color.FromArgb(179, 207, 185),
-            Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
-            Size = new Size(230, 22),
-            Location = new Point(_contentPanel.Width - 246, _contentPanel.Height - 31),
+            Text = "Notausstieg  ·  Strg + Shift + F12",
+            Font = new Font("Segoe UI", 8, FontStyle.Bold),
+            ForeColor = Color.FromArgb(111, 132, 117),
+            BaseColor = Color.FromArgb(250, 252, 250),
+            HoverColor = Color.FromArgb(239, 246, 240),
+            PressedColor = Color.FromArgb(226, 239, 229),
+            Size = new Size(270, 26),
+            Location = new Point(_contentPanel.Width - 286, _contentPanel.Height - 40),
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
-            Cursor = Cursors.Hand
+            Cursor = Cursors.Hand,
+            TabStop = true,
+            AccessibleName = "Notausstieg"
         };
-        emergencyButton.FlatAppearance.BorderSize = 0;
         emergencyButton.Click += (_, _) => _emergencyExit();
 
         _contentPanel.Controls.AddRange(new Control[]
         {
-            eyebrow, title, detailsLabel, _countdownLabel, status,
-            joinButton, snooze20Button, snooze60Button, dismissButton, emergencyButton
+            eyebrow, heading, subject, detailsLabel, countdownSurface, _statusLabel,
+            joinButton, snooze1Button, snooze5Button, dismissButton, footerText, emergencyButton
         });
+
+        AcceptButton = joinButton.Enabled ? joinButton : dismissButton;
 
         FormClosing += (_, e) =>
         {
@@ -136,12 +240,29 @@ internal sealed class ReminderOverlayForm : Form
         Shown += (_, _) => BeginInvoke(new Action(() => FocusManager.RequestForeground(this)));
     }
 
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+        using var outerPath = CreateRoundedPath(ClientRectangle, 38);
+        using var outerPen = new Pen(Color.FromArgb(190, 255, 255, 255), 1.4f);
+        e.Graphics.DrawPath(outerPen, outerPath);
+
+        var innerBounds = ClientRectangle;
+        innerBounds.Inflate(-3, -3);
+        using var innerPath = CreateRoundedPath(innerBounds, 34);
+        using var innerPen = new Pen(Color.FromArgb(65, 66, 129, 83), 1);
+        e.Graphics.DrawPath(innerPen, innerPath);
+    }
+
     public void UpdateCountdown(DateTime now)
     {
         var remaining = _meeting.StartTime - now;
-        _countdownLabel.Text = remaining.TotalSeconds >= 0
-            ? $"START IN  {FormatDuration(remaining)}"
-            : $"ÜBERFÄLLIG  {FormatDuration(remaining.Duration())}";
+        _countdownLabel.Text = FormatDuration(remaining.Duration());
+        _statusLabel.Text = remaining.TotalSeconds >= 0
+            ? "Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden."
+            : "Der Termin hat bereits begonnen. Du kannst weiterhin direkt beitreten.";
     }
 
     public void CloseSafely()
@@ -153,36 +274,203 @@ internal sealed class ReminderOverlayForm : Form
     private static string FormatDuration(TimeSpan span)
     {
         var totalSeconds = Math.Max(0, (int)span.TotalSeconds);
-        return $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
+        var hours = totalSeconds / 3600;
+        var minutes = (totalSeconds % 3600) / 60;
+        var seconds = totalSeconds % 60;
+        return hours > 0
+            ? string.Format("{0:00}:{1:00}:{2:00}", hours, minutes, seconds)
+            : string.Format("{0:00}:{1:00}", totalSeconds / 60, seconds);
     }
 
-    private Label CreateLabel(string text, float fontSize, int y, Color color, bool bold)
+    private static Label CreateLabel(
+        string text,
+        float fontSize,
+        FontStyle fontStyle,
+        Color color,
+        Rectangle bounds)
     {
         return new Label
         {
             Text = text,
-            Font = new Font("Segoe UI", fontSize, bold ? FontStyle.Bold : FontStyle.Regular),
+            Font = new Font("Segoe UI", fontSize, fontStyle),
             ForeColor = color,
             BackColor = Color.Transparent,
-            TextAlign = ContentAlignment.MiddleCenter,
-            Location = new Point(20, y),
-            Size = new Size(_contentPanel.Width - 40, 36),
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            TextAlign = ContentAlignment.MiddleLeft,
+            Location = bounds.Location,
+            Size = bounds.Size,
+            AutoSize = false,
+            UseMnemonic = false,
+            AccessibleName = text
         };
     }
 
-    private Button CreateButton(string text, Color color)
+    private static Button CreateButton(
+        string text,
+        Color background,
+        Color foreground,
+        Color hover,
+        Color pressed)
     {
-        var button = new Button
+        return new RoundedActionButton
         {
             Text = text,
-            FlatStyle = FlatStyle.Flat,
-            BackColor = color,
-            ForeColor = Color.White,
-            Font = new Font("Segoe UI", 9, FontStyle.Bold),
-            Cursor = Cursors.Hand
+            Font = new Font("Segoe UI", 8.7f, FontStyle.Bold),
+            ForeColor = foreground,
+            BaseColor = background,
+            HoverColor = hover,
+            PressedColor = pressed,
+            Cursor = Cursors.Hand,
+            Padding = new Padding(5, 0, 5, 0),
+            TextAlign = ContentAlignment.MiddleCenter,
+            TabStop = true,
+            AccessibleName = text
         };
-        button.FlatAppearance.BorderSize = 0;
-        return button;
+    }
+
+    private static Region CreateRoundedRegion(Rectangle bounds, int radius)
+    {
+        using var path = CreateRoundedPath(bounds, radius);
+        return new Region(path);
+    }
+
+    private static GraphicsPath CreateRoundedPath(Rectangle bounds, int radius)
+    {
+        var path = new GraphicsPath();
+        var safeRadius = Math.Max(1, Math.Min(radius, Math.Min(bounds.Width, bounds.Height) / 2));
+        var diameter = safeRadius * 2;
+        path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+        path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+
+    private sealed class RoundedActionButton : Button
+    {
+        private bool _hovered;
+        private bool _pressed;
+
+        public Color BaseColor { get; set; }
+        public Color HoverColor { get; set; }
+        public Color PressedColor { get; set; }
+
+        public RoundedActionButton()
+        {
+            FlatStyle = FlatStyle.Flat;
+            UseVisualStyleBackColor = false;
+            SetStyle(
+                ControlStyles.UserPaint |
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw,
+                true);
+            FlatAppearance.BorderSize = 0;
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs pevent)
+        {
+            // The rounded surface is fully painted in OnPaint.
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.Clear(Parent?.BackColor ?? SystemColors.Control);
+
+            var bounds = ClientRectangle;
+            bounds.Inflate(-1, -1);
+            using var path = CreateRoundedPath(bounds, Math.Min(18, bounds.Height / 2));
+            var fill = !Enabled
+                ? Color.FromArgb(226, 232, 227)
+                : _pressed ? PressedColor
+                : _hovered ? HoverColor
+                : BaseColor;
+
+            using (var brush = new SolidBrush(fill))
+            {
+                e.Graphics.FillPath(brush, path);
+            }
+
+            using (var pen = new Pen(Color.FromArgb(34, 78, 118, 88), 1))
+            {
+                e.Graphics.DrawPath(pen, path);
+            }
+
+            var textColor = Enabled ? ForeColor : Color.FromArgb(145, 158, 148);
+            TextRenderer.DrawText(
+                e.Graphics,
+                Text,
+                Font,
+                ClientRectangle,
+                textColor,
+                TextFormatFlags.HorizontalCenter |
+                TextFormatFlags.VerticalCenter |
+                TextFormatFlags.SingleLine |
+                TextFormatFlags.EndEllipsis |
+                TextFormatFlags.NoPadding);
+
+            if (Focused && ShowFocusCues)
+            {
+                using var focusPen = new Pen(Color.FromArgb(170, 45, 136, 78), 1)
+                {
+                    DashStyle = DashStyle.Dot
+                };
+                var focusBounds = ClientRectangle;
+                focusBounds.Inflate(-4, -4);
+                using var focusPath = CreateRoundedPath(focusBounds, Math.Min(14, focusBounds.Height / 2));
+                e.Graphics.DrawPath(focusPen, focusPath);
+            }
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            _hovered = true;
+            Invalidate();
+            base.OnMouseEnter(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hovered = false;
+            _pressed = false;
+            Invalidate();
+            base.OnMouseLeave(e);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                _pressed = true;
+                Invalidate();
+            }
+            base.OnMouseDown(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            _pressed = false;
+            Invalidate();
+            base.OnMouseUp(e);
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            Invalidate();
+            base.OnEnabledChanged(e);
+        }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            Invalidate();
+            base.OnGotFocus(e);
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            Invalidate();
+            base.OnLostFocus(e);
+        }
     }
 }

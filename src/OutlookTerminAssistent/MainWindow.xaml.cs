@@ -42,7 +42,7 @@ public partial class MainWindow : Window
     private System.Windows.Forms.ToolStripMenuItem? _backgroundMenuItem;
     private System.Windows.Forms.ToolStripMenuItem? _startupMenuItem;
 
-    public MainWindow(AppSettings settings)
+    internal MainWindow(AppSettings settings)
     {
         _settings = settings;
         _runInBackground = settings.RunInBackground;

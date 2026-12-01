@@ -74,7 +74,7 @@ internal sealed class ReminderOverlayForm : Form
         Controls.Add(_contentPanel);
 
         var eyebrow = CreateLabel(
-            "●   MEETING-ERINNERUNG",
+            "●   OUTLOOK TERMIN ASSISTENT · BESPRECHUNGSERINNERUNG",
             9.5f,
             FontStyle.Bold,
             BrandPalette.Text,

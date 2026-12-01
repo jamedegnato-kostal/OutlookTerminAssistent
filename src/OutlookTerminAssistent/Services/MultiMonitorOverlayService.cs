@@ -54,17 +54,27 @@ internal sealed class MultiMonitorOverlayService : IDisposable
 
     public void UpdateCountdown(DateTime now)
     {
-        foreach (var form in _forms.Where(form => !form.IsDisposed))
+        // This runs once per second while a reminder is active. A simple indexed
+        // loop avoids creating a LINQ iterator on every countdown tick.
+        for (var index = 0; index < _forms.Count; index++)
         {
-            form.UpdateCountdown(now);
+            var form = _forms[index];
+            if (!form.IsDisposed)
+            {
+                form.UpdateCountdown(now);
+            }
         }
     }
 
     public void RequestForegroundAll()
     {
-        foreach (var form in _forms.Where(form => !form.IsDisposed))
+        for (var index = 0; index < _forms.Count; index++)
         {
-            FocusManager.RequestForeground(form);
+            var form = _forms[index];
+            if (!form.IsDisposed)
+            {
+                FocusManager.RequestForeground(form);
+            }
         }
     }
 

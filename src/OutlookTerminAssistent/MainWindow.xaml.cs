@@ -26,6 +26,9 @@ public partial class MainWindow : Window
     private static readonly SolidColorBrush CountdownOverdueBrush = CreateFrozenBrush(164, 86, 63);
     private static readonly SolidColorBrush CountdownUnavailableBrush = CreateFrozenBrush(80, 92, 102);
     private static readonly SolidColorBrush CountdownStateNormalBrush = CreateFrozenBrush(80, 92, 102);
+    private static readonly SolidColorBrush OutlookConnectedBrush = CreateFrozenBrush(75, 115, 165);
+    private static readonly SolidColorBrush OutlookWarningBrush = CreateFrozenBrush(217, 153, 54);
+    private static readonly SolidColorBrush OutlookErrorBrush = CreateFrozenBrush(198, 71, 71);
 
     private readonly Lazy<Task<OutlookCalendarService>> _calendarInitialization =
         new(() => Task.Run(static () => new OutlookCalendarService()));
@@ -399,11 +402,12 @@ public partial class MainWindow : Window
             StartAlarm(_currentMeeting);
         }
 
-        // In tray mode the dashboard is hidden. Keep polling and alarm scheduling
-        // active, but avoid rewriting WPF controls that cannot currently be seen.
-        if (!_calendarErrorActive && IsVisible)
+        // The meeting title and details change only after a calendar poll.
+        // On the one-second timer tick, update only the visible countdown.
+        // In tray mode there is no visible dashboard to refresh.
+        if (!_calendarErrorActive && IsVisible && _currentMeeting is not null)
         {
-            UpdateDashboard(now);
+            UpdateCountdownDisplay(_currentMeeting.StartTime - now);
         }
     }
 
@@ -422,18 +426,17 @@ public partial class MainWindow : Window
         {
             var now = DateTime.Now;
             var calendar = await _calendarInitialization.Value;
-            var dismissedSnapshot = new HashSet<string>(
-                _dismissedMeetingIds,
-                StringComparer.OrdinalIgnoreCase);
+            // OutlookCalendarService creates the immutable snapshot synchronously
+            // before dispatching to its dedicated STA thread. Avoid copying this set twice.
             var preferredOutlookItemId = _currentMeeting?.OutlookItemId;
             var upcoming = await calendar.GetUpcomingMeetingsAsync(
                 now,
                 TimeSpan.FromHours(24),
-                dismissedSnapshot,
+                _dismissedMeetingIds,
                 preferredOutlookItemId);
             _calendarErrorActive = false;
 
-            OutlookStatusDot.Fill = new SolidColorBrush(BrandPalette.BlueDarkMedia);
+            OutlookStatusDot.Fill = OutlookConnectedBrush;
             OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
 
             var nextCandidate = upcoming.FirstOrDefault(meeting =>
@@ -491,7 +494,7 @@ public partial class MainWindow : Window
             DiagnosticsLog.Write("CalendarConnectionFailed", ex);
             var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
-            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(217, 153, 54));
+            OutlookStatusDot.Fill = OutlookWarningBrush;
             OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
             NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
@@ -507,7 +510,7 @@ public partial class MainWindow : Window
             DiagnosticsLog.Write("CalendarPollFailed", ex);
             var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
-            OutlookStatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 71, 71));
+            OutlookStatusDot.Fill = OutlookErrorBrush;
             OutlookStatusText.Text = "Kalenderfehler";
             NextMeetingText.Text = "Unerwarteter Kalenderfehler";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);

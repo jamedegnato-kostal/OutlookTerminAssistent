@@ -14,6 +14,7 @@ internal sealed class OutlookCalendarService : IDisposable
 {
     private const int OlFolderCalendar = 9;
     private const int MaximumItemsToRead = 200;
+    private const long SlowCalendarScanThresholdMs = 750;
 
     private readonly OutlookStaDispatcher _dispatcher = new();
     private bool _disposed;
@@ -87,6 +88,8 @@ internal sealed class OutlookCalendarService : IDisposable
         object? items = null;
         object? restricted = null;
         var stage = "Outlook-Instanz verbinden";
+        var scanStopwatch = Stopwatch.StartNew();
+        var index = 0;
 
         try
         {
@@ -138,8 +141,6 @@ internal sealed class OutlookCalendarService : IDisposable
             // GetFirst must initialize the cursor before GetNext is called.
             stage = "Ersten gefilterten Kalendereintrag abrufen";
             object? appointment = matchingItems.GetFirst();
-            var index = 0;
-
             while (appointment is not null && index < MaximumItemsToRead)
             {
                 index++;
@@ -310,6 +311,15 @@ internal sealed class OutlookCalendarService : IDisposable
             ReleaseComObject(calendar);
             ReleaseComObject(session);
             ReleaseComObject(outlook);
+
+            scanStopwatch.Stop();
+            if (scanStopwatch.ElapsedMilliseconds >= SlowCalendarScanThresholdMs)
+            {
+                // Keep diagnostics useful without recording appointment data.
+                DiagnosticsLog.Write(
+                    "CalendarScanSlow",
+                    detail: $"ElapsedMs={scanStopwatch.ElapsedMilliseconds}; ItemsVisited={index}; Stage={stage}");
+            }
         }
     }
 

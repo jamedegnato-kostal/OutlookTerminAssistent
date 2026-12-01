@@ -14,6 +14,20 @@ namespace OutlookTerminAssistent.Views;
 /// </summary>
 internal sealed class ReminderOverlayForm : Form
 {
+    // Fonts are shared for the lifetime of the process. WinForms controls do not
+    // own/dispose caller-assigned Font instances, so caching prevents per-monitor
+    // alarm windows from repeatedly allocating native GDI font handles.
+    private static readonly Font EyebrowFont = new("Segoe UI", 9.5f, FontStyle.Bold);
+    private static readonly Font HeadingFont = new("Segoe UI", 20f, FontStyle.Bold);
+    private static readonly Font SubjectFont = new("Segoe UI", 25f, FontStyle.Bold);
+    private static readonly Font DetailsFont = new("Segoe UI", 11f, FontStyle.Regular);
+    private static readonly Font CountdownTitleFont = new("Segoe UI", 9f, FontStyle.Bold);
+    private static readonly Font CountdownFont = new("Segoe UI", 35f, FontStyle.Bold);
+    private static readonly Font BodyFont = new("Segoe UI", 10f, FontStyle.Regular);
+    private static readonly Font FooterFont = new("Segoe UI", 8.5f, FontStyle.Regular);
+    private static readonly Font EmergencyFont = new("Segoe UI", 8f, FontStyle.Regular);
+    private static readonly Font ButtonFont = new("Segoe UI", 8.7f, FontStyle.Bold);
+
     private readonly Meeting _meeting;
     private readonly Action _join;
     private readonly Action _snooze1;
@@ -75,8 +89,7 @@ internal sealed class ReminderOverlayForm : Form
 
         var eyebrow = CreateLabel(
             "●   OUTLOOK TERMIN ASSISTENT · BESPRECHUNGSERINNERUNG",
-            9.5f,
-            FontStyle.Bold,
+            EyebrowFont,
             BrandPalette.Text,
             new Rectangle(34, 22, _contentPanel.Width - 218, 22));
 
@@ -97,15 +110,13 @@ internal sealed class ReminderOverlayForm : Form
 
         var heading = CreateLabel(
             "Zeit für dein Meeting",
-            20,
-            FontStyle.Bold,
+            HeadingFont,
             BrandPalette.Text,
             new Rectangle(34, 54, _contentPanel.Width - 68, 34));
 
         var subject = CreateLabel(
             _meeting.Subject,
-            25,
-            FontStyle.Bold,
+            SubjectFont,
             BrandPalette.Text,
             new Rectangle(34, 96, _contentPanel.Width - 68, 58));
         subject.AutoEllipsis = true;
@@ -116,8 +127,7 @@ internal sealed class ReminderOverlayForm : Form
             : startText + "   ·   " + _meeting.Location;
         var detailsLabel = CreateLabel(
             details,
-            11,
-            FontStyle.Regular,
+            DetailsFont,
             BrandPalette.MutedText,
             new Rectangle(36, 159, _contentPanel.Width - 72, 26));
         detailsLabel.AutoEllipsis = true;
@@ -135,14 +145,12 @@ internal sealed class ReminderOverlayForm : Form
 
         var countdownTitle = CreateLabel(
             "BEGINNT IN",
-            9,
-            FontStyle.Bold,
+            CountdownTitleFont,
             BrandPalette.Text,
             new Rectangle(22, 14, 180, 18));
         _countdownLabel = CreateLabel(
             "00:00",
-            35,
-            FontStyle.Bold,
+            CountdownFont,
             BrandPalette.BlueDark,
             new Rectangle(22, 34, 218, 58));
         var countdownHintText = string.IsNullOrWhiteSpace(_meeting.JoinUrl)
@@ -150,8 +158,7 @@ internal sealed class ReminderOverlayForm : Form
             : "Mit „Meeting beitreten“ öffnest du den hinterlegten Einwahllink.";
         var countdownHint = CreateLabel(
             countdownHintText,
-            10,
-            FontStyle.Regular,
+            BodyFont,
             BrandPalette.MutedText,
             new Rectangle(250, 22, countdownSurface.Width - 274, 62));
         countdownHint.TextAlign = ContentAlignment.MiddleLeft;
@@ -165,8 +172,7 @@ internal sealed class ReminderOverlayForm : Form
             string.IsNullOrWhiteSpace(_meeting.JoinUrl)
                 ? "Bitte wechsle jetzt zum Termin. Ein Beitrittslink wurde nicht gefunden."
                 : "Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden.",
-            10,
-            FontStyle.Regular,
+            BodyFont,
             BrandPalette.MutedText,
             new Rectangle(34, buttonY - 33, _contentPanel.Width - 68, 24));
         _statusLabel.AutoEllipsis = true;
@@ -219,8 +225,7 @@ internal sealed class ReminderOverlayForm : Form
 
         var footerText = CreateLabel(
             "Auf allen angeschlossenen Monitoren angezeigt.",
-            8.5f,
-            FontStyle.Regular,
+            FooterFont,
             BrandPalette.MutedText,
             new Rectangle(34, _contentPanel.Height - 36, _contentPanel.Width - 300, 18));
 
@@ -230,7 +235,7 @@ internal sealed class ReminderOverlayForm : Form
         var emergencyLink = new LinkLabel
         {
             Text = emergencyText,
-            Font = new Font("Segoe UI", 8f, FontStyle.Regular),
+            Font = EmergencyFont,
             ForeColor = BrandPalette.MutedText,
             LinkColor = BrandPalette.MutedText,
             ActiveLinkColor = BrandPalette.BlueDark,
@@ -341,15 +346,14 @@ internal sealed class ReminderOverlayForm : Form
 
     private static Label CreateLabel(
         string text,
-        float fontSize,
-        FontStyle fontStyle,
+        Font font,
         Color color,
         Rectangle bounds)
     {
         return new Label
         {
             Text = text,
-            Font = new Font("Segoe UI", fontSize, fontStyle),
+            Font = font,
             ForeColor = color,
             BackColor = Color.Transparent,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -371,7 +375,7 @@ internal sealed class ReminderOverlayForm : Form
         return new RoundedActionButton(background, hover, pressed)
         {
             Text = text,
-            Font = new Font("Segoe UI", 8.7f, FontStyle.Bold),
+            Font = ButtonFont,
             ForeColor = foreground,
             Cursor = Cursors.Hand,
             Padding = new Padding(5, 0, 5, 0),

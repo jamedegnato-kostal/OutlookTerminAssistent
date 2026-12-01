@@ -11,7 +11,7 @@
     <AssemblyName>OutlookTerminAssistent</AssemblyName>
     <ApplicationIcon>Assets\OutlookTerminAssistent.ico</ApplicationIcon>
     <RootNamespace>OutlookTerminAssistent</RootNamespace>
-    <Version>0.10.1</Version>
+    <Version>0.10.2</Version>
     <Product>Outlook Termin Assistent</Product>
     <Company>Jeff Amedegnato</Company>
     <Authors>Jeff Amedegnato</Authors>
@@ -30,6 +30,7 @@
   <ItemGroup>
     <Resource Include="Assets/OutlookTerminAssistent.ico" />
     <Resource Include="Assets/kostal-logo.png" />
+    <EmbeddedResource Include="Assets/kostal-logo.png" LogicalName="OutlookTerminAssistent.Assets.kostal-logo.png" />
     <None Remove="Assets/OutlookTerminAssistent.ico" />
   </ItemGroup>
 </Project>

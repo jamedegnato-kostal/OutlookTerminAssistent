@@ -1,6 +1,6 @@
 # Roadmap – Outlook Termin Assistent
 
-## Bis Version 0.10.1 umgesetzt
+## Bis Version 0.10.2 umgesetzt
 
 - [x] Eigenständiges Repository und klare technische Abgrenzung zum Inspirationsprojekt
 - [x] C#/.NET 10 Windows-Anwendung mit WPF-Dashboard und WinForms-Overlays
@@ -28,6 +28,8 @@
 - [x] Lokale KOSTAL-Wortmarke im Repository und im Anwendungskopf eingebunden
 - [x] Kalender-Uhr-Programmsymbol als mehrskaliges Windows-ICO und SVG-Vorlage bereitgestellt
 - [x] Repository-Banner und visuelle Richtlinien aktualisiert
+- [x] KOSTAL-Wortmarke im Mehrmonitor-Erinnerungsfenster ergänzt
+- [x] KOSTAL-Branding in Hauptfenster und Alarmkarte ohne „KOSTAL Edition“-Produktbezeichnung vereinheitlicht
 - [x] Repository-Auftritt mit Projektbanner, Dokumentation und Release-Downloads überarbeitet
 
 ## Priorität 1 – Stabilität auf echten Zielgeräten
@@ -68,7 +70,7 @@ Diese Punkte benötigen praktische Tests auf Windows mit klassischem Outlook; ei
 
 ## Nächster Release-Schritt
 
-Version 0.10.1 wird nach erfolgreichem Build auf `main` automatisch veröffentlicht. Die Build-Pipeline veröffentlicht die beiden Windows-x64-Einzel-EXE-Varianten als GitHub Release. Vor einer breiteren Nutzung sind die noch offenen Praxistests mit klassischem Outlook, mehreren Monitoren, Docking und unterschiedlichen DPI-Einstellungen erforderlich.
+Version 0.10.2 wird nach erfolgreichem Build auf `main` automatisch veröffentlicht. Die Build-Pipeline veröffentlicht die beiden Windows-x64-Einzel-EXE-Varianten als GitHub Release. Vor einer breiteren Nutzung sind die noch offenen Praxistests mit klassischem Outlook, mehreren Monitoren, Docking und unterschiedlichen DPI-Einstellungen erforderlich.
 
 ## Abnahmekriterium für das Kernziel
 

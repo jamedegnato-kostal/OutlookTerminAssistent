@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Reflection;
 using System.Windows.Forms;
 using OutlookTerminAssistent.Branding;
 using OutlookTerminAssistent.Models;
@@ -22,6 +23,7 @@ internal sealed class ReminderOverlayForm : Form
     private readonly Label _countdownLabel;
     private readonly Label _statusLabel;
     private readonly Panel _contentPanel;
+    private readonly Image? _kostalLogo;
     private bool? _lastOverdueState;
     private bool _allowClose;
 
@@ -41,6 +43,7 @@ internal sealed class ReminderOverlayForm : Form
         _snooze5 = snooze5;
         _dismiss = dismiss;
         _emergencyExit = emergencyExit;
+        _kostalLogo = LoadKostalLogo();
 
         var width = Math.Min(720, Math.Max(560, screen.Bounds.Width - 48));
         var height = Math.Min(500, Math.Max(460, screen.Bounds.Height - 80));
@@ -71,11 +74,26 @@ internal sealed class ReminderOverlayForm : Form
         Controls.Add(_contentPanel);
 
         var eyebrow = CreateLabel(
-            "●   OUTLOOK TERMIN ASSISTENT · BESPRECHUNGSERINNERUNG",
+            "●   MEETING-ERINNERUNG",
             9.5f,
             FontStyle.Bold,
             BrandPalette.Text,
-            new Rectangle(34, 22, _contentPanel.Width - 68, 22));
+            new Rectangle(34, 22, _contentPanel.Width - 218, 22));
+
+        // Keep the official wordmark visible on every monitor without changing
+        // the proven reminder-card hierarchy or competing with the meeting title.
+        var logoPicture = new PictureBox
+        {
+            Image = _kostalLogo,
+            BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle,
+            SizeMode = PictureBoxSizeMode.Zoom,
+            Location = new Point(_contentPanel.Width - 34 - 140, 16),
+            Size = new Size(140, 32),
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            TabStop = false,
+            AccessibleName = "KOSTAL-Wortmarke"
+        };
 
         var heading = CreateLabel(
             "Zeit für dein Meeting",
@@ -234,9 +252,15 @@ internal sealed class ReminderOverlayForm : Form
 
         _contentPanel.Controls.AddRange(new Control[]
         {
-            eyebrow, heading, subject, detailsLabel, countdownSurface, _statusLabel,
+            eyebrow, logoPicture, heading, subject, detailsLabel, countdownSurface, _statusLabel,
             joinButton, snooze1Button, snooze5Button, dismissButton, footerText, emergencyLink
         });
+
+        FormClosed += (_, _) =>
+        {
+            logoPicture.Image = null;
+            _kostalLogo?.Dispose();
+        };
 
         AcceptButton = null;
         CancelButton = null;
@@ -289,6 +313,19 @@ internal sealed class ReminderOverlayForm : Form
     {
         _allowClose = true;
         Close();
+    }
+
+    private static Image? LoadKostalLogo()
+    {
+        const string resourceName = "OutlookTerminAssistent.Assets.kostal-logo.png";
+        using var stream = typeof(ReminderOverlayForm).Assembly.GetManifestResourceStream(resourceName);
+        if (stream is null)
+        {
+            return null;
+        }
+
+        using var source = Image.FromStream(stream);
+        return new Bitmap(source);
     }
 
     private static string FormatDuration(TimeSpan span)

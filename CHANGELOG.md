@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.2 – 2026-12-01
+
+### Erinnerungsfenster
+- KOSTAL-Wortmarke oben rechts in die eigentliche Mehrmonitor-Erinnerung aufgenommen.
+- Die Wortmarke wird als eingebettete Ressource aus der lokalen PNG-Datei geladen; keine externe Verbindung erforderlich.
+- Das bestehende helle Layout, der große Countdown und die vier Alarmaktionen bleiben in ihrer Anordnung erhalten.
+- Die Kopfzeile des Erinnerungsfensters verwendet die Funktionsbezeichnung „Meeting-Erinnerung“ statt „KOSTAL Edition“.
+
+### Oberfläche
+- Hauptfenster und Erinnerungsfenster verwenden die gleiche lokale Wortmarke.
+- Keine Änderung an Outlook-Kalenderzugriff, Erinnerungszeitpunkten, Snooze-Verhalten oder Alarmsteuerung.
+
+
 ## 0.10.1 – 2026-12-01
 
 ### KOSTAL-Branding und Programmsymbol

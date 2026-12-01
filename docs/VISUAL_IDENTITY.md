@@ -31,7 +31,7 @@ Die abgeleiteten Interaktionsfarben ersetzen nicht die vorgegebenen Kernfarben. 
 Die vom Projektverantwortlichen bereitgestellte KOSTAL-Wortmarke liegt lokal unter:
 
 - `docs/assets/kostal-logo.png` für README und Repository-Banner
-- `src/OutlookTerminAssistent/Assets/kostal-logo.png` für den Anwendungskopf
+- `src/OutlookTerminAssistent/Assets/kostal-logo.png` für den Anwendungskopf und das Mehrmonitor-Erinnerungsfenster
 
 Die Wortmarke wird unverändert auf einer weißen Fläche dargestellt. Sie wird weder neu eingefärbt noch gestaucht oder angeschnitten. Eine lokale Datei stellt sicher, dass README und Programm nicht von einem externen Logo-Server abhängig sind.
 
@@ -60,7 +60,7 @@ Hauptaktionen sind mindestens 44 px hoch. Der Notausstieg bleibt als kleine, abe
 ## Umgesetzte Bereiche
 
 - WPF-Hauptfenster: zentrale Palette, helle neutrale Karten, KOSTAL-Wortmarke und sichtbare Tastatur-Fokusrahmen.
-- WinForms-Meeting-Overlay: dieselbe Palette und konsistente Text-Hierarchie.
+- WinForms-Meeting-Overlay: dieselbe Palette, konsistente Text-Hierarchie und lokale KOSTAL-Wortmarke oben rechts auf weißer Fläche.
 - Mehrmonitor-Dimmer: neutrales dunkelblaues Overlay.
 - App- und Tray-Icon: eigenständiges Kalender-Uhr-Symbol in Blau, Hellblau und Grau.
 - Repository-Banner und Status-Badges: gleiche Farbwelt und lokal eingebundene Wortmarke.

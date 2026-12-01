@@ -269,7 +269,7 @@ jobs:
             Get-Item $exe | Select-Object Name, Length | Format-List
           }
       - name: Upload portable self-contained EXE
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-self-contained
           path: artifacts/publish/OutlookTerminAssistent.exe
@@ -277,7 +277,7 @@ jobs:
           retention-days: 14
 
       - name: Upload fast-start EXE
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: OutlookTerminAssistent-v${{ steps.version.outputs.value }}-win-x64-fast-start-dotnet10
           path: artifacts/fast-start/OutlookTerminAssistent.exe

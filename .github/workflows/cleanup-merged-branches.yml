@@ -33,23 +33,24 @@ jobs:
             gh api --paginate "repos/${REPOSITORY}/branches?per_page=100" --jq '.[].name'
           )
 
+          open_prs="$(gh api --paginate --slurp "repos/${REPOSITORY}/pulls?state=open&per_page=100")"
+          closed_prs="$(gh api --paginate --slurp "repos/${REPOSITORY}/pulls?state=closed&per_page=100")"
+
           for branch in "${branches[@]}"; do
             if [[ "${branch}" == "main" ]]; then
               continue
             fi
 
             open_count="$(
-              gh api --paginate "repos/${REPOSITORY}/pulls?state=open&per_page=100" \
-                --jq --arg branch "${branch}" --arg repo "${REPOSITORY}" \
-                '.[] | select(.head.ref == $branch and .head.repo.full_name == $repo and .base.ref == "main") | .number' \
-              | wc -l | tr -d ' '
+              jq --arg branch "${branch}" --arg repo "${REPOSITORY}" \
+                '[.[][] | select(.head.ref == $branch and .head.repo.full_name == $repo and .base.ref == "main")] | length' \
+                <<< "${open_prs}"
             )"
 
             merged_count="$(
-              gh api --paginate "repos/${REPOSITORY}/pulls?state=closed&per_page=100" \
-                --jq --arg branch "${branch}" --arg repo "${REPOSITORY}" \
-                '.[] | select(.merged_at != null and .head.ref == $branch and .head.repo.full_name == $repo and .base.ref == "main") | .number' \
-              | wc -l | tr -d ' '
+              jq --arg branch "${branch}" --arg repo "${REPOSITORY}" \
+                '[.[][] | select(.merged_at != null and .head.ref == $branch and .head.repo.full_name == $repo and .base.ref == "main")] | length' \
+                <<< "${closed_prs}"
             )"
 
             if [[ "${open_count}" == "0" && "${merged_count}" != "0" ]]; then

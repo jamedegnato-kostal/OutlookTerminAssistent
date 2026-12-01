@@ -20,12 +20,12 @@ internal sealed class OutlookCalendarService : IDisposable
 
     // Outlook COM objects are apartment-bound. These references are created,
     // reused, invalidated and released only on the dispatcher's dedicated STA.
-    // Keeping the sorted Items collection avoids sorting the complete calendar
-    // again on every 15-second poll.
+    // Keep the application/session/folder context, but obtain a fresh Items
+    // collection per poll because Outlook can leave old collection references
+    // stale after recurring-appointment exceptions are changed.
     private object? _cachedOutlook;
     private object? _cachedSession;
-    private object? _cachedCalendar;
-    private object? _cachedCalendarItems;
+    private object? _cachedCalendarFolder;
     private bool _disposed;
 
     public Task<IReadOnlyList<Meeting>> GetUpcomingMeetingsAsync(
@@ -104,6 +104,7 @@ internal sealed class OutlookCalendarService : IDisposable
         IReadOnlySet<string> dismissedEntryIds,
         string? preferredOutlookItemId)
     {
+        object? items = null;
         object? restricted = null;
         var stage = "Outlook-Instanz verbinden";
         var scanStopwatch = Stopwatch.StartNew();
@@ -111,8 +112,24 @@ internal sealed class OutlookCalendarService : IDisposable
 
         try
         {
-            var calendarItemsObject = GetOrCreateSortedCalendarItems(ref stage);
-            dynamic calendarItems = calendarItemsObject;
+            var calendarFolderObject = GetOrCreateCalendarFolder(ref stage);
+            dynamic calendarFolder = calendarFolderObject;
+
+            stage = "Frische Kalender-Terminsammlung öffnen";
+            items = RequireOutlookObject(
+                calendarFolder.Items,
+                "Kalender-Terminsammlung",
+                stage);
+            dynamic calendarItems = items;
+
+            // Recreate and sort the Items collection for each poll so Outlook
+            // changes (especially recurring-appointment exceptions) are visible.
+            // The costly Outlook application/session/folder activation is reused.
+            stage = "Kalender-Terminsammlung sortieren";
+            calendarItems.Sort("[Start]", false);
+
+            stage = "Terminserien aktivieren";
+            calendarItems.IncludeRecurrences = true;
 
             var from = now.AddMinutes(-3);
             var until = now.Add(lookAhead);
@@ -310,6 +327,7 @@ internal sealed class OutlookCalendarService : IDisposable
         finally
         {
             ReleaseComObject(restricted);
+            ReleaseComObject(items);
 
             scanStopwatch.Stop();
             if (scanStopwatch.ElapsedMilliseconds >= SlowCalendarScanThresholdMs)
@@ -333,17 +351,16 @@ internal sealed class OutlookCalendarService : IDisposable
             $"Outlook hat für '{objectName}' kein Objekt zurückgegeben. Betroffener Schritt: {stage}.");
     }
 
-    private object GetOrCreateSortedCalendarItems(ref string stage)
+    private object GetOrCreateCalendarFolder(ref string stage)
     {
-        if (_cachedCalendarItems is not null)
+        if (_cachedCalendarFolder is not null)
         {
-            return _cachedCalendarItems;
+            return _cachedCalendarFolder;
         }
 
         object? outlook = null;
         object? session = null;
         object? calendar = null;
-        object? items = null;
 
         try
         {
@@ -368,39 +385,19 @@ internal sealed class OutlookCalendarService : IDisposable
                 stage);
             dynamic calendarFolder = calendar;
 
-            stage = "Kalender-Terminsammlung öffnen";
-            items = RequireOutlookObject(
-                calendarFolder.Items,
-                "Kalender-Terminsammlung",
-                stage);
-            dynamic calendarItems = items;
-
-            // Outlook requires this exact order for recurring appointments:
-            // Sort ascending by Start, enable IncludeRecurrences, then Restrict.
-            // Cache the resulting collection so the expensive full-calendar sort
-            // is not repeated on every background poll.
-            stage = "Kalender-Terminsammlung sortieren";
-            calendarItems.Sort("[Start]", false);
-
-            stage = "Terminserien aktivieren";
-            calendarItems.IncludeRecurrences = true;
-
             _cachedOutlook = outlook;
             _cachedSession = session;
-            _cachedCalendar = calendar;
-            _cachedCalendarItems = items;
+            _cachedCalendarFolder = calendar;
 
             // The cache now owns the COM references. Do not release the locals.
             outlook = null;
             session = null;
             calendar = null;
-            items = null;
 
-            return _cachedCalendarItems;
+            return _cachedCalendarFolder;
         }
         catch
         {
-            ReleaseComObject(items);
             ReleaseComObject(calendar);
             ReleaseComObject(session);
             ReleaseComObject(outlook);
@@ -416,14 +413,13 @@ internal sealed class OutlookCalendarService : IDisposable
     private void ReleaseCachedCalendarObjects()
     {
         // Release children before their parent objects. This method is always
-        // invoked on the Outlook STA dispatcher.
-        ReleaseComObject(_cachedCalendarItems);
-        ReleaseComObject(_cachedCalendar);
+        // invoked on the Outlook STA dispatcher. Per-poll Items/Restrict objects
+        // are released in GetUpcomingMeetingsCore's finally block.
+        ReleaseComObject(_cachedCalendarFolder);
         ReleaseComObject(_cachedSession);
         ReleaseComObject(_cachedOutlook);
 
-        _cachedCalendarItems = null;
-        _cachedCalendar = null;
+        _cachedCalendarFolder = null;
         _cachedSession = null;
         _cachedOutlook = null;
     }

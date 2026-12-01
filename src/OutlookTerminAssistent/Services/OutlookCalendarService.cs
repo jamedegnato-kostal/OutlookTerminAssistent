@@ -122,7 +122,9 @@ internal sealed class OutlookCalendarService : IDisposable
             var fromText = from.ToString("g", CultureInfo.CurrentCulture);
             var untilText = until.ToString("g", CultureInfo.CurrentCulture);
             var nowText = now.ToString("g", CultureInfo.CurrentCulture);
-            var filter = $"[Start] >= '{fromText}' AND [Start] <= '{untilText}' AND [End] >= '{nowText}'";
+            // Exclude all-day banners in Outlook's native filter instead of
+            // fetching every row and checking AllDayEvent through COM afterwards.
+            var filter = $"[Start] >= '{fromText}' AND [Start] <= '{untilText}' AND [End] >= '{nowText}' AND [AllDayEvent] = False";
 
             stage = "Termine im Zeitfenster filtern";
             restricted = RequireOutlookObject(
@@ -150,64 +152,60 @@ internal sealed class OutlookCalendarService : IDisposable
                 try
                 {
                     dynamic item = appointment;
+                    var start = Convert.ToDateTime(item.Start, CultureInfo.CurrentCulture);
+                    var outlookItemId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture);
 
-                    if (!(bool)item.AllDayEvent)
+                    // EntryID should normally be present. Keep the old fallback for
+                    // unusual Outlook providers, accepting one extra Subject read there.
+                    if (string.IsNullOrWhiteSpace(outlookItemId))
                     {
-                        var start = Convert.ToDateTime(item.Start, CultureInfo.CurrentCulture);
-                        var outlookItemId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture);
+                        var fallbackSubject = Convert.ToString(
+                            item.Subject,
+                            CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
+                        outlookItemId = $"{fallbackSubject}|{start:O}";
+                    }
 
-                        // EntryID should normally be present. Keep the old fallback for
-                        // unusual Outlook providers, accepting one extra Subject read there.
-                        if (string.IsNullOrWhiteSpace(outlookItemId))
+                    var entryId = $"{outlookItemId}|{start.Ticks}";
+                    var isPreferred = needsPreferredMeeting &&
+                                      string.Equals(
+                                          outlookItemId,
+                                          preferredOutlookItemId,
+                                          StringComparison.OrdinalIgnoreCase);
+                    var isNextCandidate = nextCandidate is null &&
+                                          !dismissedEntryIds.Contains(entryId);
+
+                    if (isPreferred || isNextCandidate)
+                    {
+                        // Body is the potentially large property. Read it only for
+                        // the one or two records that the reminder scheduler needs.
+                        var end = Convert.ToDateTime(item.End, CultureInfo.CurrentCulture);
+                        var subject = Convert.ToString(
+                            item.Subject,
+                            CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
+                        var location = Convert.ToString(
+                            item.Location,
+                            CultureInfo.CurrentCulture) ?? string.Empty;
+                        var body = Convert.ToString(
+                            item.Body,
+                            CultureInfo.CurrentCulture) ?? string.Empty;
+
+                        var meeting = new Meeting(
+                            entryId,
+                            outlookItemId,
+                            subject,
+                            start,
+                            end,
+                            location,
+                            MeetingLinkExtractor.Extract(body));
+
+                        if (isNextCandidate)
                         {
-                            var fallbackSubject = Convert.ToString(
-                                item.Subject,
-                                CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
-                            outlookItemId = $"{fallbackSubject}|{start:O}";
+                            nextCandidate = meeting;
                         }
 
-                        var entryId = $"{outlookItemId}|{start.Ticks}";
-                        var isPreferred = needsPreferredMeeting &&
-                                          string.Equals(
-                                              outlookItemId,
-                                              preferredOutlookItemId,
-                                              StringComparison.OrdinalIgnoreCase);
-                        var isNextCandidate = nextCandidate is null &&
-                                              !dismissedEntryIds.Contains(entryId);
-
-                        if (isPreferred || isNextCandidate)
+                        if (isPreferred)
                         {
-                            // Body is the potentially large property. Read it only for
-                            // the one or two records that the reminder scheduler needs.
-                            var end = Convert.ToDateTime(item.End, CultureInfo.CurrentCulture);
-                            var subject = Convert.ToString(
-                                item.Subject,
-                                CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
-                            var location = Convert.ToString(
-                                item.Location,
-                                CultureInfo.CurrentCulture) ?? string.Empty;
-                            var body = Convert.ToString(
-                                item.Body,
-                                CultureInfo.CurrentCulture) ?? string.Empty;
-
-                            var meeting = new Meeting(
-                                entryId,
-                                outlookItemId,
-                                subject,
-                                start,
-                                end,
-                                location,
-                                MeetingLinkExtractor.Extract(body));
-
-                            if (isNextCandidate)
-                            {
-                                nextCandidate = meeting;
-                            }
-
-                            if (isPreferred)
-                            {
-                                preferredMeeting = meeting;
-                            }
+                            preferredMeeting = meeting;
                         }
                     }
                 }
@@ -501,9 +499,11 @@ internal sealed class OutlookCalendarService : IDisposable
             {
                 Marshal.ReleaseComObject(value);
             }
-            catch (InvalidComObjectException)
+            catch (Exception ex) when (ex is InvalidComObjectException or COMException)
             {
-                // Already released.
+                // The RCW may already be disconnected when Outlook exits. Releasing
+                // one stale reference must never prevent the rest of the cache cleanup.
+                DiagnosticsLog.Write("OutlookComReleaseFailed", ex);
             }
         }
     }

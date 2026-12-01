@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.1 – 2026-12-01
+
+### KOSTAL-Branding und Programmsymbol
+- Die bereitgestellte KOSTAL-Wortmarke wird lokal im Repository und im Anwendungskopf eingebunden; die Oberfläche ist nicht mehr von einem externen Logo-Server abhängig.
+- Das Programmsymbol wurde als Kalender mit integrierter Uhr neu gestaltet und in mehreren Auflösungen als Windows-ICO eingebunden.
+- Repository-Banner, README und visuelle Richtlinien wurden auf die neue Markenintegration abgestimmt.
+- Die offiziellen KOSTAL-Blau- und Grautöne bleiben unverändert.
+
+### Einordnung
+- Eigenständige Entwicklung von Jeff Amedegnato; keine Behauptung einer offiziellen KOSTAL-Softwareveröffentlichung.
+- Keine Änderung an Kalenderzugriff, Erinnerungslogik oder Alarmverhalten.
+
+
 Alle für Anwender relevanten Änderungen werden hier nach Version dokumentiert. Interne Refactorings und reine Repository-Wartung werden nur aufgenommen, wenn sie das Nutzungsverhalten beeinflussen.
 
 ## 0.10.0 – 2026-11-30

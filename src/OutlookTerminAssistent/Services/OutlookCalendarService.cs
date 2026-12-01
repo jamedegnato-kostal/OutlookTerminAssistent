@@ -17,6 +17,15 @@ internal sealed class OutlookCalendarService : IDisposable
     private const long SlowCalendarScanThresholdMs = 750;
 
     private readonly OutlookStaDispatcher _dispatcher = new();
+
+    // Outlook COM objects are apartment-bound. These references are created,
+    // reused, invalidated and released only on the dispatcher's dedicated STA.
+    // Keeping the sorted Items collection avoids sorting the complete calendar
+    // again on every 15-second poll.
+    private object? _cachedOutlook;
+    private object? _cachedSession;
+    private object? _cachedCalendar;
+    private object? _cachedCalendarItems;
     private bool _disposed;
 
     public Task<IReadOnlyList<Meeting>> GetUpcomingMeetingsAsync(
@@ -73,19 +82,28 @@ internal sealed class OutlookCalendarService : IDisposable
         }
 
         _disposed = true;
-        _dispatcher.Dispose();
+
+        // Release cached COM references on their owning STA after any queued
+        // calendar request has completed. Do not block the WPF UI during shutdown.
+        var releaseTask = _dispatcher.InvokeAsync(() =>
+        {
+            ReleaseCachedCalendarObjects();
+            return true;
+        });
+
+        _ = releaseTask.ContinueWith(
+            _ => _dispatcher.Dispose(),
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
     }
 
-    private static IReadOnlyList<Meeting> GetUpcomingMeetingsCore(
+    private IReadOnlyList<Meeting> GetUpcomingMeetingsCore(
         DateTime now,
         TimeSpan lookAhead,
         IReadOnlySet<string> dismissedEntryIds,
         string? preferredOutlookItemId)
     {
-        object? outlook = null;
-        object? session = null;
-        object? calendar = null;
-        object? items = null;
         object? restricted = null;
         var stage = "Outlook-Instanz verbinden";
         var scanStopwatch = Stopwatch.StartNew();
@@ -93,25 +111,8 @@ internal sealed class OutlookCalendarService : IDisposable
 
         try
         {
-            outlook = RequireOutlookObject(GetRunningOutlook(), "laufende Outlook-Instanz", stage);
-            dynamic outlookApp = outlook;
-
-            stage = "MAPI-Namespace öffnen";
-            session = RequireOutlookObject(outlookApp.GetNamespace("MAPI"), "MAPI-Namespace", stage);
-            dynamic mapi = session;
-
-            stage = "Standardkalender öffnen";
-            calendar = RequireOutlookObject(
-                mapi.GetDefaultFolder(OlFolderCalendar), "Standardkalender", stage);
-            dynamic calendarFolder = calendar;
-
-            stage = "Kalender-Terminsammlung öffnen";
-            items = RequireOutlookObject(calendarFolder.Items, "Kalender-Terminsammlung", stage);
-            dynamic calendarItems = items;
-
-            stage = "Kalender-Terminsammlung vorbereiten";
-            calendarItems.Sort("[Start]", false);
-            calendarItems.IncludeRecurrences = true;
+            var calendarItemsObject = GetOrCreateSortedCalendarItems(ref stage);
+            dynamic calendarItems = calendarItemsObject;
 
             var from = now.AddMinutes(-3);
             var until = now.Add(lookAhead);
@@ -270,6 +271,7 @@ internal sealed class OutlookCalendarService : IDisposable
         }
         catch (RuntimeBinderException ex)
         {
+            InvalidateCalendarCache();
             DiagnosticsLog.Write("OutlookDynamicCallFailed", ex, $"Stage={stage}");
             throw new InvalidOperationException(
                 $"Ein dynamischer Outlook-Aufruf ist fehlgeschlagen. Betroffener Schritt: {stage}. Details: {ex.Message}",
@@ -277,6 +279,9 @@ internal sealed class OutlookCalendarService : IDisposable
         }
         catch (COMException ex)
         {
+            // A disconnected or stale Outlook RCW must not poison future polls.
+            // The next poll will bind to the currently running Outlook instance.
+            InvalidateCalendarCache();
             DiagnosticsLog.Write("OutlookComCallFailed", ex, $"Stage={stage}");
             var code = $"0x{ex.HResult:X8}";
             var outlookRunning = IsOutlookProcessRunning();
@@ -307,10 +312,6 @@ internal sealed class OutlookCalendarService : IDisposable
         finally
         {
             ReleaseComObject(restricted);
-            ReleaseComObject(items);
-            ReleaseComObject(calendar);
-            ReleaseComObject(session);
-            ReleaseComObject(outlook);
 
             scanStopwatch.Stop();
             if (scanStopwatch.ElapsedMilliseconds >= SlowCalendarScanThresholdMs)
@@ -332,6 +333,101 @@ internal sealed class OutlookCalendarService : IDisposable
 
         throw new InvalidOperationException(
             $"Outlook hat für '{objectName}' kein Objekt zurückgegeben. Betroffener Schritt: {stage}.");
+    }
+
+    private object GetOrCreateSortedCalendarItems(ref string stage)
+    {
+        if (_cachedCalendarItems is not null)
+        {
+            return _cachedCalendarItems;
+        }
+
+        object? outlook = null;
+        object? session = null;
+        object? calendar = null;
+        object? items = null;
+
+        try
+        {
+            stage = "Outlook-Instanz verbinden";
+            outlook = RequireOutlookObject(
+                GetRunningOutlook(),
+                "laufende Outlook-Instanz",
+                stage);
+            dynamic outlookApp = outlook;
+
+            stage = "MAPI-Namespace öffnen";
+            session = RequireOutlookObject(
+                outlookApp.GetNamespace("MAPI"),
+                "MAPI-Namespace",
+                stage);
+            dynamic mapi = session;
+
+            stage = "Standardkalender öffnen";
+            calendar = RequireOutlookObject(
+                mapi.GetDefaultFolder(OlFolderCalendar),
+                "Standardkalender",
+                stage);
+            dynamic calendarFolder = calendar;
+
+            stage = "Kalender-Terminsammlung öffnen";
+            items = RequireOutlookObject(
+                calendarFolder.Items,
+                "Kalender-Terminsammlung",
+                stage);
+            dynamic calendarItems = items;
+
+            // Outlook requires this exact order for recurring appointments:
+            // Sort ascending by Start, enable IncludeRecurrences, then Restrict.
+            // Cache the resulting collection so the expensive full-calendar sort
+            // is not repeated on every background poll.
+            stage = "Kalender-Terminsammlung sortieren";
+            calendarItems.Sort("[Start]", false);
+
+            stage = "Terminserien aktivieren";
+            calendarItems.IncludeRecurrences = true;
+
+            _cachedOutlook = outlook;
+            _cachedSession = session;
+            _cachedCalendar = calendar;
+            _cachedCalendarItems = items;
+
+            // The cache now owns the COM references. Do not release the locals.
+            outlook = null;
+            session = null;
+            calendar = null;
+            items = null;
+
+            return _cachedCalendarItems;
+        }
+        catch
+        {
+            ReleaseComObject(items);
+            ReleaseComObject(calendar);
+            ReleaseComObject(session);
+            ReleaseComObject(outlook);
+            throw;
+        }
+    }
+
+    private void InvalidateCalendarCache()
+    {
+        ReleaseCachedCalendarObjects();
+    }
+
+    private void ReleaseCachedCalendarObjects()
+    {
+        // Release children before their parent objects. This method is always
+        // invoked on the Outlook STA dispatcher.
+        ReleaseComObject(_cachedCalendarItems);
+        ReleaseComObject(_cachedCalendar);
+        ReleaseComObject(_cachedSession);
+        ReleaseComObject(_cachedOutlook);
+
+        _cachedCalendarItems = null;
+        _cachedCalendar = null;
+        _cachedSession = null;
+        _cachedOutlook = null;
     }
 
     private const int MonikerUnavailable = unchecked((int)0x800401E3);

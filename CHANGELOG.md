@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.4 – 2026-12-01
+
+### Logo-Darstellung
+- Weißen Hintergrund, Rahmen und abgerundeten Container um die KOSTAL-Wortmarke im normalen Hauptfenster entfernt.
+- Auch im Mehrmonitor-Erinnerungsfenster wird die Wortmarke ohne PictureBox-Hintergrund und ohne Rahmen angezeigt.
+- Die transparente PNG-Datei und Positionierung des Logos bleiben erhalten; Layout, Kalenderfunktionen und Erinnerungsaktionen wurden nicht verändert.
+
 ## 0.10.3 – 2026-12-01
 
 ### Performance und Kalenderabruf

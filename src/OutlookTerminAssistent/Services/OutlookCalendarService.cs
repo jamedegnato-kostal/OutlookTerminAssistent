@@ -108,11 +108,18 @@ internal sealed class OutlookCalendarService : IDisposable
         object? restricted = null;
         var stage = "Outlook-Instanz verbinden";
         var scanStopwatch = Stopwatch.StartNew();
+        var phaseStarted = Stopwatch.GetTimestamp();
+        var contextMilliseconds = 0d;
+        var collectionMilliseconds = 0d;
+        var filterMilliseconds = 0d;
+        var enumerationMilliseconds = 0d;
         var index = 0;
 
         try
         {
             var calendarFolderObject = GetOrCreateCalendarFolder(ref stage);
+            contextMilliseconds = Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
+            phaseStarted = Stopwatch.GetTimestamp();
             dynamic calendarFolder = calendarFolderObject;
 
             stage = "Frische Kalender-Terminsammlung öffnen";
@@ -130,6 +137,8 @@ internal sealed class OutlookCalendarService : IDisposable
 
             stage = "Terminserien aktivieren";
             calendarItems.IncludeRecurrences = true;
+            collectionMilliseconds = Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
+            phaseStarted = Stopwatch.GetTimestamp();
 
             var from = now.AddMinutes(-3);
             var until = now.Add(lookAhead);
@@ -146,6 +155,8 @@ internal sealed class OutlookCalendarService : IDisposable
             stage = "Termine im Zeitfenster filtern";
             restricted = RequireOutlookObject(
                 calendarItems.Restrict(filter), "gefilterte Kalender-Terminsammlung", stage);
+            filterMilliseconds = Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
+            phaseStarted = Stopwatch.GetTimestamp();
             dynamic matchingItems = restricted;
 
             // The UI only needs the earliest non-dismissed meeting and, when one is
@@ -282,6 +293,7 @@ internal sealed class OutlookCalendarService : IDisposable
                 result.Add(preferredMeeting);
             }
 
+            enumerationMilliseconds = Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
             return result;
         }
         catch (RuntimeBinderException ex)
@@ -335,7 +347,13 @@ internal sealed class OutlookCalendarService : IDisposable
                 // Keep diagnostics useful without recording appointment data.
                 DiagnosticsLog.Write(
                     "CalendarScanSlow",
-                    detail: $"ElapsedMs={scanStopwatch.ElapsedMilliseconds}; ItemsVisited={index}; Stage={stage}");
+                    detail:
+                        $"ElapsedMs={scanStopwatch.ElapsedMilliseconds}; " +
+                        $"ContextMs={contextMilliseconds:0}; " +
+                        $"CollectionAndSortMs={collectionMilliseconds:0}; " +
+                        $"RestrictMs={filterMilliseconds:0}; " +
+                        $"EnumerationMs={enumerationMilliseconds:0}; " +
+                        $"ItemsVisited={index}; Stage={stage}");
             }
         }
     }

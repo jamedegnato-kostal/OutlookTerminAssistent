@@ -33,7 +33,7 @@ Die vom Projektverantwortlichen bereitgestellte KOSTAL-Wortmarke liegt lokal unt
 - `docs/assets/kostal-logo.png` für README und Repository-Banner
 - `src/OutlookTerminAssistent/Assets/kostal-logo.png` für den Anwendungskopf und das Mehrmonitor-Erinnerungsfenster
 
-Die Wortmarke wird unverändert auf einer weißen Fläche dargestellt. Sie wird weder neu eingefärbt noch gestaucht oder angeschnitten. Eine lokale Datei stellt sicher, dass README und Programm nicht von einem externen Logo-Server abhängig sind.
+Die Wortmarke wird unverändert auf weißem Grund dargestellt. Sie wird weder neu eingefärbt noch gestaucht oder angeschnitten. Im Repository-Banner steht sie frei auf der weißen Bannerfläche – ohne zusätzliche Box, Rahmen oder Schatten. Eine lokale Datei stellt sicher, dass README und Programm nicht von einem externen Logo-Server abhängig sind.
 
 ## Programmsymbol
 
@@ -63,7 +63,7 @@ Hauptaktionen sind mindestens 44 px hoch. Der Notausstieg bleibt als kleine, abe
 - WinForms-Meeting-Overlay: dieselbe Palette, konsistente Text-Hierarchie und lokale KOSTAL-Wortmarke oben rechts auf weißer Fläche.
 - Mehrmonitor-Dimmer: neutrales dunkelblaues Overlay.
 - App- und Tray-Icon: eigenständiges Kalender-Uhr-Symbol in Blau, Hellblau und Grau.
-- Repository-Banner und Status-Badges: gleiche Farbwelt und lokal eingebundene Wortmarke.
+- Repository-Banner und Status-Badges: reduzierte, helle Gestaltung in der gleichen Farbwelt; die Wortmarke steht ohne zusätzliche Umrandung auf weißem Grund.
 
 ## Projekt- und Markenkontext
 

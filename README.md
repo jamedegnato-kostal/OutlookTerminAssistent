@@ -1,13 +1,7 @@
 # Outlook Termin Assistent
 
-<div align="center">
-
-<img src="docs/assets/kostal-logo.png" alt="KOSTAL-Wortmarke" width="190" />&nbsp;&nbsp;&nbsp;<img src="docs/assets/outlook-termin-assistent-icon.svg" alt="Outlook Termin Assistent – Kalender mit Uhr" width="68" />
-
-</div>
-
 <p align="center">
-  <img src="docs/repository-banner.svg" alt="Outlook Termin Assistent – Projektbanner" width="100%" />
+  <img src="docs/repository-banner.svg" alt="Outlook Termin Assistent – Windows-Assistent für klassisches Outlook mit Kalender-Uhr-Symbol" width="100%" />
 </p>
 
 <div align="center">
@@ -37,7 +31,7 @@ Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht d
 | **Plattform** | Windows 10 / 11, 64-Bit |
 | **Kalender** | Klassisches Microsoft Outlook für Windows |
 | **Technologie** | C# · .NET 10 · WPF · WinForms |
-| **Version im Entwicklungszweig** | 0.10.3 |
+| **Aktuelle Version** | [0.10.4](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.4) |
 | **Projektverantwortung** | Jeff Amedegnato |
 
 ## Was das Tool macht
@@ -58,7 +52,7 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Begin
 
 ## Download
 
-Die bisherige Veröffentlichung bleibt unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases) verfügbar. Version **0.10.3** wird nach erfolgreichem Build auf `main` automatisch als Release veröffentlicht.
+Die aktuelle Version **[0.10.4](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.4)** ist veröffentlicht. Frühere Versionen und die beiden Windows-x64-Pakete findest du unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
 
 Die Windows-x64-Einzeldateien werden mit ReadyToRun veröffentlicht. Das kann den JIT-Aufwand beim Start reduzieren; ein tatsächlicher Zeitgewinn muss auf dem Ziel-PC gemessen werden.
 

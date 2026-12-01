@@ -1,47 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
-<title id="title">Outlook Termin Assistent</title>
-<desc id="desc">Eigenständiger Outlook-Erinnerungsassistent im KOSTAL-Blau- und Grausystem mit lokal eingebundener KOSTAL-Wortmarke und Kalender-Countdown-Visualisierung.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="480" viewBox="0 0 1600 480" role="img" aria-labelledby="title desc">
+<title id="title">Outlook Termin Assistent – Repository-Banner</title>
+<desc id="desc">Schlichtes, modernes Banner mit dem Kalender-Uhr-Symbol, der unveränderten KOSTAL-Wortmarke auf weißem Grund und den Kernfunktionen der Windows-Anwendung.</desc>
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4B73A5"/><stop offset=".58" stop-color="#6F94BB"/><stop offset="1" stop-color="#8CAFD2"/></linearGradient>
-  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EBEDED"/></linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+  <linearGradient id="rightWash" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#D2E3EB" stop-opacity=".85"/>
+    <stop offset="1" stop-color="#EBEDED"/>
+  </linearGradient>
+  <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="11"/>
+  </filter>
 </defs>
-<rect width="1600" height="560" rx="34" fill="url(#bg)"/>
-<circle cx="1500" cy="12" r="300" fill="#D2E3EB" opacity=".14"/>
-<circle cx="1450" cy="550" r="270" fill="#1F2A34" opacity=".13" filter="url(#shadow)"/>
-<path d="M0 465c280-105 455 95 760-5s560-50 840 5v95H0z" fill="#FFFFFF" opacity=".07"/>
+<rect width="1600" height="480" fill="#FFFFFF"/>
+<rect width="1600" height="9" fill="#4B73A5"/>
+<path d="M1040 132H1600V470H1040Q1010 470 1010 440V162Q1010 132 1040 132Z" fill="url(#rightWash)"/>
+<path d="M1040 132H1600" stroke="#C8CDCD" stroke-width="1"/>
+<circle cx="1372" cy="295" r="205" fill="#8CAFD2" opacity=".18"/>
+<circle cx="1512" cy="165" r="72" fill="#4B73A5" opacity=".06"/>
+<path d="M0 470H1600" stroke="#C8CDCD" stroke-width="1"/>
 <g font-family="Segoe UI,Arial,sans-serif">
-  <rect x="92" y="42" width="238" height="62" rx="15" fill="#FFFFFF" stroke="#D2E3EB" stroke-width="2"/>
-  <image href="data:image/png;base64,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" x="111" y="57" width="200" height="44" preserveAspectRatio="xMidYMid meet"/>
-  <rect x="96" y="132" width="445" height="36" rx="18" fill="#1F2A34" fill-opacity=".18" stroke="#D2E3EB" stroke-opacity=".55"/>
-  <circle cx="118" cy="150" r="5" fill="#D2E3EB"/>
-  <text x="138" y="156" fill="#FFFFFF" font-size="15" font-weight="700" letter-spacing="2">WINDOWS · KLASSISCHES OUTLOOK</text>
-  <text x="94" y="276" fill="#FFFFFF" font-size="70" font-weight="750" letter-spacing="-2">Outlook Termin</text>
-  <text x="94" y="356" fill="#FFFFFF" font-size="70" font-weight="750" letter-spacing="-2">Assistent</text>
-  <text x="100" y="415" fill="#FFFFFF" font-size="25">Wichtige Besprechungen. Im Blick. Zur richtigen Zeit.</text>
-  <text x="101" y="463" fill="#EBEDED" font-size="19">Eigenständige Entwicklung von Jeff Amedegnato</text>
-  <rect x="101" y="500" width="122" height="5" rx="2.5" fill="#D2E3EB"/>
-  <rect x="232" y="500" width="58" height="5" rx="2.5" fill="#8CAFD2"/>
-  <rect x="299" y="500" width="30" height="5" rx="2.5" fill="#EBEDED"/>
+  <rect x="94" y="94" width="6" height="30" rx="3" fill="#4B73A5"/>
+  <text x="119" y="116" fill="#4B73A5" font-size="16" font-weight="700" letter-spacing="2.4">WINDOWS-TOOL FÜR KLASSISCHES OUTLOOK</text>
+  <text x="94" y="219" fill="#1F2A34" font-size="64" font-weight="700" letter-spacing="-2.1">Outlook Termin Assistent</text>
+  <text x="99" y="278" fill="#1F2A34" font-size="27" font-weight="600">Wichtige Besprechungen. Im Blick. Zur richtigen Zeit.</text>
+  <text x="100" y="325" fill="#505C66" font-size="20">Rechtzeitige Erinnerungen mit Live-Countdown und Mehrmonitor-Alarm.</text>
+  <line x1="100" y1="365" x2="920" y2="365" stroke="#C8CDCD" stroke-width="1.5"/>
+  <text x="100" y="405" fill="#4B73A5" font-size="14" font-weight="700" letter-spacing="1.2">KALENDERÜBERWACHUNG</text>
+  <line x1="315" y1="390" x2="315" y2="413" stroke="#C8CDCD" stroke-width="1.5"/>
+  <text x="340" y="405" fill="#4B73A5" font-size="14" font-weight="700" letter-spacing="1.2">LIVE-COUNTDOWN</text>
+  <line x1="520" y1="390" x2="520" y2="413" stroke="#C8CDCD" stroke-width="1.5"/>
+  <text x="545" y="405" fill="#4B73A5" font-size="14" font-weight="700" letter-spacing="1.2">MEHRMONITOR-ALARM</text>
+  <text x="100" y="450" fill="#828787" font-size="15">Eigenständige Entwicklung von Jeff Amedegnato</text>
+  <image href="data:image/png;base64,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" x="1300" y="43" width="222" height="48" preserveAspectRatio="xMidYMid meet"/>
 </g>
-<g transform="translate(1004 58)" font-family="Segoe UI,Arial,sans-serif">
-  <rect x="12" y="18" width="494" height="430" rx="32" fill="#1F2A34" opacity=".18" filter="url(#shadow)"/>
-  <rect width="494" height="430" rx="30" fill="url(#panel)" stroke="#D2E3EB" stroke-width="3"/>
-  <path d="M0 30Q0 0 30 0h434q30 0 30 30v61H0z" fill="#4B73A5"/>
-  <text x="34" y="54" fill="#FFFFFF" font-size="19" font-weight="700" letter-spacing="1.5">NÄCHSTER TERMIN</text>
-  <circle cx="451" cy="44" r="7" fill="#D2E3EB"/>
-  <rect x="34" y="119" width="426" height="124" rx="18" fill="#FFFFFF" stroke="#C8CDCD" stroke-width="2"/>
-  <rect x="54" y="139" width="76" height="84" rx="13" fill="#D2E3EB"/>
-  <text x="92" y="166" fill="#4B73A5" font-size="14" font-weight="700" text-anchor="middle">NOV</text>
-  <text x="92" y="203" fill="#1F2A34" font-size="30" font-weight="750" text-anchor="middle">30</text>
-  <text x="151" y="169" fill="#1F2A34" font-size="20" font-weight="700">Projektbesprechung</text>
-  <text x="151" y="199" fill="#505C66" font-size="16">10:30 Uhr · Outlook-Kalender</text>
-  <rect x="34" y="264" width="426" height="128" rx="19" fill="#D2E3EB"/>
-  <circle cx="96" cy="328" r="38" fill="#4B73A5" stroke="#FFFFFF" stroke-width="3"/>
-  <path d="M96 303v25l18 13" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="96" cy="328" r="4" fill="#FFFFFF"/>
-  <text x="155" y="314" fill="#1F2A34" font-size="14" font-weight="700" letter-spacing="1.5">ERINNERUNG IN</text>
-  <text x="154" y="355" fill="#4B73A5" font-size="34" font-weight="750">05:00 MIN</text>
-  <text x="154" y="376" fill="#505C66" font-size="12">Live-Countdown · Mehrmonitor-Alarm</text>
+<g transform="translate(1151 154) scale(1.08)">
+  <rect x="18" y="18" width="238" height="238" rx="54" fill="#1F2A34" opacity=".12" filter="url(#softShadow)"/>
+  <rect x="9" y="9" width="238" height="238" rx="54" fill="#4B73A5"/>
+  <rect x="34" y="31" width="155" height="160" rx="22" fill="#FFFFFF" stroke="#D2E3EB" stroke-width="4"/>
+  <path d="M34 53q0-22 22-22h111q22 0 22 22v35H34z" fill="#4B73A5"/>
+  <rect x="70" y="17" width="13" height="43" rx="6.5" fill="#EBEDED" stroke="#C8CDCD" stroke-width="2"/>
+  <rect x="139" y="17" width="13" height="43" rx="6.5" fill="#EBEDED" stroke="#C8CDCD" stroke-width="2"/>
+  <path d="M51 101h120" stroke="#D2E3EB" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#EBEDED">
+    <rect x="54" y="116" width="18" height="18" rx="5"/><rect x="83" y="116" width="18" height="18" rx="5"/>
+    <rect x="112" y="116" width="18" height="18" rx="5"/><rect x="141" y="116" width="18" height="18" rx="5"/>
+    <rect x="54" y="146" width="18" height="18" rx="5"/><rect x="83" y="146" width="18" height="18" rx="5"/>
+    <rect x="141" y="146" width="18" height="18" rx="5"/>
+  </g>
+  <rect x="112" y="146" width="18" height="18" rx="5" fill="#8CAFD2"/>
+  <circle cx="181" cy="181" r="67" fill="#FFFFFF" stroke="#C8CDCD" stroke-width="5"/>
+  <circle cx="181" cy="181" r="57" fill="#4B73A5" stroke="#D2E3EB" stroke-width="3"/>
+  <g fill="#D2E3EB">
+    <circle cx="181" cy="140" r="3.5"/><circle cx="222" cy="181" r="3.5"/>
+    <circle cx="181" cy="222" r="3.5"/><circle cx="140" cy="181" r="3.5"/>
+  </g>
+  <path d="M181 155v26l24 14" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="181" cy="181" r="5" fill="#FFFFFF"/>
 </g>
+<rect x="0" y="470" width="1600" height="10" fill="#4B73A5"/>
+<rect x="1060" y="470" width="300" height="10" fill="#8CAFD2"/>
+<rect x="1360" y="470" width="240" height="10" fill="#D2E3EB"/>
 </svg>

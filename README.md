@@ -37,7 +37,7 @@ Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht d
 | **Plattform** | Windows 10 / 11, 64-Bit |
 | **Kalender** | Klassisches Microsoft Outlook für Windows |
 | **Technologie** | C# · .NET 10 · WPF · WinForms |
-| **Version im Entwicklungszweig** | 0.10.2 |
+| **Version im Entwicklungszweig** | 0.10.3 |
 | **Projektverantwortung** | Jeff Amedegnato |
 
 ## Was das Tool macht
@@ -58,9 +58,11 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Begin
 
 ## Download
 
-Die bisherige stabile Veröffentlichung bleibt unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases) verfügbar. Version **0.10.2** wird nach erfolgreichem Build auf `main` automatisch als Release veröffentlicht.
+Die bisherige Veröffentlichung bleibt unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases) verfügbar. Version **0.10.3** wird nach erfolgreichem Build auf `main` automatisch als Release veröffentlicht.
 
-Die geplanten Pakete sind Windows-x64-Einzeldateien:
+Die Windows-x64-Einzeldateien werden mit ReadyToRun veröffentlicht. Das kann den JIT-Aufwand beim Start reduzieren; ein tatsächlicher Zeitgewinn muss auf dem Ziel-PC gemessen werden.
+
+Die Pakete sind:
 
 | Paket | Voraussetzung |
 |---|---|

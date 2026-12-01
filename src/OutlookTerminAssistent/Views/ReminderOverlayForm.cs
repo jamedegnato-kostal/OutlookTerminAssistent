@@ -98,8 +98,8 @@ internal sealed class ReminderOverlayForm : Form
         var logoPicture = new PictureBox
         {
             Image = _kostalLogo,
-            BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle,
+            BackColor = Color.Transparent,
+            BorderStyle = BorderStyle.None,
             SizeMode = PictureBoxSizeMode.Zoom,
             Location = new Point(_contentPanel.Width - 34 - 140, 16),
             Size = new Size(140, 32),

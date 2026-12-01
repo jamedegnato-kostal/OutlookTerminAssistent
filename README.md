@@ -6,8 +6,6 @@
 
 <div align="center">
 
-**Wichtige Besprechungen. Im Blick. Zur richtigen Zeit.**
-
 Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht den Standardkalender und erinnert rechtzeitig mit Live-Countdown und einem bildschirmübergreifenden Alarmfenster.
 
 **Eigenständig von Jeff Amedegnato entwickelt – für den vorgesehenen Einsatz bei KOSTAL.**

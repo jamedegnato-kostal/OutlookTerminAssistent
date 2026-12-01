@@ -21,7 +21,14 @@ Die selbstenthaltende Einzel-EXE verwendet `IncludeNativeLibrariesForSelfExtract
 
 Die Framework-dependent Fast-Start-EXE bündelt weiterhin die App in einer einzelnen EXE, nutzt aber die auf Windows installierte .NET 10 Desktop Runtime und enthält die native Laufzeit nicht selbst. Dadurch entfällt das Bundle-Entpacken der nativen .NET-Runtime beim App-Start. Voraussetzung ist die einmalige Installation der .NET 10 Desktop Runtime x64. Die vollständig selbstenthaltende EXE bleibt als portable Alternative erhalten.
 
-ReadyToRun ist nicht Teil des Standardbuilds. Es erhöht die Dateigröße; ohne reproduzierbare Messung auf dem Zielgerät ist ein Geschwindigkeitsgewinn nicht belegt.
+ReadyToRun wird für beide Release-Publish-Varianten aktiviert (`PublishReadyToRun=true`):
+
+- .NET-Assemblies werden beim Veröffentlichen zusätzlich als native ReadyToRun-Images vorkompiliert. Das reduziert den JIT-Aufwand beim Prozessstart und bei erstmalig ausgeführten Codepfaden.
+- Die Option gilt nur für die Release-Publish-Schritte; Debug- und normale Build-Ausgaben bleiben unverändert.
+- Nachteile sind größere EXE-Dateien und längere Publish-Zeiten. ReadyToRun ersetzt den JIT nicht vollständig.
+- Es wird kein Geschwindigkeitsgewinn behauptet, bevor Kaltstart und Warmstart auf dem Ziel-PC gemessen wurden. Die Größen beider EXE-Dateien stehen im GitHub-Actions-Buildlog.
+
+Die Anwendung bleibt bei .NET 10, WPF/WinForms und klassischem Outlook-COM. NativeAOT, Server-GC, feste ThreadPool-Minimumwerte sowie `Span<T>`/`ArrayPool<T>` werden nicht pauschal aktiviert: Die Diskussionen zu ThreadPool-Werten beziehen sich überwiegend auf Serverlast; Speichertechniken dieser Art sind erst nach einem Allocation-Profil sinnvoll. Für die Laufzeitanalyse sind `dotnet-counters` und `dotnet-trace` geeigneter als ungemessene Mikrooptimierungen.
 
 ## Hintergrundmodus
 

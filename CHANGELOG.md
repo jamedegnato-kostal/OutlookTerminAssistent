@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.3 – 2026-12-01
+
+### Performance und Kalenderabruf
+- Countdown-Aktualisierung von statischen Meeting-Texten getrennt, sodass der Sekundentakt keine unnötigen UI-Textupdates mehr ausführt.
+- WPF-Statuspinsel und WinForms-Schriftarten werden wiederverwendet; Overlay-Schleifen vermeiden zusätzliche LINQ-Enumerationen.
+- Outlook-Anwendung, MAPI-Sitzung und Kalenderordner werden auf dem dedizierten STA-Thread wiederverwendet. Die `Items`-Sammlung wird pro Abruf frisch gelesen, um Serientermine und Ausnahmen korrekt abzubilden.
+- Ganztägige Termine werden bereits im Outlook-Filter ausgeschlossen.
+- Langsame Kalenderabfragen erhalten getrennte Zeitmessungen pro Phase, ohne Kalenderinhalte zu protokollieren.
+
+### Meeting-Link-Erkennung und Qualität
+- Meeting-Link-Erkennung auf .NET `GeneratedRegex` umgestellt.
+- Automatisierte Tests für Teams, Zoom, Webex, Satzzeichen, Groß-/Kleinschreibung und ungültige Eingaben ergänzt.
+
+### Build und Veröffentlichung
+- Beide Windows-x64-Publish-Varianten verwenden ReadyToRun, um JIT-Arbeit beim Start zu reduzieren.
+- Die bestehende Self-contained- und Fast-Start-Ausgabe bleiben als getrennte Einzeldateien verfügbar.
+- Ein messbarer Startzeitgewinn wird erst nach Vergleich auf dem Ziel-PC behauptet.
+
+
 ## 0.10.2 – 2026-12-01
 
 ### Erinnerungsfenster

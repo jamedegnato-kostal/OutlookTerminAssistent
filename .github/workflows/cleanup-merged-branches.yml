@@ -1,0 +1,74 @@
+name: Cleanup merged branches
+
+on:
+  push:
+    branches:
+      - main
+
+# Keep the default branch clean after every successful merge to main.
+# Only remove same-repository branches that have a merged PR into main
+# and no open PR. The main branch is never eligible for deletion.
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: cleanup-merged-branches
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Remove merged source branches
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          mapfile -t branches < <(
+            gh api --paginate "repos/${REPOSITORY}/branches?per_page=100" --jq '.[].name'
+          )
+
+          for branch in "${branches[@]}"; do
+            if [[ "${branch}" == "main" ]]; then
+              continue
+            fi
+
+            open_count="$(
+              gh api --paginate "repos/${REPOSITORY}/pulls?state=open&per_page=100" \
+                --jq --arg branch "${branch}" --arg repo "${REPOSITORY}" \
+                '.[] | select(.head.ref == $branch and .head.repo.full_name == $repo and .base.ref == "main") | .number' \
+              | wc -l | tr -d ' '
+            )"
+
+            merged_count="$(
+              gh api --paginate "repos/${REPOSITORY}/pulls?state=closed&per_page=100" \
+                --jq --arg branch "${branch}" --arg repo "${REPOSITORY}" \
+                '.[] | select(.merged_at != null and .head.ref == $branch and .head.repo.full_name == $repo and .base.ref == "main") | .number' \
+              | wc -l | tr -d ' '
+            )"
+
+            if [[ "${open_count}" == "0" && "${merged_count}" != "0" ]]; then
+              encoded_branch="$(jq -rn --arg value "${branch}" '$value | @uri')"
+              gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/${encoded_branch}"
+              echo "Deleted merged branch: ${branch}"
+            else
+              echo "Kept ${branch} (open PRs: ${open_count}; merged PRs: ${merged_count})"
+            fi
+          done
+
+          mapfile -t remaining < <(
+            gh api --paginate "repos/${REPOSITORY}/branches?per_page=100" --jq '.[].name' | sort
+          )
+
+          if [[ "${#remaining[@]}" -ne 1 || "${remaining[0]}" != "main" ]]; then
+            printf 'Remaining branches:\n%s\n' "${remaining[*]}"
+            echo "A non-main branch remains; inspect it before removing anything else."
+            exit 1
+          fi
+
+          echo "Repository now has exactly one branch: main."

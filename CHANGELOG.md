@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Sicherheit
+- Meeting-Link-Erkennung validiert jetzt den tatsächlich geparsten HTTPS-Host, den Standardport und den vorgesehenen URL-Pfad. Anbieterähnliche Fremddomains und irreführende Subdomain-Konstruktionen werden abgelehnt.
+- Regressionstests decken Look-alike-Domains, URI-Benutzerdaten, abweichende Ports und nicht unterstützte Pfade ab.
+- Die Kalenderidentität verwendet bei fehlender `EntryID` die globale Outlook-Termin-ID plus Startzeit; Terminbetreffzeilen werden nicht mehr als persistierbare ID verwendet.
+
+### Robustheit
+- Fehlende Outlook-Element-IDs überspringen den Eintrag, ohne den COM-Enumerationscursor innerhalb des `try`-Blocks vorzeitig zu verschieben. Die aktuell referenzierte COM-Instanz wird dadurch im `finally` freigegeben.
+- Ein Regex-Timeout bei der Meeting-Link-Erkennung wird kontrolliert als „kein erkannter Link“ behandelt.
+- Die Suche läuft nach einem nicht unterstützten Look-alike-Link weiter und kann einen nachfolgenden gültigen Teams-Link erkennen.
+
+### Repositorypflege
+- Einheitliche EditorConfig-Regeln für C#, XAML, Projektdateien, YAML und Markdown ergänzt.
+- Commit-Signierung für neue Beiträge dokumentiert und von der EXE-Authenticode-Signierung abgegrenzt.
+
+
+
 ## 0.10.8 – 2026-12-04
 
 ### Präsentationsschutz entfernt

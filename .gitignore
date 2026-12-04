@@ -424,3 +424,18 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+
+# Local signing credentials. Public SSH keys (*.pub) remain trackable.
+*.p12
+*.key
+*.pem
+*.snk
+*.jks
+*.keystore
+**/id_ed25519*
+!**/id_ed25519*.pub
+**/id_rsa*
+!**/id_rsa*.pub
+**/id_ecdsa*
+!**/id_ecdsa*.pub

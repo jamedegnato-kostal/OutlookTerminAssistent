@@ -181,18 +181,20 @@ internal sealed class OutlookCalendarService : IDisposable
                 {
                     dynamic item = appointment;
                     var start = Convert.ToDateTime(item.Start, CultureInfo.CurrentCulture);
-                    var outlookItemId = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture);
+                    var entryIdFromStore = Convert.ToString(item.EntryID, CultureInfo.InvariantCulture);
+                    var globalAppointmentId = string.IsNullOrWhiteSpace(entryIdFromStore)
+                        ? Convert.ToString(item.GlobalAppointmentID, CultureInfo.InvariantCulture)
+                        : null;
+                    var outlookItemId = OutlookItemIdentity.Resolve(entryIdFromStore, globalAppointmentId);
 
-                    // EntryID should normally be present. Keep the old fallback for
-                    // unusual Outlook providers, accepting one extra Subject read there.
-                    if (string.IsNullOrWhiteSpace(outlookItemId))
+                    if (outlookItemId is null)
                     {
-                        var fallbackSubject = Convert.ToString(
-                            item.Subject,
-                            CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
-                        outlookItemId = $"{fallbackSubject}|{start:O}";
+                        // Never persist a subject or other calendar content as an ID.
+                        // Both Outlook identifiers are missing, so skip this malformed item.
+                        DiagnosticsLog.Write("CalendarItemIdentityMissing", detail: $"Index={index}");
                     }
-
+                    else
+                    {
                     var entryId = $"{outlookItemId}|{start.Ticks}";
                     var isPreferred = needsPreferredMeeting &&
                                       string.Equals(
@@ -235,6 +237,8 @@ internal sealed class OutlookCalendarService : IDisposable
                         {
                             preferredMeeting = meeting;
                         }
+                    }
+
                     }
                 }
                 catch (COMException ex) when (!OutlookComMessageFilter.IsTransient(ex))

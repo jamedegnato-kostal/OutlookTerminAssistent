@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     private bool _alarmActive;
     private bool _presentationProtectionActive;
     private bool _manualPresentationProtectionActive;
+    private Meeting? _presentationDeferredMeeting;
     private bool _presentationDetectionUnavailableLogged;
     private bool _calendarPollInProgress;
     private bool _calendarErrorActive;
@@ -436,6 +437,12 @@ public partial class MainWindow : Window
 
         if (presentationProtected)
         {
+            // Preserve a due meeting independently from the rolling Outlook query window.
+            if (_currentMeeting is not null && now >= _reminderAt)
+            {
+                _presentationDeferredMeeting ??= _currentMeeting;
+            }
+
             // Keep the calendar current while deferring all visible reminder activity.
             if (now >= _nextCalendarPoll)
             {
@@ -473,6 +480,15 @@ public partial class MainWindow : Window
         if (now >= _nextCalendarPoll)
         {
             _ = PollCalendarAsync();
+        }
+
+        if (_presentationDeferredMeeting is not null)
+        {
+            var deferredMeeting = _presentationDeferredMeeting;
+            _currentMeeting = deferredMeeting;
+            _reminderAt = DateTime.MinValue;
+            StartAlarm(deferredMeeting);
+            return;
         }
 
         if (_currentMeeting is not null && now >= _reminderAt)
@@ -677,6 +693,11 @@ public partial class MainWindow : Window
 
     private void SuspendAlarmForPresentation(DateTime now)
     {
+        if (_currentMeeting is not null)
+        {
+            _presentationDeferredMeeting = _currentMeeting;
+        }
+
         SetEmergencyHotKeyEnabled(false);
         _alarmActive = false;
         _nextAlarmAt = DateTime.MinValue;
@@ -700,11 +721,13 @@ public partial class MainWindow : Window
     {
         if (UpdatePresentationProtectionState(DateTime.Now))
         {
+            _presentationDeferredMeeting = meeting;
             FooterStatusText.Text =
                 "Erinnerung zurückgestellt. Präsentationsschutz ist aktiv; der Termin bleibt vorgemerkt.";
             return;
         }
 
+        _presentationDeferredMeeting = null;
         ShowDashboard();
         _alarmActive = true;
         _nextAlarmAt = DateTime.MinValue;
@@ -736,6 +759,7 @@ public partial class MainWindow : Window
 
         SetEmergencyHotKeyEnabled(false);
         _alarmActive = false;
+        _presentationDeferredMeeting = null;
         _settings.SnoozedMeetingEntryId = _currentMeeting.EntryId;
         _settings.SnoozedUntilLocal = DateTime.Now.Add(delay);
         _reminderAt = _settings.SnoozedUntilLocal.Value;
@@ -761,6 +785,7 @@ public partial class MainWindow : Window
         }
 
         _alarmActive = false;
+        _presentationDeferredMeeting = null;
         _overlays.CloseAll();
         _currentMeeting = null;
         _nextCalendarPoll = DateTime.MinValue;
@@ -840,6 +865,7 @@ public partial class MainWindow : Window
         }
 
         _alarmActive = false;
+        _presentationDeferredMeeting = null;
         _overlays.CloseAll();
         _currentMeeting = null;
         _nextCalendarPoll = DateTime.MinValue;

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.7 – 2026-12-04
+
+### Repository-Vorschau
+- Zwei skalierbare SVG-Designvorschauen für Dashboard und Mehrmonitor-Meeting-Erinnerung ergänzt.
+- Die Vorschauen sind direkt in der README eingebunden und zusätzlich in `docs/UI_PREVIEW.md` erläutert.
+- Beispieltermine und Countdown-Werte sind ausdrücklich als statische Illustrationen gekennzeichnet; sie sind keine Live-Screenshots.
+
+### Anwendung
+- Keine Änderung am Laufzeitverhalten, an der Outlook-Anbindung oder an der Erinnerungslogik.
+
 ## 0.10.6 – 2026-12-04
 
 ### Präsentationserkennung und Testalarm

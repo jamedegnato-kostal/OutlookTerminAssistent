@@ -5,14 +5,10 @@
     <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
       <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity=".28"/>
     </filter>
-    <linearGradient id="desktop" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#e6ebef"/>
-      <stop offset="1" stop-color="#d7e0e5"/>
-    </linearGradient>
   </defs>
 
   <!-- Dimmed desktop context -->
-  <rect width="1200" height="760" rx="20" fill="url(#desktop)"/>
+  <rect width="1200" height="760" rx="20" fill="#ebeded"/>
   <rect x="44" y="42" width="520" height="270" rx="12" fill="#ffffff" stroke="#c8cdcd"/>
   <rect x="44" y="42" width="520" height="42" rx="12" fill="#f4f6f7"/>
   <path d="M44 84h520" stroke="#c8cdcd"/>
@@ -44,10 +40,8 @@
   </g>
   <path d="M226 117h748a12 12 0 0 1 12 12v0H214v0a12 12 0 0 1 12-12z" fill="#8cafd2"/>
   <text x="248" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1" fill="#505c66">BESPRECHUNGSERINNERUNG · OUTLOOK TERMIN ASSISTENT</text>
-  <g transform="translate(847 137)">
-    <text x="0" y="20" font-family="Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="1.2" fill="#222222">KOSTAL</text>
-    <path d="M0 27h98" stroke="#4b73a5" stroke-width="2.5"/>
-  </g>
+  <rect x="836" y="128" width="150" height="44" rx="4" fill="#ffffff"/>
+  <image href="kostal-logo.png" x="848" y="135" width="126" height="30" preserveAspectRatio="xMidYMid meet"/>
 
   <text x="248" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="650" fill="#1f2a34">Zeit für dein Meeting</text>
   <text x="248" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="650" fill="#1f2a34">Projektabstimmung</text>

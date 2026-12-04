@@ -1,6 +1,6 @@
 # Roadmap – Outlook Termin Assistent
 
-## Bis einschließlich Version 0.10.8 umgesetzt
+## Bis einschließlich Version 0.10.9 umgesetzt
 
 - [x] Eigenständiges Repository und klare technische Abgrenzung zum Inspirationsprojekt
 - [x] C#/.NET 10 Windows-Anwendung mit WPF-Dashboard und WinForms-Overlays
@@ -32,6 +32,13 @@
 - [x] KOSTAL-Branding in Hauptfenster und Alarmkarte ohne „KOSTAL Edition“-Produktbezeichnung vereinheitlicht
 - [x] Repository-Auftritt mit Projektbanner, Dokumentation und Release-Downloads überarbeitet
 - [x] Präsentationsschutz aus Anwendung und Infobereich entfernt; keine Windows-/Vollbild-Erkennung oder Microsoft-Graph-Anmeldung in v0.10.8
+- [x] Meeting-Link-Hosts und URL-Pfade werden nach URI-Parsing strikt validiert; Look-alike-Domains, Benutzerdaten und abweichende Ports werden abgelehnt
+- [x] Fehlende Outlook-`EntryID` wird datensparsam über `GlobalAppointmentID` und Startzeit ersetzt; Einträge ohne beide Kennungen werden übersprungen
+- [x] COM-Enumerationscursor wird erst nach Freigabe des aktuellen Outlook-Objekts weitergeschaltet
+- [x] Regex-Timeout in der Meeting-Link-Erkennung wird kontrolliert abgefangen
+- [x] Regressionstests für Meeting-Link-Validierung und Outlook-Identitätsauflösung ergänzt
+- [x] Git-Commit-Signierung, Repository-Konventionen und Schutz lokaler Signaturdateien dokumentiert
+- [x] Arbeitsbranches werden nach PR-Abschluss automatisch bereinigt; `main` bleibt der dauerhafte Projektbranch
 
 ## Priorität 1 – Stabilität auf echten Zielgeräten
 
@@ -72,7 +79,7 @@ Diese Punkte benötigen praktische Tests auf Windows mit klassischem Outlook; ei
 
 ## Nächster Release-Schritt
 
-Version 0.10.8 wurde am 4. Dezember 2026 veröffentlicht. Der nächste Release erhält erst nach Abschluss der priorisierten Stabilitäts- und Qualitätssicherungsarbeiten eine neue Versionsnummer und ausdrückliche Release Notes. Die Build-Pipeline veröffentlicht die beiden Windows-x64-Einzel-EXE-Varianten nach einem erfolgreichen Build auf `main`. Vor einer breiteren Nutzung sind insbesondere die noch offenen Praxistests mit klassischem Outlook, mehreren Monitoren, Docking und unterschiedlichen DPI-Einstellungen erforderlich.
+Version 0.10.9 wird nach erfolgreichem Windows-Build auf `main` automatisch veröffentlicht. Der nächste Versionssprung folgt erst nach Abschluss der priorisierten Stabilitäts- und Qualitätssicherungsarbeiten und erhält eigene Release Notes. Die Build-Pipeline veröffentlicht die beiden Windows-x64-Einzel-EXE-Varianten nach einem erfolgreichen Build auf `main`. Vor einer breiteren Nutzung sind insbesondere die noch offenen Praxistests mit klassischem Outlook, mehreren Monitoren, Docking und unterschiedlichen DPI-Einstellungen erforderlich.
 
 ## Abnahmekriterium für das Kernziel
 

@@ -3,6 +3,8 @@
 ## 0.10.8 – 2026-12-04
 
 ### Präsentationsschutz entfernt
+- Dashboard und Erinnerungsdialog für bessere Lesbarkeit überarbeitet: größere Abschnittslabels, klarere Hierarchie und einheitlichere Abstände.
+- KOSTAL-Wortmarke in Dashboard, Mehrmonitor-Dialog und Vorschauen ausschließlich auf weißer Fläche platziert; die Originaldatei bleibt unverändert.
 - Automatische Windows-/Vollbild-/Sitzungserkennung und manuelle Schutzschalter vollständig aus der Anwendung entfernt.
 - Fällige Erinnerungen werden nicht mehr aufgrund von Präsentations- oder Vollbildzuständen zurückgehalten.
 - Windows-Sitzungsbenachrichtigungen und die dazugehörigen Interop-Aufrufe entfernt.

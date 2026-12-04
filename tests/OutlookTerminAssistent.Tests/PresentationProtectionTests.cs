@@ -16,6 +16,34 @@ public sealed class PresentationProtectionTests
         Assert.Equal(expected, PresentationProtectionService.ShouldDeferReminder(state));
     }
 
+    [Fact]
+    public void DoesNotTreatOwnReminderOverlayAsAFullscreenBusyApplication()
+    {
+        Assert.False(PresentationProtectionService.ShouldDeferReminder(
+            UserNotificationState.Busy,
+            ownReminderOverlayVisible: true));
+    }
+
+    [Theory]
+    [InlineData((int)UserNotificationState.NotPresent)]
+    [InlineData((int)UserNotificationState.RunningD3dFullScreen)]
+    [InlineData((int)UserNotificationState.PresentationMode)]
+    public void KeepsRealProtectedStatesActiveWhileOwnOverlayIsVisible(int rawState)
+    {
+        var state = (UserNotificationState)rawState;
+        Assert.True(PresentationProtectionService.ShouldDeferReminder(
+            state,
+            ownReminderOverlayVisible: true));
+    }
+
+    [Fact]
+    public void DefersBusyStateBeforeAnyReminderOverlayIsShown()
+    {
+        Assert.True(PresentationProtectionService.ShouldDeferReminder(
+            UserNotificationState.Busy,
+            ownReminderOverlayVisible: false));
+    }
+
     [Theory]
     [InlineData((int)UserNotificationState.AcceptsNotifications)]
     [InlineData((int)UserNotificationState.QuietTime)]

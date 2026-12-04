@@ -41,7 +41,7 @@ Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht d
 | **Plattform** | Windows 10 / 11, 64-Bit |
 | **Kalender** | Klassisches Microsoft Outlook für Windows |
 | **Technologie** | C# · .NET 10 · WPF · WinForms |
-| **Aktuelle Version** | [0.10.7](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.7) |
+| **Aktuelle Version** | [0.10.8](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.8) |
 | **Projektverantwortung** | Jeff Amedegnato |
 
 ## Was das Tool macht
@@ -62,7 +62,7 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Begin
 
 ## Download
 
-Die zuletzt veröffentlichte Version ist **[0.10.7](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.7)**. Version 0.10.8 befindet sich noch in Überarbeitung und wird erst nach ausdrücklicher Freigabe veröffentlicht. Frühere Versionen und die Windows-x64-Pakete findest du unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
+Die zuletzt veröffentlichte Version ist **[0.10.8](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.8)** vom 4. Dezember 2026. Die beiden Windows-x64-Pakete stehen im [GitHub Release v0.10.8](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.8) bereit. Frühere Versionen findest du unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
 
 Die Windows-x64-Einzeldateien werden mit ReadyToRun veröffentlicht. Das kann den JIT-Aufwand beim Start reduzieren; ein tatsächlicher Zeitgewinn muss auf dem Ziel-PC gemessen werden.
 
@@ -129,6 +129,7 @@ protokolliert. Das Protokoll enthält technische Fehlerkategorien und HRESULT-We
 | [Visuelles Erscheinungsbild](docs/VISUAL_IDENTITY.md) | Farbwerte, Kontrast und UI-Regeln |
 | [Performance & Hintergrundbetrieb](docs/PERFORMANCE_AND_BACKGROUND_MODE.md) | Tray-Modus und Performance |
 | [Release-Signierung](docs/RELEASE_SIGNING.md) | Code-Signing und Vertrauensmodell |
+| [Git-Commit-Signierung](docs/COMMIT_SIGNING.md) | Signierte Commits und GitHub-Verifizierung |
 | [Support](SUPPORT.md) | Hilfe und Fehlerbehebung |
 | [Sicherheit](SECURITY.md) | Sicherheitsmeldungen |
 | [Mitwirken](CONTRIBUTING.md) | Hinweise für Beiträge |
@@ -150,6 +151,10 @@ dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --config
 Die aktuellen CI-Build-Dateien werden mit einem selbstsignierten Code-Signing-Zertifikat mit dem Betreff **Jeff Amedegnato** signiert. Da keine öffentliche Zertifizierungsstelle diese Identität bestätigt, kann Windows weiterhin „Unbekannter Herausgeber“ oder eine SmartScreen-Warnung anzeigen. Das ist keine öffentliche Vertrauensbestätigung.
 
 Weitere Informationen: [Release-Signierung](docs/RELEASE_SIGNING.md).
+
+## Git-Commits signieren
+
+Die Git-Commit-Signatur ist unabhängig von der Authenticode-Signatur der Windows-EXEs. Neue Projekt-Commits werden mit `git commit -S` signiert. Die Einrichtung für Windows und GitHub ist in der [Anleitung zur Commit-Signierung](docs/COMMIT_SIGNING.md) beschrieben.
 
 ## Fehlerbehebung
 

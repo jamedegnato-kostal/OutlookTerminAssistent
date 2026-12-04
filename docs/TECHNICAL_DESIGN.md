@@ -35,6 +35,7 @@ Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. 
 - Materialisiert nur den frühesten nicht erledigten Termin und – sofern ein anderer Termin bereits überwacht wird – eine aktualisierte Kopie dieses Termins.
 - Der potenziell große Outlook-Terminkörper (`Body`) und der darin erkannte Beitrittslink werden nur für diese maximal zwei Termine gelesen.
 - Einzelne nicht mehr verfügbare oder nicht konvertierbare Kalendereinträge werden übersprungen und ohne Betreff, Ort, Body oder Meeting-Link lokal protokolliert.
+- Wenn eine normale `EntryID` fehlt, wird `GlobalAppointmentID` zusammen mit der Startzeit als Identität verwendet. Fehlen beide IDs, wird der Eintrag übersprungen; ein Terminbetreff wird niemals als persistierbare ID verwendet.
 - Das Erreichen des 200-Einträge-Limits wird protokolliert, weil spätere Termine in einem stark belegten Kalender sonst außerhalb des Scans liegen können.
 - COM-Referenzen werden explizit freigegeben.
 - Kalender-Polling erfolgt alle 15 Sekunden; parallele Scans werden verhindert.
@@ -51,8 +52,10 @@ Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. 
 ### MeetingLinkExtractor
 
 - Erkennt Beitrittslinks für Microsoft Teams, Zoom und Webex im Outlook-Terminkörper.
-- Es findet kein automatischer Meeting-Beitritt statt.
-- Ein gefundener Link wird nur nach bewusstem Klick auf „Meeting beitreten“ geöffnet.
+- Kandidaten werden als URI geparst und nur akzeptiert, wenn HTTPS, der Standardport und ein passendes URL-Pfadformat verwendet werden.
+- Teams-Links müssen exakt den Host `teams.microsoft.com` verwenden. Zoom- und Webex-Links müssen zur jeweiligen Basisdomain oder zu einer echten Subdomain mit DNS-Label-Grenze gehören; ähnlich aussehende Domains werden abgelehnt.
+- Links mit URI-Benutzerdaten oder abweichenden Ports werden nicht als unterstützte Meeting-Links angeboten.
+- Es findet kein automatischer Meeting-Beitritt statt. Ein gefundener Link wird nur nach bewusstem Klick auf „Meeting beitreten“ geöffnet.
 
 ### Alarmplanung und persistenter Zustand
 
@@ -120,7 +123,7 @@ Die Farb- und Kontrastregeln stehen in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md).
 
 ## Bekannte Einschränkungen und nächste technische Schritte
 
-1. Die automatisierten Tests decken bislang nur die deterministische Erinnerungszeit- und Snooze-Berechnung ab.
+1. Die automatisierten Tests decken bislang nur die deterministische Erinnerungszeit- und Snooze-Berechnung sowie die Meeting-Link-Erkennung ab.
 2. Der COM-Zugriff ist an den Standardkalender gebunden; zusätzliche Konten und freigegebene Kalender sind offen.
 3. Neue, geänderte, abgesagte und gelöschte Termine sowie Serienausnahmen müssen gegen echte Outlook-Profile getestet werden.
 4. Überlappende Besprechungen und mehrere Erinnerungsstufen sind offen.

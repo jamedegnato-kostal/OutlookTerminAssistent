@@ -1,0 +1,37 @@
+[package]
+name = "outlook-termin-assistent"
+version = "0.11.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Native Rust desktop assistant for the classic Microsoft Outlook calendar"
+authors = ["Jeff Amedegnato"]
+publish = false
+
+[lib]
+path = "src-rust/lib.rs"
+
+[[bin]]
+name = "OutlookTerminAssistent"
+path = "src-rust/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+chrono = { version = "0.4.42", features = ["serde"] }
+directories = "6.0"
+eframe = { version = "0.38.0", default-features = false, features = ["default_fonts", "glow"] }
+open = "5.3"
+regex = "1.12"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tempfile = "3.23"
+url = "2.5"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = ["Win32_System_Com"] }
+wincom = "0.2.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

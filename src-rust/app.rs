@@ -1,16 +1,25 @@
 use chrono::{Duration as ChronoDuration, Local, NaiveDateTime};
 use eframe::egui;
-use std::time::Duration;
+use std::{sync::{Arc, Mutex}, time::Duration};
 
 use crate::{
     branding,
     diagnostics::DiagnosticsLog,
     meeting::Meeting,
     meeting_link::extract_meeting_link,
+    hotkey::{EmergencyHotkey, HotkeyEvent},
     outlook::{CalendarUpdate, CalendarWorker},
     reminder::get_reminder_at,
     settings::{AppSettings, SettingsStore},
 };
+
+#[derive(Clone, Copy)]
+enum OverlayAction {
+    JoinMeeting,
+    Snooze(i64),
+    Dismiss,
+    EmergencyExit,
+}
 
 pub struct AssistantApp {
     worker: CalendarWorker,
@@ -22,6 +31,10 @@ pub struct AssistantApp {
     status: String,
     detail: String,
     last_save_error: bool,
+    hotkey: EmergencyHotkey,
+    hotkey_requested: bool,
+    hotkey_registered: bool,
+    overlay_action: Arc<Mutex<Option<OverlayAction>>>,
 }
 
 impl AssistantApp {
@@ -41,6 +54,10 @@ impl AssistantApp {
             status: "Warte auf Outlook-Verbindung".to_owned(),
             detail: "Der Standardkalender wird im Hintergrund geprüft.".to_owned(),
             last_save_error: false,
+            hotkey: EmergencyHotkey::spawn(),
+            hotkey_requested: false,
+            hotkey_registered: false,
+            overlay_action: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -131,6 +148,49 @@ impl AssistantApp {
         ));
     }
 
+    fn set_hotkey_active(&mut self, active: bool) {
+        if self.hotkey_requested != active {
+            self.hotkey_requested = active;
+            self.hotkey.set_active(active);
+        }
+    }
+
+    fn handle_pending_actions(&mut self) {
+        while let Some(event) = self.hotkey.try_recv() {
+            match event {
+                HotkeyEvent::EmergencyExit => {
+                    self.dismiss_alarm();
+                    self.detail = "Notausstieg verwendet – der aktuelle Alarm wurde beendet.".to_owned();
+                }
+                HotkeyEvent::RegistrationChanged(registered) => {
+                    self.hotkey_registered = registered;
+                    if self.alarm_active && !registered {
+                        self.detail =
+                            "Ctrl + Shift + T ist belegt. Der Notausstieg im Alarmfenster bleibt verfügbar."
+                                .to_owned();
+                    }
+                }
+            }
+        }
+
+        let action = self
+            .overlay_action
+            .lock()
+            .ok()
+            .and_then(|mut pending| pending.take());
+
+        match action {
+            Some(OverlayAction::JoinMeeting) => self.join_meeting(),
+            Some(OverlayAction::Snooze(minutes)) => self.snooze_alarm(minutes),
+            Some(OverlayAction::Dismiss) => self.dismiss_alarm(),
+            Some(OverlayAction::EmergencyExit) => {
+                self.dismiss_alarm();
+                self.detail = "Notausstieg verwendet – der aktuelle Alarm wurde beendet.".to_owned();
+            }
+            None => {}
+        }
+    }
+
     fn check_reminder(&mut self) {
         if self.alarm_active {
             return;
@@ -142,6 +202,7 @@ impl AssistantApp {
                 self.alarm_meeting = Some(meeting);
                 self.alarm_active = true;
                 self.reminder_at = None;
+                self.set_hotkey_active(true);
                 self.detail = "Eine Besprechung benötigt jetzt Ihre Aufmerksamkeit.".to_owned();
             }
         }
@@ -161,6 +222,7 @@ impl AssistantApp {
             join_url: None,
         });
         self.alarm_active = true;
+        self.set_hotkey_active(true);
         self.detail = "Testalarm gestartet.".to_owned();
     }
 
@@ -186,6 +248,7 @@ impl AssistantApp {
         }
 
         self.alarm_active = false;
+        self.set_hotkey_active(false);
         self.detail = "Termin-Erinnerung bestätigt.".to_owned();
     }
 
@@ -203,6 +266,7 @@ impl AssistantApp {
         }
 
         self.alarm_active = false;
+        self.set_hotkey_active(false);
         self.detail = format!("Erinnerung um {minutes} Minute(n) verschoben.");
     }
 
@@ -235,7 +299,8 @@ impl AssistantApp {
 }
 
 impl eframe::App for AssistantApp {
-    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, root: &mut egui::Ui, frame: &mut eframe::Frame) {
+        self.handle_pending_actions();
         while let Some(update) = self.worker.try_recv() {
             self.accept_calendar_update(update);
         }
@@ -474,6 +539,136 @@ impl eframe::App for AssistantApp {
                         }),
                 );
             });
+
+        if self.alarm_active {
+            if let Some(meeting) = self.alarm_meeting.clone() {
+                let context = root.ctx().clone();
+                let monitor_count = frame
+                    .winit_window()
+                    .map(|window| window.available_monitors().count())
+                    .unwrap_or(1)
+                    .max(1);
+                let action_slot = Arc::clone(&self.overlay_action);
+                let join_available = meeting.join_url.is_some();
+                let start_text = meeting.start_time.format("%d.%m.%Y · %H:%M").to_string();
+                let subject = meeting.subject.clone();
+                let location = meeting.location.clone();
+
+                for monitor_index in 0..monitor_count {
+                    let viewport_id =
+                        egui::ViewportId::from_hash_of(("outlook-alarm-overlay", monitor_index));
+                    let builder = egui::ViewportBuilder::default()
+                        .with_title("Outlook Termin Assistent – Erinnerung")
+                        .with_monitor(monitor_index)
+                        .with_fullscreen(true)
+                        .with_decorations(false)
+                        .with_resizable(false)
+                        .with_always_on_top()
+                        .with_transparent(true);
+
+                    let action_slot = Arc::clone(&action_slot);
+                    let subject = subject.clone();
+                    let location = location.clone();
+                    let start_text = start_text.clone();
+
+                    context.show_viewport_deferred(
+                        viewport_id,
+                        builder,
+                        move |overlay_ui, _class| {
+                            let close_requested = overlay_ui.input(|input| {
+                                input.viewport().close_requested()
+                            });
+                            if close_requested {
+                                if let Ok(mut pending) = action_slot.lock() {
+                                    *pending = Some(OverlayAction::EmergencyExit);
+                                }
+                                overlay_ui.ctx().send_viewport_cmd(
+                                    egui::ViewportCommand::CancelClose,
+                                );
+                            }
+
+                            egui::CentralPanel::default()
+                                .frame(egui::Frame::new().fill(
+                                    egui::Color32::from_rgba_unmultiplied(0, 0, 0, 190),
+                                ))
+                                .show(overlay_ui, |ui| {
+                                    ui.vertical_centered(|ui| {
+                                        ui.add_space(ui.available_height() * 0.22);
+                                        egui::Frame::new()
+                                            .fill(branding::WHITE)
+                                            .stroke(egui::Stroke::new(
+                                                3.0,
+                                                branding::KOSTAL_BLUE,
+                                            ))
+                                            .corner_radius(egui::CornerRadius::same(18))
+                                            .inner_margin(egui::Margin::same(32))
+                                            .show(ui, |ui| {
+                                                ui.set_max_width(720.0);
+                                                ui.label(
+                                                    egui::RichText::new("JETZT ERINNERN")
+                                                        .size(13.0)
+                                                        .strong()
+                                                        .color(branding::KOSTAL_BLUE),
+                                                );
+                                                ui.add_space(12.0);
+                                                ui.heading(
+                                                    egui::RichText::new(&subject)
+                                                        .size(32.0)
+                                                        .strong()
+                                                        .color(branding::BLACK),
+                                                );
+                                                ui.label(
+                                                    egui::RichText::new(&start_text)
+                                                        .size(17.0)
+                                                        .color(branding::GRAY_DARK),
+                                                );
+                                                if !location.is_empty() {
+                                                    ui.label(&location);
+                                                }
+                                                ui.add_space(22.0);
+                                                ui.horizontal_wrapped(|ui| {
+                                                    if join_available
+                                                        && ui.button("Meeting beitreten").clicked()
+                                                    {
+                                                        if let Ok(mut pending) = action_slot.lock() {
+                                                            *pending = Some(OverlayAction::JoinMeeting);
+                                                        }
+                                                    }
+                                                    if ui.button("1 Minute später").clicked() {
+                                                        if let Ok(mut pending) = action_slot.lock() {
+                                                            *pending = Some(OverlayAction::Snooze(1));
+                                                        }
+                                                    }
+                                                    if ui.button("5 Minuten später").clicked() {
+                                                        if let Ok(mut pending) = action_slot.lock() {
+                                                            *pending = Some(OverlayAction::Snooze(5));
+                                                        }
+                                                    }
+                                                    if ui.button("Erledigt").clicked() {
+                                                        if let Ok(mut pending) = action_slot.lock() {
+                                                            *pending = Some(OverlayAction::Dismiss);
+                                                        }
+                                                    }
+                                                    if ui.button("Notausstieg").clicked() {
+                                                        if let Ok(mut pending) = action_slot.lock() {
+                                                            *pending = Some(OverlayAction::EmergencyExit);
+                                                        }
+                                                    }
+                                                });
+                                                ui.add_space(12.0);
+                                                ui.label(
+                                                    egui::RichText::new("Ctrl + Shift + T beendet den aktiven Alarm.")
+                                                        .size(12.0)
+                                                        .color(branding::GRAY_DARK),
+                                                );
+                                            });
+                                    });
+                                });
+                        },
+                    );
+                }
+            }
+        }
 
         root.ctx().request_repaint_after(Duration::from_secs(1));
     }

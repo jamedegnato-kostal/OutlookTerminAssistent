@@ -9,4 +9,7 @@ pub mod settings;
 pub mod outlook;
 
 #[cfg(windows)]
+pub mod hotkey;
+
+#[cfg(windows)]
 pub mod app;

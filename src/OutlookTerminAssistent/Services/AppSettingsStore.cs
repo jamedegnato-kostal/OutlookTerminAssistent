@@ -61,7 +61,7 @@ internal static class AppSettingsStore
         Normalize(settings);
 
         var directory = Path.GetDirectoryName(SettingsFilePath)
-                        ?? throw new InvalidOperationException("Der Einstellungen-Ordner konnte nicht bestimmt werden.");
+                        ?? throw new InvalidOperationException("Could not determine the settings folder.");
         Directory.CreateDirectory(directory);
 
         // Write and flush the complete payload before replacing the active file.
@@ -102,12 +102,12 @@ internal static class AppSettingsStore
     public static void SetStartWithWindows(bool enabled)
     {
         using var key = Registry.CurrentUser.CreateSubKey(StartupRegistryPath, writable: true)
-                        ?? throw new InvalidOperationException("Der Windows-Autostart konnte nicht geöffnet werden.");
+                        ?? throw new InvalidOperationException("Could not access Windows startup settings.");
 
         if (enabled)
         {
             var executable = Environment.ProcessPath
-                             ?? throw new InvalidOperationException("Der EXE-Pfad konnte nicht bestimmt werden.");
+                             ?? throw new InvalidOperationException("Could not determine the executable path.");
             key.SetValue(StartupValueName, $"\"{executable}\"");
         }
         else

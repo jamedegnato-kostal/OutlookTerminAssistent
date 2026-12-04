@@ -122,20 +122,20 @@ internal sealed class OutlookCalendarService : IDisposable
             phaseStarted = Stopwatch.GetTimestamp();
             dynamic calendarFolder = calendarFolderObject;
 
-            stage = "Frische Kalender-Terminsammlung öffnen";
+            stage = "Open a fresh calendar appointment collection";
             items = RequireOutlookObject(
                 calendarFolder.Items,
-                "Kalender-Terminsammlung",
+                "Calendar appointment collection",
                 stage);
             dynamic calendarItems = items;
 
             // Recreate and sort the Items collection for each poll so Outlook
             // changes (especially recurring-appointment exceptions) are visible.
             // The costly Outlook application/session/folder activation is reused.
-            stage = "Kalender-Terminsammlung sortieren";
+            stage = "Calendar appointment collection sortieren";
             calendarItems.Sort("[Start]", false);
 
-            stage = "Terminserien aktivieren";
+            stage = "Enable recurring appointments";
             calendarItems.IncludeRecurrences = true;
             collectionMilliseconds = Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
             phaseStarted = Stopwatch.GetTimestamp();
@@ -152,9 +152,9 @@ internal sealed class OutlookCalendarService : IDisposable
             // fetching every row and checking AllDayEvent through COM afterwards.
             var filter = $"[Start] >= '{fromText}' AND [Start] <= '{untilText}' AND [End] >= '{nowText}' AND [AllDayEvent] = False";
 
-            stage = "Termine im Zeitfenster filtern";
+            stage = "Filter appointments within the time window";
             restricted = RequireOutlookObject(
-                calendarItems.Restrict(filter), "gefilterte Kalender-Terminsammlung", stage);
+                calendarItems.Restrict(filter), "gefilterte Calendar appointment collection", stage);
             filterMilliseconds = Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
             phaseStarted = Stopwatch.GetTimestamp();
             dynamic matchingItems = restricted;
@@ -170,12 +170,12 @@ internal sealed class OutlookCalendarService : IDisposable
             // calendar that is being synchronized, an indexed lookup can return
             // null for an individual position even though the collection is valid.
             // GetFirst must initialize the cursor before GetNext is called.
-            stage = "Ersten gefilterten Kalendereintrag abrufen";
+            stage = "Retrieve the first filtered calendar item";
             object? appointment = matchingItems.GetFirst();
             while (appointment is not null && index < MaximumItemsToRead)
             {
                 index++;
-                stage = $"Gefilterten Kalendereintrag {index} lesen";
+                stage = $"Read filtered calendar item {index} lesen";
 
                 try
                 {
@@ -271,7 +271,7 @@ internal sealed class OutlookCalendarService : IDisposable
                     break;
                 }
 
-                stage = $"Nächsten gefilterten Kalendereintrag nach Eintrag {index} abrufen";
+                stage = $"Retrieve next filtered calendar item after item {index} abrufen";
                 appointment = matchingItems.GetNext();
             }
 
@@ -319,21 +319,21 @@ internal sealed class OutlookCalendarService : IDisposable
             var message = ex.HResult switch
             {
                 unchecked((int)0x800401E3) when outlookRunning =>
-                    "OUTLOOK.EXE läuft, aber Outlook hat seine COM-Schnittstelle noch nicht in der Windows-Objekttabelle registriert. Outlook vollständig laden lassen, einmal in das Outlook-Hauptfenster wechseln und danach erneut aktualisieren.",
+                    "OUTLOOK.EXE is running, but Outlook has not yet registered its COM interface in the Windows Running Object Table. Let Outlook finish loading, switch to the main Outlook window once, and then refresh again.",
                 unchecked((int)0x800401E3) =>
-                    "Klassisches Outlook wurde nicht gefunden. Bitte das klassische Outlook öffnen und warten, bis das Postfach vollständig geladen ist. Das neue Outlook unterstützt diesen COM-Zugriff nicht.",
+                    "Classic Outlook was not found. Open classic Outlook and wait until the mailbox has fully loaded. The new Outlook does not support this COM access.",
                 unchecked((int)0x80040154) =>
-                    "Die Outlook-COM-Komponente ist nicht registriert. Prüfe, ob das klassische Outlook auf diesem PC installiert ist.",
+                    "The Outlook COM component is not registered. Check whether classic Outlook is installed on this PC.",
                 unchecked((int)0x80080005) =>
-                    "Outlook konnte den COM-Server nicht starten. Warte, bis Outlook vollständig geöffnet ist, und versuche es erneut.",
+                    "Outlook could not start its COM server. Wait until Outlook has fully opened and try again.",
                 unchecked((int)0x80070005) =>
-                    "Outlook verweigert den Zugriff. Outlook und der Assistent müssen unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe laufen.",
+                    "Outlook denied access. Outlook and the assistant must run under the same Windows user and at the same privilege level.",
                 unchecked((int)0x80010001) or
                 unchecked((int)0x8001010A) or
                 unchecked((int)0x8001010B) =>
-                    "Outlook ist beschäftigt und hat den Kalenderzugriff wiederholt abgelehnt. Schließe offene Outlook-Dialoge und versuche es erneut.",
+                    "Outlook is busy and has repeatedly denied calendar access. Close any open Outlook dialogs and try again.",
                 _ =>
-                    "Outlook hat den Kalenderzugriff mit einem nicht zugeordneten COM-Fehler abgelehnt."
+                    "Outlook denied calendar access with an unclassified COM error."
             };
 
             throw new InvalidOperationException(
@@ -370,7 +370,7 @@ internal sealed class OutlookCalendarService : IDisposable
         }
 
         throw new InvalidOperationException(
-            $"Outlook hat für '{objectName}' kein Objekt zurückgegeben. Betroffener Schritt: {stage}.");
+            $"Outlook returned no object for '{objectName}'. Affected step: {stage}.");
     }
 
     private object GetOrCreateCalendarFolder(ref string stage)
@@ -393,14 +393,14 @@ internal sealed class OutlookCalendarService : IDisposable
                 stage);
             dynamic outlookApp = outlook;
 
-            stage = "MAPI-Namespace öffnen";
+            stage = "Open MAPI namespace";
             session = RequireOutlookObject(
                 outlookApp.GetNamespace("MAPI"),
                 "MAPI-Namespace",
                 stage);
             dynamic mapi = session;
 
-            stage = "Standardkalender öffnen";
+            stage = "Open default calendar";
             calendar = RequireOutlookObject(
                 mapi.GetDefaultFolder(OlFolderCalendar),
                 "Standardkalender",
@@ -490,7 +490,7 @@ internal sealed class OutlookCalendarService : IDisposable
         while (DateTime.UtcNow < deadline);
 
         Marshal.ThrowExceptionForHR(result);
-        throw new COMException("Die laufende Outlook-Instanz konnte nicht verbunden werden.", result);
+        throw new COMException("Could not connect to the running Outlook instance.", result);
     }
 
     private static bool IsOutlookProcessRunning()

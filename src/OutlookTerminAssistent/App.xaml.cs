@@ -25,7 +25,7 @@ public partial class App : System.Windows.Application
             _instanceMutex.Dispose();
             _instanceMutex = null;
             System.Windows.MessageBox.Show(
-                "Der Outlook Termin Assistent läuft bereits. Öffne das vorhandene Fenster über das Infobereichssymbol.",
+                "Outlook Meeting Assistant is already running. Open the existing window from the system tray.",
                 "Outlook Termin Assistent",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -36,8 +36,8 @@ public partial class App : System.Windows.Application
         {
             DiagnosticsLog.Write("UnhandledDispatcherException", args.Exception);
             System.Windows.MessageBox.Show(
-                "Ein unerwarteter Fehler ist aufgetreten. Die Anwendung wird sicher beendet. " +
-                "Technische Diagnosedaten wurden lokal gespeichert.",
+                "An unexpected error occurred. The application will shut down safely. " +
+                "Technical diagnostic data was saved locally.",
                 "Outlook Termin Assistent",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

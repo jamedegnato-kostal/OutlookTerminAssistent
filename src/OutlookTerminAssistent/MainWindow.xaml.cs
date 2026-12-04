@@ -68,8 +68,8 @@ public partial class MainWindow : Window
         _runInBackground = settings.RunInBackground;
         InitializeComponent();
         BackgroundModeButton.Content = _runInBackground
-            ? "Hintergrundmodus beenden"
-            : "Hintergrundmodus";
+            ? "Exit background mode"
+            : "Background mode";
         ReminderLeadTimeComboBox.SelectedValue =
             settings.ReminderLeadTimeSeconds.ToString(CultureInfo.InvariantCulture);
         ReminderLeadTimeComboBox.SelectionChanged += ReminderLeadTimeComboBox_SelectionChanged;
@@ -108,13 +108,13 @@ public partial class MainWindow : Window
     private void InitializeTrayIcon()
     {
         var menu = new System.Windows.Forms.ContextMenuStrip();
-        var showItem = new System.Windows.Forms.ToolStripMenuItem("Fenster anzeigen");
+        var showItem = new System.Windows.Forms.ToolStripMenuItem("Show window");
         showItem.Click += (_, _) => ShowDashboard();
         menu.Items.Add(showItem);
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
         _backgroundMenuItem = new System.Windows.Forms.ToolStripMenuItem(
-            "Im Hintergrund weiterlaufen (Fenster erst zum Termin)")
+            "Keep running in the background (show window only at meeting time)")
         {
             CheckOnClick = true,
             Checked = _runInBackground
@@ -124,7 +124,7 @@ public partial class MainWindow : Window
 
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
-        _startupMenuItem = new System.Windows.Forms.ToolStripMenuItem("Mit Windows starten")
+        _startupMenuItem = new System.Windows.Forms.ToolStripMenuItem("Start with Windows")
         {
             CheckOnClick = true,
             Checked = _settings.StartWithWindows
@@ -133,7 +133,7 @@ public partial class MainWindow : Window
         menu.Items.Add(_startupMenuItem);
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
-        var exitItem = new System.Windows.Forms.ToolStripMenuItem("Beenden");
+        var exitItem = new System.Windows.Forms.ToolStripMenuItem("Exit");
         exitItem.Click += (_, _) =>
         {
             _isExiting = true;
@@ -149,7 +149,7 @@ public partial class MainWindow : Window
         _trayIcon = new System.Windows.Forms.NotifyIcon
         {
             Icon = _trayIconImage,
-            Text = "Outlook Termin Assistent",
+            Text = "Outlook Meeting Assistant",
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -173,8 +173,8 @@ public partial class MainWindow : Window
         }
 
         BackgroundModeButton.Content = enabled
-            ? "Hintergrundmodus beenden"
-            : "Hintergrundmodus";
+            ? "Exit background mode"
+            : "Background mode";
 
         if (enabled)
         {
@@ -207,7 +207,7 @@ public partial class MainWindow : Window
             }
 
             System.Windows.MessageBox.Show(
-                $"Autostart konnte nicht eingerichtet werden:\n{ex.Message}",
+                $"Could not configure startup:\n{ex.Message}",
                 "Outlook Termin Assistent",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
@@ -238,7 +238,7 @@ public partial class MainWindow : Window
         }
 
         UpdateReminderLeadDescription();
-        FooterStatusText.Text = $"Erinnerung {FormatReminderLeadTime(seconds)} vor dem Termin.";
+        FooterStatusText.Text = $"Reminder {FormatReminderLeadTime(seconds)} before the meeting.";
         if (!_calendarErrorActive && _currentMeeting is not null)
         {
             UpdateDashboard(DateTime.Now);
@@ -248,13 +248,13 @@ public partial class MainWindow : Window
     private void UpdateReminderLeadDescription()
     {
         ReminderLeadDescriptionText.Text =
-            $"Erinnerung {FormatReminderLeadTime(_settings.ReminderLeadTimeSeconds)} vor Beginn";
+            $"Reminder {FormatReminderLeadTime(_settings.ReminderLeadTimeSeconds)} before start";
     }
 
     private static string FormatReminderLeadTime(int seconds)
     {
         var minutes = seconds / 60;
-        return minutes == 1 ? "1 Minute" : $"{minutes} Minuten";
+        return minutes == 1 ? "1 minute" : $"{minutes} minutes";
     }
 
     private void HideToTray()
@@ -314,7 +314,7 @@ public partial class MainWindow : Window
         _source?.AddHook(WindowMessageHook);
 
         FooterStatusText.Text =
-            "Notausstieg: Strg + Shift + T (nur während eines Alarms aktiv)";
+            "Emergency exit: Ctrl + Shift + T (active only during a reminder)";
     }
 
     private void SetEmergencyHotKeyEnabled(bool enabled)
@@ -340,7 +340,7 @@ public partial class MainWindow : Window
             if (!_hotKeyRegistered)
             {
                 FooterStatusText.Text =
-                    "Strg + Shift + T ist belegt; der Notausstieg bleibt über den kleinen Textlink erreichbar.";
+                    "Ctrl + Shift + T is already in use; the emergency exit remains available through the link.";
             }
 
             return;
@@ -422,7 +422,7 @@ public partial class MainWindow : Window
 
         _calendarPollInProgress = true;
         _nextCalendarPoll = DateTime.Now.Add(CalendarPollInterval);
-        FooterStatusText.Text = "Outlook-Kalender wird aktualisiert …";
+        FooterStatusText.Text = "Refreshing Outlook calendar …";
 
         try
         {
@@ -439,7 +439,7 @@ public partial class MainWindow : Window
             _calendarErrorActive = false;
 
             OutlookStatusDot.Fill = OutlookConnectedBrush;
-            OutlookStatusText.Text = "Verbunden · automatische Prüfung aktiv";
+            OutlookStatusText.Text = "Connected · automatic checks are active";
 
             var nextCandidate = upcoming.FirstOrDefault(meeting =>
                 !_dismissedMeetingIds.Contains(meeting.EntryId));
@@ -464,14 +464,14 @@ public partial class MainWindow : Window
 
                     _currentMeeting = selected;
                     ScheduleReminderForCurrentMeeting(selected, now);
-                    FooterStatusText.Text = "Kalender erfolgreich aktualisiert.";
+                    FooterStatusText.Text = "Calendar refreshed successfully.";
                     UpdateDashboard(now);
                     return;
                 }
 
                 if (_currentMeeting.EndTime > now && !_dismissedMeetingIds.Contains(_currentMeeting.EntryId))
                 {
-                    FooterStatusText.Text = "Outlook ist verbunden. Der aktuelle Termin wird weiterhin überwacht.";
+                    FooterStatusText.Text = "Outlook is connected. The current meeting is still being monitored.";
                     UpdateDashboard(now);
                     return;
                 }
@@ -487,8 +487,8 @@ public partial class MainWindow : Window
             }
 
             FooterStatusText.Text = _currentMeeting is null
-                ? "Verbunden. Kein weiterer nicht erledigter Termin in den nächsten 24 Stunden."
-                : "Kalender erfolgreich aktualisiert.";
+                ? "Connected. No other pending meetings in the next 24 hours."
+                : "Calendar refreshed successfully.";
             UpdateDashboard(now);
         }
         catch (InvalidOperationException ex)
@@ -497,14 +497,14 @@ public partial class MainWindow : Window
             var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = OutlookWarningBrush;
-            OutlookStatusText.Text = "Kalenderzugriff nicht möglich";
-            NextMeetingText.Text = "Outlook-Kalender nicht erreichbar";
+            OutlookStatusText.Text = "Calendar access unavailable";
+            NextMeetingText.Text = "Outlook calendar unavailable";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
             SetCountdownUnavailable("WARTE AUF OUTLOOK");
-            FooterStatusText.Text = "Outlook prüfen und anschließend erneut aktualisieren.";
+            FooterStatusText.Text = "Check Outlook, then refresh again.";
             if (notifyBackground)
             {
-                NotifyBackgroundError("Kalenderzugriff nicht möglich. Outlook-Verbindung prüfen.");
+                NotifyBackgroundError("Calendar access unavailable. Outlook-Verbindung prüfen.");
             }
         }
         catch (Exception ex)
@@ -513,14 +513,14 @@ public partial class MainWindow : Window
             var notifyBackground = !_calendarErrorActive;
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = OutlookErrorBrush;
-            OutlookStatusText.Text = "Kalenderfehler";
-            NextMeetingText.Text = "Unerwarteter Kalenderfehler";
+            OutlookStatusText.Text = "Calendar error";
+            NextMeetingText.Text = "Unerwarteter Calendar error";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
-            SetCountdownUnavailable("KALENDERFEHLER");
-            FooterStatusText.Text = $"Fehler: {ex.GetType().Name} · HRESULT 0x{ex.HResult:X8}";
+            SetCountdownUnavailable("CALENDAR ERROR");
+            FooterStatusText.Text = $"Error: {ex.GetType().Name} · HRESULT 0x{ex.HResult:X8}";
             if (notifyBackground)
             {
-                NotifyBackgroundError("Unerwarteter Kalenderfehler. Details über das Tray-Menü anzeigen.");
+                NotifyBackgroundError("Unerwarteter Calendar error. Details über das Tray-Menü anzeigen.");
             }
         }
         finally
@@ -548,8 +548,8 @@ public partial class MainWindow : Window
 
         var monitorCount = Math.Max(1, System.Windows.Forms.Screen.AllScreens.Length);
         FooterStatusText.Text = _hotKeyRegistered
-            ? $"Erinnerung aktiv auf {monitorCount} Monitor(en). Notausstieg: Strg + Shift + T."
-            : $"Erinnerung aktiv auf {monitorCount} Monitor(en). Notausstieg über Textlink verfügbar.";
+            ? $"Reminder active on {monitorCount} monitor(s). Emergency exit: Ctrl + Shift + T."
+            : $"Reminder active on {monitorCount} monitor(s). Emergency exit available through the link.";
         UpdateDashboard(DateTime.Now);
     }
 
@@ -568,7 +568,7 @@ public partial class MainWindow : Window
         SaveSettingsSafely("Snooze");
         _overlays.CloseAll();
         _nextCalendarPoll = DateTime.Now.AddSeconds(5);
-        FooterStatusText.Text = $"Erinnerung um {delay.TotalMinutes:0} Minute(n) verschoben.";
+        FooterStatusText.Text = $"Reminder snoozed for {delay.TotalMinutes:0} minute(s).";
         UpdateDashboard(DateTime.Now);
         if (_runInBackground)
         {
@@ -590,7 +590,7 @@ public partial class MainWindow : Window
         _overlays.CloseAll();
         _currentMeeting = null;
         _nextCalendarPoll = DateTime.MinValue;
-        FooterStatusText.Text = "Termin-Erinnerung bestätigt.";
+        FooterStatusText.Text = "Meeting reminder dismissed.";
         _ = PollCalendarAsync();
         if (_runInBackground)
         {
@@ -651,7 +651,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             DiagnosticsLog.Write("SettingsSaveFailed", ex, $"Operation={operation}");
-            FooterStatusText.Text = "Einstellungen konnten nicht gespeichert werden. Details stehen im Diagnoseprotokoll.";
+            FooterStatusText.Text = "Settings could not be saved. See the local diagnostic log for details.";
         }
     }
 
@@ -669,7 +669,7 @@ public partial class MainWindow : Window
         _overlays.CloseAll();
         _currentMeeting = null;
         _nextCalendarPoll = DateTime.MinValue;
-        FooterStatusText.Text = "Notausstieg verwendet – der aktuelle Alarm wurde beendet.";
+        FooterStatusText.Text = "Emergency exit used — the current reminder was dismissed.";
         _ = PollCalendarAsync();
         if (_runInBackground)
         {
@@ -681,7 +681,7 @@ public partial class MainWindow : Window
     {
         if (_currentMeeting?.JoinUrl is not { Length: > 0 } joinUrl)
         {
-            FooterStatusText.Text = "Für diesen Termin wurde kein unterstützter Meeting-Link gefunden.";
+            FooterStatusText.Text = "No supported meeting link was found for this appointment.";
             return;
         }
 
@@ -693,7 +693,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             DiagnosticsLog.Write("MeetingLinkOpenFailed", ex);
-            FooterStatusText.Text = $"Meeting-Link konnte nicht geöffnet werden: {ex.Message}";
+            FooterStatusText.Text = $"Could not open the meeting link: {ex.Message}";
         }
     }
 
@@ -704,7 +704,7 @@ public partial class MainWindow : Window
         var testMeeting = new Meeting(
             testId,
             testId,
-            "TEST – Aufmerksamkeit prüfen",
+            "TEST — verify that the reminder is noticeable",
             now.AddSeconds(35),
             now.AddMinutes(15),
             "Mehrbildschirm-Test",
@@ -726,9 +726,9 @@ public partial class MainWindow : Window
     {
         if (_currentMeeting is null)
         {
-            NextMeetingText.Text = "Kein bevorstehender Termin";
-            MeetingDetailsText.Text = "Outlook ist verbunden. Der Assistent prüft die kommenden 24 Stunden automatisch.";
-            SetCountdownUnavailable("BEREIT FÜR DEN NÄCHSTEN TERMIN");
+            NextMeetingText.Text = "No upcoming meeting";
+            MeetingDetailsText.Text = "Outlook is connected. The assistant automatically checks the next 24 hours.";
+            SetCountdownUnavailable("READY FOR THE NEXT MEETING");
             return;
         }
 
@@ -749,12 +749,12 @@ public partial class MainWindow : Window
         {
             var typeName = current.GetType().FullName ?? current.GetType().Name;
             var message = string.IsNullOrWhiteSpace(current.Message)
-                ? "(keine Fehlermeldung geliefert)"
+                ? "(no error message provided)"
                 : current.Message.Trim();
-            var label = depth == 0 ? "Fehlertyp" : "Innere Ausnahme";
+            var label = depth == 0 ? "Error type" : "Inner exception";
 
             details.Add($"{label}: {typeName}");
-            details.Add($"Meldung: {message}");
+            details.Add($"Message: {message}");
             details.Add($"HRESULT: 0x{current.HResult:X8}");
 
             current = current.InnerException;
@@ -763,7 +763,7 @@ public partial class MainWindow : Window
 
         if (exception.InnerException is null)
         {
-            details.Add("Keine innere Ausnahme vorhanden.");
+            details.Add("No inner exception is available.");
         }
 
         return string.Join(Environment.NewLine, details);
@@ -773,7 +773,7 @@ public partial class MainWindow : Window
     {
         var overdue = remaining.TotalSeconds < 0;
         CountdownText.Text = FormatCountdown(remaining);
-        CountdownStateText.Text = overdue ? "ÜBERFÄLLIG" : "BIS ZUM MEETING";
+        CountdownStateText.Text = overdue ? "OVERDUE" : "UNTIL MEETING";
         CountdownText.Foreground = overdue ? CountdownOverdueBrush : CountdownNormalBrush;
         CountdownStateText.Foreground = overdue ? CountdownOverdueBrush : CountdownStateNormalBrush;
     }

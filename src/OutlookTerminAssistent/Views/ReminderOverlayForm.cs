@@ -97,7 +97,7 @@ internal sealed class ReminderOverlayForm : Form
         _contentPanel.Controls.Add(brandAccent);
 
         var eyebrow = CreateLabel(
-            "BESPRECHUNGSERINNERUNG · OUTLOOK TERMIN ASSISTENT",
+            "MEETING REMINDER · OUTLOOK MEETING ASSISTANT",
             EyebrowFont,
             BrandPalette.Text,
             new Rectangle(34, 22, _contentPanel.Width - 218, 22));
@@ -118,7 +118,7 @@ internal sealed class ReminderOverlayForm : Form
         };
 
         var heading = CreateLabel(
-            "Zeit für dein Meeting",
+            "Time for your meeting",
             HeadingFont,
             BrandPalette.Text,
             new Rectangle(34, 54, _contentPanel.Width - 68, 34));
@@ -153,7 +153,7 @@ internal sealed class ReminderOverlayForm : Form
             new Rectangle(0, 0, countdownSurface.Width, countdownSurface.Height), 12);
 
         var countdownTitle = CreateLabel(
-            "BEGINNT IN",
+            "STARTS IN",
             CountdownTitleFont,
             Color.White,
             new Rectangle(22, 14, 180, 18));
@@ -163,8 +163,8 @@ internal sealed class ReminderOverlayForm : Form
             Color.White,
             new Rectangle(22, 34, 218, 58));
         var countdownHintText = string.IsNullOrWhiteSpace(_meeting.JoinUrl)
-            ? "In diesem Outlook-Termin ist kein Beitrittslink hinterlegt."
-            : "Mit „Meeting beitreten“ öffnest du den hinterlegten Einwahllink.";
+            ? "This Outlook appointment does not contain a meeting link."
+            : "Select “Join meeting” to open the saved meeting link.";
         var countdownHint = CreateLabel(
             countdownHintText,
             BodyFont,
@@ -179,8 +179,8 @@ internal sealed class ReminderOverlayForm : Form
 
         _statusLabel = CreateLabel(
             string.IsNullOrWhiteSpace(_meeting.JoinUrl)
-                ? "Bitte wechsle jetzt zum Termin. Ein Beitrittslink wurde nicht gefunden."
-                : "Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden.",
+                ? "Please switch to your meeting now. No meeting link was found."
+                : "You can join the meeting now or snooze this reminder.",
             BodyFont,
             BrandPalette.MutedText,
             new Rectangle(34, buttonY - 33, _contentPanel.Width - 68, 24));
@@ -192,55 +192,55 @@ internal sealed class ReminderOverlayForm : Form
         var buttonWidth = (_contentPanel.Width - horizontalMargin * 2 - gap * 3) / 4;
 
         var joinButton = CreateButton(
-            "Meeting beitreten",
+            "Join meeting",
             BrandPalette.BlueDark,
             Color.White,
             BrandPalette.BlueDarkHover,
             BrandPalette.BlueDarkPressed);
         joinButton.Enabled = !string.IsNullOrWhiteSpace(_meeting.JoinUrl);
-        joinButton.AccessibleName = "Meeting beitreten";
+        joinButton.AccessibleName = "Join meeting";
         joinButton.SetBounds(horizontalMargin, buttonY, buttonWidth, buttonHeight);
         joinButton.Click += (_, _) => _join();
 
         var snooze1Button = CreateButton(
-            "1 Min. später",
+            "Snooze 1 min",
             BrandPalette.GrayLight,
             BrandPalette.Text,
             BrandPalette.BlueLightHover,
             BrandPalette.BlueLightPressed);
-        snooze1Button.AccessibleName = "Erinnerung um eine Minute verschieben";
+        snooze1Button.AccessibleName = "Snooze reminder for one minute";
         snooze1Button.SetBounds(horizontalMargin + buttonWidth + gap, buttonY, buttonWidth, buttonHeight);
         snooze1Button.Click += (_, _) => _snooze1();
 
         var snooze5Button = CreateButton(
-            "5 Min. später",
+            "Snooze 5 min",
             BrandPalette.GrayLight,
             BrandPalette.Text,
             BrandPalette.BlueLightHover,
             BrandPalette.BlueLightPressed);
-        snooze5Button.AccessibleName = "Erinnerung um fünf Minuten verschieben";
+        snooze5Button.AccessibleName = "Snooze reminder for five minutes";
         snooze5Button.SetBounds(horizontalMargin + (buttonWidth + gap) * 2, buttonY, buttonWidth, buttonHeight);
         snooze5Button.Click += (_, _) => _snooze5();
 
         var dismissButton = CreateButton(
-            "Erledigt",
+            "Dismiss",
             BrandPalette.GrayLight,
             BrandPalette.MutedText,
             BrandPalette.BlueLight,
             BrandPalette.BlueMedium);
-        dismissButton.AccessibleName = "Termin-Erinnerung als erledigt markieren";
+        dismissButton.AccessibleName = "Dismiss meeting reminder";
         dismissButton.SetBounds(horizontalMargin + (buttonWidth + gap) * 3, buttonY, buttonWidth, buttonHeight);
         dismissButton.Click += (_, _) => _dismiss();
 
         var footerText = CreateLabel(
-            "Auf allen angeschlossenen Monitoren angezeigt.",
+            "Shown on all connected displays.",
             FooterFont,
             BrandPalette.MutedText,
             new Rectangle(34, _contentPanel.Height - 36, _contentPanel.Width - 300, 18));
 
         var emergencyText = emergencyHotKeyAvailable
-            ? "Notausstieg  ·  Strg + Shift + T"
-            : "Notausstieg";
+            ? "Emergency exit  ·  Ctrl + Shift + T"
+            : "Emergency exit";
         var emergencyLink = new LinkLabel
         {
             Text = emergencyText,
@@ -250,7 +250,7 @@ internal sealed class ReminderOverlayForm : Form
             ActiveLinkColor = BrandPalette.BlueDark,
             VisitedLinkColor = BrandPalette.MutedText,
             LinkBehavior = LinkBehavior.HoverUnderline,
-            LinkArea = new LinkArea(0, "Notausstieg".Length),
+            LinkArea = new LinkArea(0, "Emergency exit".Length),
             BackColor = Color.Transparent,
             TextAlign = ContentAlignment.MiddleRight,
             AutoSize = false,
@@ -260,7 +260,7 @@ internal sealed class ReminderOverlayForm : Form
             Cursor = Cursors.Hand,
             TabStop = true,
             TabIndex = 4,
-            AccessibleName = "Notausstieg über Tastenkombination Strg plus Shift plus T"
+            AccessibleName = "Emergency exit using Ctrl plus Shift plus T"
         };
         emergencyLink.LinkClicked += (_, _) => _emergencyExit();
 
@@ -317,8 +317,8 @@ internal sealed class ReminderOverlayForm : Form
         if (_lastOverdueState != isOverdue)
         {
             _statusLabel.Text = isOverdue
-                ? "Der Termin hat bereits begonnen. Du kannst weiterhin direkt beitreten."
-                : "Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden.";
+                ? "The meeting has already started. You can still join directly."
+                : "You can join the meeting now or snooze this reminder.";
             _lastOverdueState = isOverdue;
         }
     }

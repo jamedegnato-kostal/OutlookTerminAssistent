@@ -1,7 +1,7 @@
 <Window x:Class="OutlookTerminAssistent.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Outlook Termin Assistent"
+        Title="Outlook Meeting Assistant"
         Icon="Assets/OutlookTerminAssistent.ico"
         Width="1180" Height="800" MinWidth="980" MinHeight="700"
         WindowStartupLocation="CenterScreen"
@@ -164,17 +164,17 @@
                            Height="38"
                            Source="Assets/OutlookTerminAssistent.ico"
                            Stretch="Uniform"
-                           AutomationProperties.Name="Programmsymbol Outlook Termin Assistent"/>
+                           AutomationProperties.Name="Outlook Meeting Assistant application icon"/>
                 </Border>
 
                 <StackPanel Grid.Column="1"
                             Margin="14,0,18,0"
                             VerticalAlignment="Center">
-                    <TextBlock Text="Outlook Termin Assistent"
+                    <TextBlock Text="Outlook Meeting Assistant"
                                FontSize="22"
                                FontWeight="SemiBold"
                                Foreground="{StaticResource BrandTextBrush}"/>
-                    <TextBlock Text="Dein Überblick über anstehende Besprechungen"
+                    <TextBlock Text="Your overview of upcoming meetings"
                                FontSize="13"
                                Foreground="{StaticResource BrandMutedTextBrush}"
                                Margin="0,5,0,0"/>
@@ -189,7 +189,7 @@
                            Height="36"
                            Source="Assets/kostal-logo.png"
                            Stretch="Uniform"
-                           AutomationProperties.Name="KOSTAL-Wortmarke auf weißem Hintergrund"/>
+                           AutomationProperties.Name="KOSTAL wordmark on a white background"/>
                 </Border>
             </Grid>
         </Border>
@@ -219,10 +219,10 @@
                 <StackPanel Grid.Column="1"
                             Margin="12,0,16,0"
                             VerticalAlignment="Center">
-                    <TextBlock Text="Outlook-Verbindung"
+                    <TextBlock Text="Outlook connection"
                                Style="{StaticResource SectionLabel}"/>
                     <TextBlock x:Name="OutlookStatusText"
-                               Text="Verbindung wird geprüft …"
+                               Text="Checking connection …"
                                FontSize="12"
                                FontWeight="SemiBold"
                                Foreground="{StaticResource BrandTextBrush}"
@@ -230,10 +230,10 @@
                 </StackPanel>
 
                 <Button Grid.Column="2"
-                        Content="Jetzt aktualisieren"
+                        Content="Refresh now"
                         Style="{StaticResource SecondaryButton}"
                         Click="Refresh_Click"
-                        AutomationProperties.Name="Outlook-Kalender jetzt aktualisieren"/>
+                        AutomationProperties.Name="Refresh Outlook calendar now"/>
             </Grid>
         </Border>
 
@@ -273,14 +273,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="Nächste Besprechung"
+                            <TextBlock Text="Next meeting"
                                        Style="{StaticResource SectionLabel}"/>
 
                             <Border Grid.Column="1"
                                     Background="{StaticResource BrandBlueLightBrush}"
                                     CornerRadius="6"
                                     Padding="9,5">
-                                <TextBlock Text="Standardkalender"
+                                <TextBlock Text="Default calendar"
                                            FontSize="11"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource BrandTextBrush}"/>
@@ -291,7 +291,7 @@
                                     VerticalAlignment="Center"
                                     Margin="0,16,16,16">
                             <TextBlock x:Name="NextMeetingText"
-                                       Text="Kalender wird vorbereitet"
+                                       Text="Preparing calendar"
                                        FontSize="26"
                                        FontWeight="SemiBold"
                                        Foreground="{StaticResource BrandTextBrush}"
@@ -299,7 +299,7 @@
                                        TextTrimming="CharacterEllipsis"
                                        LineHeight="35"/>
                             <TextBlock x:Name="MeetingDetailsText"
-                                       Text="Öffne Outlook, damit der Assistent deinen Kalender lesen kann."
+                                       Text="Open Outlook so the assistant can read your calendar."
                                        FontSize="13"
                                        Foreground="{StaticResource BrandMutedTextBrush}"
                                        TextWrapping="Wrap"
@@ -313,7 +313,7 @@
                                 Margin="0,0,0,10"/>
 
                         <TextBlock Grid.Row="3"
-                                   Text="Terminquelle  ·  Outlook-Standardkalender"
+                                   Text="Calendar source  ·  Outlook default calendar"
                                    FontSize="11"
                                    Foreground="{StaticResource BrandGrayDarkBrush}"
                                    Margin="0,8,0,0"
@@ -351,7 +351,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="Countdown bis zum Meeting"
+                            <TextBlock Text="Countdown to meeting"
                                        FontSize="12"
                                        FontWeight="Bold"
                                        Foreground="#FFFFFF"
@@ -380,7 +380,7 @@
                                        TextWrapping="NoWrap"
                                        Margin="-3,0,0,0"/>
                             <TextBlock x:Name="CountdownStateText"
-                                       Text="Bis zum Meeting"
+                                       Text="Until the meeting"
                                        FontSize="11"
                                        FontWeight="Bold"
                                        Foreground="#FFFFFF"
@@ -392,13 +392,13 @@
                                 CornerRadius="8"
                                 Padding="12,10">
                             <StackPanel>
-                                <TextBlock Text="Erinnerung"
+                                <TextBlock Text="Reminder"
                                            FontSize="11"
                                            FontWeight="Bold"
                                            Foreground="#FFFFFF"
                                            Opacity="0.82"/>
                                 <TextBlock x:Name="ReminderLeadDescriptionText"
-                                           Text="Erinnerung 1 Minute vorher"
+                                           Text="Reminder 1 minute before"
                                            FontSize="12"
                                            FontWeight="SemiBold"
                                            Foreground="#FFFFFF"
@@ -423,7 +423,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Erinnerung einstellen"
+                    <TextBlock Text="Reminder settings"
                                Style="{StaticResource SectionLabel}"/>
 
                     <Grid Grid.Row="1" Margin="0,12,0,0">
@@ -433,11 +433,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Vorlaufzeit"
+                            <TextBlock Text="Lead time"
                                        FontSize="15"
                                        FontWeight="SemiBold"
                                        Foreground="{StaticResource BrandTextBrush}"/>
-                            <TextBlock Text="Wie früh soll der Alarm erscheinen?"
+                            <TextBlock Text="How far in advance should the reminder appear?"
                                        FontSize="12"
                                        Foreground="{StaticResource BrandMutedTextBrush}"
                                        TextWrapping="Wrap"
@@ -448,15 +448,15 @@
                                   Grid.Column="1"
                                   Style="{StaticResource ReminderComboBox}"
                                   SelectedValuePath="Tag"
-                                  ToolTip="Zeitpunkt der Erinnerung vor dem Meeting"
-                                  AutomationProperties.Name="Erinnerung vor Termin"
-                                  AutomationProperties.HelpText="Legt fest, wie viele Minuten vor Meetingbeginn der Alarm ausgelöst wird.">
-                            <ComboBoxItem Content="1 Minute vorher" Tag="60"/>
-                            <ComboBoxItem Content="2 Minuten vorher" Tag="120"/>
-                            <ComboBoxItem Content="5 Minuten vorher" Tag="300"/>
-                            <ComboBoxItem Content="10 Minuten vorher" Tag="600"/>
-                            <ComboBoxItem Content="15 Minuten vorher" Tag="900"/>
-                            <ComboBoxItem Content="30 Minuten vorher" Tag="1800"/>
+                                  ToolTip="How long before the meeting the reminder appears"
+                                  AutomationProperties.Name="Reminder lead time"
+                                  AutomationProperties.HelpText="Sets how many minutes before the meeting the reminder is triggered.">
+                            <ComboBoxItem Content="1 minute before" Tag="60"/>
+                            <ComboBoxItem Content="2 minutes before" Tag="120"/>
+                            <ComboBoxItem Content="5 minutes before" Tag="300"/>
+                            <ComboBoxItem Content="10 minutes before" Tag="600"/>
+                            <ComboBoxItem Content="15 minutes before" Tag="900"/>
+                            <ComboBoxItem Content="30 minutes before" Tag="1800"/>
                         </ComboBox>
                     </Grid>
                 </Grid>
@@ -483,17 +483,17 @@
 
             <Button x:Name="BackgroundModeButton"
                     Grid.Column="1"
-                    Content="Hintergrundmodus"
+                    Content="Background mode"
                     Style="{StaticResource SecondaryButton}"
                     Margin="0,0,10,0"
                     Click="BackgroundMode_Click"
-                    AutomationProperties.Name="Hintergrundmodus umschalten"/>
+                    AutomationProperties.Name="Toggle background mode"/>
 
             <Button Grid.Column="2"
-                    Content="Testalarm starten"
+                    Content="Start test reminder"
                     Style="{StaticResource PrimaryButton}"
                     Click="TestAlarm_Click"
-                    AutomationProperties.Name="Testalarm auslösen"/>
+                    AutomationProperties.Name="Trigger test reminder"/>
         </Grid>
     </Grid>
 </Window>

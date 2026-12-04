@@ -22,7 +22,7 @@ internal readonly record struct PresentationProtectionResult(
 
 internal static class PresentationProtectionService
 {
-    public static PresentationProtectionResult Query()
+    public static PresentationProtectionResult Query(bool ownReminderOverlayVisible = false)
     {
         try
         {
@@ -40,7 +40,7 @@ internal static class PresentationProtectionService
             var state = (UserNotificationState)rawState;
             return new PresentationProtectionResult(
                 true,
-                ShouldDeferReminder(state),
+                ShouldDeferReminder(state, ownReminderOverlayVisible),
                 state,
                 Describe(state),
                 null);
@@ -58,10 +58,25 @@ internal static class PresentationProtectionService
     }
 
     internal static bool ShouldDeferReminder(UserNotificationState state) =>
-        state is UserNotificationState.NotPresent
+        ShouldDeferReminder(state, ownReminderOverlayVisible: false);
+
+    internal static bool ShouldDeferReminder(
+        UserNotificationState state,
+        bool ownReminderOverlayVisible)
+    {
+        // Our own topmost, full-monitor dimmer can make Windows report QUNS_BUSY.
+        // An external fullscreen/presentation state is checked before we create
+        // the overlays. While our overlay is visible, don't let it self-suppress.
+        if (ownReminderOverlayVisible && state == UserNotificationState.Busy)
+        {
+            return false;
+        }
+
+        return state is UserNotificationState.NotPresent
             or UserNotificationState.Busy
             or UserNotificationState.RunningD3dFullScreen
             or UserNotificationState.PresentationMode;
+    }
 
     private static string Describe(UserNotificationState state) => state switch
     {

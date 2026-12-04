@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Sicherheit
+- Meeting-Link-Erkennung validiert jetzt den tatsächlich geparsten HTTPS-Host, den Standardport und den vorgesehenen URL-Pfad. Anbieterähnliche Fremddomains und irreführende Subdomain-Konstruktionen werden abgelehnt.
+- Regressionstests decken Look-alike-Domains, URI-Benutzerdaten, abweichende Ports und nicht unterstützte Pfade ab.
+
+
 ## 0.10.8 – 2026-12-04
 
 ### Präsentationsschutz entfernt

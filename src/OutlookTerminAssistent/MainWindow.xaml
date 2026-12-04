@@ -5,9 +5,9 @@
         Icon="Assets/OutlookTerminAssistent.ico"
         Width="1120" Height="760" MinWidth="920" MinHeight="660"
         WindowStartupLocation="CenterScreen"
-        Background="#EBEDED"
+        Background="{StaticResource BrandGrayLightBrush}"
         FontFamily="Segoe UI"
-        Foreground="#1F2A34">
+        Foreground="{StaticResource BrandTextBrush}">
     <Window.Resources>
         <!-- A restrained desktop design: clear surfaces, thin separators and one primary action. -->
         <Style x:Key="CardSurface" TargetType="{x:Type Border}">
@@ -136,8 +136,8 @@
 
         <!-- Product header: the wordmark is kept undistorted on a white surface. -->
         <Border Grid.Row="0"
-                Background="#FFFFFF"
-                BorderBrush="#C8CDCD"
+                Background="{StaticResource BrandSurfaceBrush}"
+                BorderBrush="{StaticResource BrandGrayMediumBrush}"
                 BorderThickness="1"
                 CornerRadius="12"
                 Padding="18,12"
@@ -161,16 +161,16 @@
                     <TextBlock Text="Outlook Termin Assistent"
                                FontSize="20"
                                FontWeight="SemiBold"
-                               Foreground="#1F2A34"/>
+                               Foreground="{StaticResource BrandTextBrush}"/>
                     <TextBlock Text="Kalendererinnerungen für klassisches Outlook"
                                FontSize="12"
-                               Foreground="#505C66"
+                               Foreground="{StaticResource BrandMutedTextBrush}"
                                Margin="0,3,0,0"/>
                 </StackPanel>
 
                 <Border Grid.Column="2"
                         Width="1"
-                        Background="#C8CDCD"
+                        Background="{StaticResource BrandGrayMediumBrush}"
                         Margin="0,4"/>
 
                 <Image Grid.Column="3"
@@ -212,7 +212,7 @@
                                Text="Verbindung wird geprüft …"
                                FontSize="13"
                                FontWeight="SemiBold"
-                               Foreground="#1F2A34"
+                               Foreground="{StaticResource BrandTextBrush}"
                                Margin="0,3,0,0"/>
                 </StackPanel>
 
@@ -256,14 +256,14 @@
                                    Text="Kalender wird vorbereitet"
                                    FontSize="27"
                                    FontWeight="SemiBold"
-                                   Foreground="#1F2A34"
+                                   Foreground="{StaticResource BrandTextBrush}"
                                    TextWrapping="Wrap"
                                    TextTrimming="CharacterEllipsis"
                                    LineHeight="34"/>
                         <TextBlock x:Name="MeetingDetailsText"
                                    Text="Öffne Outlook, damit der Assistent deinen Kalender lesen kann."
                                    FontSize="13"
-                                   Foreground="#505C66"
+                                   Foreground="{StaticResource BrandMutedTextBrush}"
                                    TextWrapping="Wrap"
                                    LineHeight="19"
                                    Margin="0,12,0,0"/>
@@ -272,14 +272,14 @@
                     <TextBlock Grid.Row="2"
                                Text="Quelle: Outlook-Standardkalender"
                                FontSize="11"
-                               Foreground="#828787"/>
+                               Foreground="{StaticResource BrandGrayDarkBrush}"/>
                 </Grid>
             </Border>
 
             <Border Grid.Row="0"
                     Grid.Column="1"
-                    Background="#D2E3EB"
-                    BorderBrush="#8CAFD2"
+                    Background="{StaticResource BrandBlueLightBrush}"
+                    BorderBrush="{StaticResource BrandBlueMediumBrush}"
                     BorderThickness="1"
                     CornerRadius="12"
                     Padding="22"
@@ -298,17 +298,17 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="MEETING-COUNTDOWN"
                                    Style="{StaticResource SectionLabel}"
-                                   Foreground="#1F2A34"/>
+                                   Foreground="{StaticResource BrandTextBrush}"/>
                         <Border Grid.Column="1"
-                                Background="#FFFFFF"
-                                BorderBrush="#8CAFD2"
+                                Background="{StaticResource BrandSurfaceBrush}"
+                                BorderBrush="{StaticResource BrandBlueMediumBrush}"
                                 BorderThickness="1"
                                 CornerRadius="6"
                                 Padding="8,4">
                             <TextBlock Text="LIVE"
                                        FontSize="9"
                                        FontWeight="Bold"
-                                       Foreground="#1F2A34"/>
+                                       Foreground="{StaticResource BrandTextBrush}"/>
                         </Border>
                     </Grid>
 
@@ -320,20 +320,20 @@
                                    FontSize="54"
                                    FontWeight="Bold"
                                    FontFamily="Segoe UI Variable Display, Segoe UI"
-                                   Foreground="#4B73A5"
+                                   Foreground="{StaticResource BrandBlueDarkBrush}"
                                    TextWrapping="NoWrap"
                                    Margin="-2,0,0,0"/>
                         <TextBlock x:Name="CountdownStateText"
                                    Text="BIS ZUM MEETING"
                                    FontSize="10"
                                    FontWeight="Bold"
-                                   Foreground="#1F2A34"
+                                   Foreground="{StaticResource BrandTextBrush}"
                                    Margin="1,2,0,0"/>
                     </StackPanel>
 
                     <Border Grid.Row="2"
-                            Background="#FFFFFF"
-                            BorderBrush="#C8CDCD"
+                            Background="{StaticResource BrandSurfaceBrush}"
+                            BorderBrush="{StaticResource BrandGrayMediumBrush}"
                             BorderThickness="1"
                             CornerRadius="8"
                             Padding="12,9">
@@ -341,7 +341,7 @@
                                    Text="Erinnerung 1 Minute vorher"
                                    FontSize="11"
                                    FontWeight="SemiBold"
-                                   Foreground="#1F2A34"
+                                   Foreground="{StaticResource BrandTextBrush}"
                                    TextWrapping="Wrap"/>
                     </Border>
                 </Grid>
@@ -371,10 +371,10 @@
                             <TextBlock Text="Vorlauf vor Besprechungsbeginn"
                                        FontSize="14"
                                        FontWeight="SemiBold"
-                                       Foreground="#1F2A34"/>
+                                       Foreground="{StaticResource BrandTextBrush}"/>
                             <TextBlock Text="Lege fest, wie früh die Erinnerung erscheinen soll."
                                        FontSize="12"
-                                       Foreground="#505C66"
+                                       Foreground="{StaticResource BrandMutedTextBrush}"
                                        TextWrapping="Wrap"
                                        Margin="0,5,0,0"/>
                         </StackPanel>
@@ -420,7 +420,7 @@
                         <TextBlock x:Name="PresentationProtectionStatusText"
                                    Text="Präsentationsschutz wird geprüft …"
                                    FontSize="12"
-                                   Foreground="#505C66"
+                                   Foreground="{StaticResource BrandMutedTextBrush}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
                                    Margin="0,0,14,0"/>
@@ -448,7 +448,7 @@
             <TextBlock x:Name="FooterStatusText"
                        Text="Bereit"
                        FontSize="11"
-                       Foreground="#505C66"
+                       Foreground="{StaticResource BrandMutedTextBrush}"
                        VerticalAlignment="Center"
                        TextWrapping="Wrap"
                        Margin="0,0,18,0"/>

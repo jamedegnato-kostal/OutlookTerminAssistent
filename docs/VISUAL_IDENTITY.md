@@ -14,6 +14,8 @@ Die Gestaltung nutzt eine klare Zweiteilung: eine helle, informationsorientierte
 - Einheitliches 8-px-Abstands­raster und ausreichend Freiraum zwischen Funktionsgruppen.
 - Eine primäre Aktion je Ansicht; sekundäre Aktionen bleiben visuell zurückhaltend.
 - Die Oberfläche priorisiert den nächsten Termin und den Countdown. Vorlaufzeit und Präsentationsschutz bilden die zweite Informationsebene.
+- Der Countdown nutzt eine durchgehende Dunkelblaufläche mit weißer Typografie als primären visuellen Fokus; der Terminbereich bleibt hell und informationsorientiert.
+- Sehr dezente Schatten dienen nur zur Trennung der Hauptflächen, nicht als dekorativer Effekt.
 - Keine rein dekorativen Elemente, die Status oder Aktionen visuell konkurrieren lassen.
 
 ## Kernpalette
@@ -84,8 +86,8 @@ Hauptaktionen sind mindestens 44 px hoch. Der Notausstieg bleibt als kleine, abe
 
 ## Umgesetzte Bereiche
 
-- WPF-Hauptfenster: helle, klar abgegrenzte Karten, reduzierte Konturen, konsistente Typografie und sichtbare Tastatur-Fokusrahmen. Die Oberfläche bezieht ihre Farben aus den zentralen Ressourcen in `App.xaml`.
-- WinForms-Meeting-Overlay: dieselbe Kernpalette über `BrandPalette`, deckender hellgrauer Außenrahmen, weiße Inhaltsfläche, moderate Radien und ein kontrastreicher Tastatur-Fokusrahmen. Die lokale KOSTAL-Wortmarke bleibt oben rechts auf weißer Fläche.
+- WPF-Hauptfenster: asymmetrische Zweiteilung aus hellem Terminbereich und dunkelblauem Countdown-Panel, klarer Marken-Kopfbereich, dezente Flächentrennung, konsistente Typografie und sichtbare Tastatur-Fokusrahmen. Die Oberfläche bezieht ihre Farben aus den zentralen Ressourcen in `App.xaml`.
+- WinForms-Meeting-Overlay: dieselbe Kernpalette über `BrandPalette`, deckender hellgrauer Außenrahmen, weiße Inhaltsfläche, markante dunkelblaue Countdown-Fläche, dezente blaue Kopfakzentlinie, moderate Radien und ein kontrastreicher Tastatur-Fokusrahmen. Die lokale KOSTAL-Wortmarke bleibt oben rechts auf weißer Fläche.
 - Mehrmonitor-Dimmer: neutrales dunkelblaues Overlay.
 - App- und Tray-Icon: eigenständiges Kalender-Uhr-Symbol in Blau, Hellblau und Grau.
 - Repository-Banner und Status-Badges: reduzierte, helle Gestaltung in der gleichen Farbwelt; die Wortmarke steht ohne zusätzliche Umrandung auf weißem Grund.

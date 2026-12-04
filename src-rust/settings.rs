@@ -100,6 +100,31 @@ impl SettingsStore {
         Ok(())
     }
 
+    #[cfg(windows)]
+    pub fn set_start_with_windows(enabled: bool) -> anyhow::Result<()> {
+        use winreg::{enums::HKEY_CURRENT_USER, RegKey};
+
+        const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+        const VALUE_NAME: &str = "OutlookTerminAssistent";
+
+        let current_user = RegKey::predef(HKEY_CURRENT_USER);
+        let (key, _) = current_user.create_subkey(RUN_KEY)?;
+
+        if enabled {
+            let executable = std::env::current_exe()?;
+            let command = format!("\"{}\"", executable.display());
+            key.set_value(VALUE_NAME, &command)?;
+        } else {
+            match key.delete_value(VALUE_NAME) {
+                Ok(()) => {}
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(error.into()),
+            }
+        }
+
+        Ok(())
+    }
+
     pub fn normalize(settings: &mut AppSettings) {
         if !VALID_LEAD_TIMES.contains(&settings.reminder_lead_time_seconds) {
             settings.reminder_lead_time_seconds = 60;

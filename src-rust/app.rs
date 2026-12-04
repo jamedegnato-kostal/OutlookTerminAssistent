@@ -1,6 +1,6 @@
 use chrono::{Duration as ChronoDuration, Local, NaiveDateTime};
 use eframe::egui;
-use std::{sync::{Arc, Mutex}, time::Duration};
+use std::{sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex}, time::Duration};
 
 use crate::{
     branding,
@@ -35,6 +35,11 @@ pub struct AssistantApp {
     hotkey_requested: bool,
     hotkey_registered: bool,
     overlay_action: Arc<Mutex<Option<OverlayAction>>>,
+    tray_icon: Option<tray_icon::TrayIcon>,
+    tray_clicked: Arc<AtomicBool>,
+    hidden_in_tray: bool,
+    initial_hide_pending: bool,
+    exit_requested: bool,
 }
 
 impl AssistantApp {
@@ -43,6 +48,7 @@ impl AssistantApp {
         let settings = SettingsStore::load();
         let worker = CalendarWorker::spawn();
         worker.refresh(&settings.dismissed_meeting_ids);
+        let initial_hide_pending = settings.run_in_background;
 
         Self {
             worker,
@@ -58,7 +64,64 @@ impl AssistantApp {
             hotkey_requested: false,
             hotkey_registered: false,
             overlay_action: Arc::new(Mutex::new(None)),
+            tray_icon: None,
+            tray_clicked: Arc::new(AtomicBool::new(false)),
+            hidden_in_tray: false,
+            initial_hide_pending,
+            exit_requested: false,
         }
+    }
+
+    fn ensure_tray_icon(&mut self, context: &egui::Context) {
+        if self.tray_icon.is_some() {
+            return;
+        }
+
+        let icon = match tray_icon::Icon::from_rgba(create_tray_icon_rgba(), 32, 32) {
+            Ok(icon) => icon,
+            Err(error) => {
+                DiagnosticsLog::write(
+                    "TrayIconCreationFailed",
+                    Some(&format!("Tray icon bitmap creation failed: {error}")),
+                );
+                return;
+            }
+        };
+
+        let repaint_context = context.clone();
+        let clicked = Arc::clone(&self.tray_clicked);
+        tray_icon::TrayIconEvent::set_event_handler(Some(move |_event| {
+            clicked.store(true, Ordering::Release);
+            repaint_context.request_repaint();
+        }));
+
+        match tray_icon::TrayIconBuilder::new()
+            .with_tooltip("Outlook Termin Assistent")
+            .with_icon(icon)
+            .build()
+        {
+            Ok(icon) => self.tray_icon = Some(icon),
+            Err(error) => DiagnosticsLog::write(
+                "TrayIconCreationFailed",
+                Some(&format!("Windows notification-area icon could not be created: {error}")),
+            ),
+        }
+    }
+
+    fn process_tray_events(&mut self, context: &egui::Context) {
+        if self.tray_clicked.swap(false, Ordering::AcqRel) {
+            self.hidden_in_tray = false;
+            context.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+            context.send_viewport_cmd(egui::ViewportCommand::Focus);
+        }
+    }
+
+    fn hide_to_tray(&mut self, context: &egui::Context) {
+        if self.alarm_active {
+            return;
+        }
+        self.hidden_in_tray = true;
+        context.send_viewport_cmd(egui::ViewportCommand::Visible(false));
     }
 
     fn save_settings(&mut self) {
@@ -299,12 +362,49 @@ impl AssistantApp {
 }
 
 impl eframe::App for AssistantApp {
-    fn ui(&mut self, root: &mut egui::Ui, frame: &mut eframe::Frame) {
+    fn logic(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
+        let alarm_was_active = self.alarm_active;
         self.handle_pending_actions();
         while let Some(update) = self.worker.try_recv() {
             self.accept_calendar_update(update);
         }
+
         self.check_reminder();
+
+        if !alarm_was_active && self.alarm_active {
+            self.hidden_in_tray = false;
+            context.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+            context.send_viewport_cmd(egui::ViewportCommand::Focus);
+        } else if alarm_was_active
+            && !self.alarm_active
+            && self.settings.run_in_background
+            && !self.exit_requested
+        {
+            self.hide_to_tray(context);
+        }
+
+        self.process_tray_events(context);
+        context.request_repaint_after(Duration::from_secs(1));
+    }
+
+    fn ui(&mut self, root: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let context = root.ctx().clone();
+        self.ensure_tray_icon(&context);
+
+        if self.initial_hide_pending && self.tray_icon.is_some() {
+            self.initial_hide_pending = false;
+            self.hide_to_tray(&context);
+            return;
+        }
+
+        let close_requested = root.input(|input| input.viewport().close_requested());
+        if close_requested && self.alarm_active {
+            context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+        } else if close_requested && self.settings.run_in_background && !self.exit_requested {
+            context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.hide_to_tray(&context);
+            return;
+        }
 
         egui::CentralPanel::default()
             .frame(
@@ -449,6 +549,44 @@ impl eframe::App for AssistantApp {
                         if ui.button("Testalarm auslösen").clicked() {
                             self.start_test_alarm();
                         }
+
+                        let mut run_in_background = self.settings.run_in_background;
+                        if ui.checkbox(
+                            &mut run_in_background,
+                            "Im Infobereich weiterlaufen",
+                        ).changed() {
+                            self.settings.run_in_background = run_in_background;
+                            self.save_settings();
+                        }
+
+                        let mut start_with_windows = self.settings.start_with_windows;
+                        if ui.checkbox(&mut start_with_windows, "Mit Windows starten").changed() {
+                            match SettingsStore::set_start_with_windows(start_with_windows) {
+                                Ok(()) => {
+                                    self.settings.start_with_windows = start_with_windows;
+                                    if start_with_windows {
+                                        self.settings.run_in_background = true;
+                                    }
+                                    self.save_settings();
+                                }
+                                Err(error) => {
+                                    self.detail = format!(
+                                        "Windows-Autostart konnte nicht geändert werden: {error}"
+                                    );
+                                }
+                            }
+                        }
+
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.button("In Infobereich minimieren").clicked() {
+                                self.hide_to_tray(&context);
+                            }
+                            if ui.button("Beenden").clicked() {
+                                self.exit_requested = true;
+                                context.send_viewport_cmd(egui::ViewportCommand::Close);
+                            }
+                        });
+
                         ui.add_space(12.0);
                         ui.label(
                             egui::RichText::new(
@@ -670,7 +808,6 @@ impl eframe::App for AssistantApp {
             }
         }
 
-        root.ctx().request_repaint_after(Duration::from_secs(1));
     }
 }
 
@@ -708,4 +845,37 @@ fn parse_local_datetime(value: &str) -> Option<NaiveDateTime> {
                 .ok()
                 .map(|date| date.naive_local())
         })
+}
+
+fn create_tray_icon_rgba() -> Vec<u8> {
+    let mut pixels = vec![0_u8; 32 * 32 * 4];
+
+    let mut set_pixel = |x: usize, y: usize, color: [u8; 4]| {
+        let offset = (y * 32 + x) * 4;
+        pixels[offset..offset + 4].copy_from_slice(&color);
+    };
+
+    // White calendar sheet with a KOSTAL-blue header and binding rings.
+    for y in 7..29 {
+        for x in 6..27 {
+            set_pixel(x, y, [255, 255, 255, 255]);
+        }
+    }
+    for y in 7..14 {
+        for x in 6..27 {
+            set_pixel(x, y, [75, 115, 165, 255]);
+        }
+    }
+    for x in [11_usize, 21_usize] {
+        for y in 4..11 {
+            set_pixel(x, y, [130, 135, 135, 255]);
+        }
+    }
+    for y in [18_usize, 23_usize] {
+        for x in [11_usize, 17_usize, 23_usize] {
+            set_pixel(x, y, [140, 175, 210, 255]);
+        }
+    }
+
+    pixels
 }

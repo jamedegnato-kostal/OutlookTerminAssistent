@@ -82,8 +82,8 @@ Hauptaktionen sind mindestens 44 px hoch. Der Notausstieg bleibt als kleine, abe
 
 ## Umgesetzte Bereiche
 
-- WPF-Hauptfenster: helle, klar abgegrenzte Karten, reduzierte Konturen, konsistente Typografie, sichtbare Tastatur-Fokusrahmen und KOSTAL-Wortmarke auf weißem Grund.
-- WinForms-Meeting-Overlay: dieselbe Kernpalette, konsistente Text-Hierarchie und lokale KOSTAL-Wortmarke oben rechts auf weißer Fläche.
+- WPF-Hauptfenster: helle, klar abgegrenzte Karten, reduzierte Konturen, konsistente Typografie und sichtbare Tastatur-Fokusrahmen. Die Oberfläche bezieht ihre Farben aus den zentralen Ressourcen in `App.xaml`.
+- WinForms-Meeting-Overlay: dieselbe Kernpalette über `BrandPalette`, deckender hellgrauer Außenrahmen, weiße Inhaltsfläche, moderate Radien und ein kontrastreicher Tastatur-Fokusrahmen. Die lokale KOSTAL-Wortmarke bleibt oben rechts auf weißer Fläche.
 - Mehrmonitor-Dimmer: neutrales dunkelblaues Overlay.
 - App- und Tray-Icon: eigenständiges Kalender-Uhr-Symbol in Blau, Hellblau und Grau.
 - Repository-Banner und Status-Badges: reduzierte, helle Gestaltung in der gleichen Farbwelt; die Wortmarke steht ohne zusätzliche Umrandung auf weißem Grund.

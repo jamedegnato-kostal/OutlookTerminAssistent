@@ -386,7 +386,17 @@ public partial class MainWindow : Window
 
         FooterStatusText.Text =
             "Notausstieg: Strg + Shift + T (nur während eines Alarms aktiv)";
+        RefreshWindowsPresentationSettingsState();
         UpdatePresentationProtectionState(DateTime.Now);
+    }
+
+    private void RefreshWindowsPresentationSettingsState()
+    {
+        var status = PresentationProtectionService.Query();
+        _windowsPresentationSettingsActive =
+            PresentationProtectionService.IsPresentationSettingsChangeActive(
+                status.State,
+                status.HasExternalFullscreenWindow);
     }
 
     private void SetEmergencyHotKeyEnabled(bool enabled)
@@ -446,11 +456,7 @@ public partial class MainWindow : Window
             // when the user session is locked or unlocked. QUNS_BUSY is only
             // interpreted as Presentation Settings here when no foreign
             // fullscreen window already explains the busy state.
-            var status = PresentationProtectionService.Query();
-            _windowsPresentationSettingsActive =
-                PresentationProtectionService.IsPresentationSettingsChangeActive(
-                    status.State,
-                    status.HasExternalFullscreenWindow);
+            RefreshWindowsPresentationSettingsState();
             UpdatePresentationProtectionState(DateTime.Now);
             return IntPtr.Zero;
         }

@@ -6,23 +6,23 @@ namespace OutlookTerminAssistent.Tests;
 public sealed class PresentationProtectionTests
 {
     [Theory]
-    [InlineData(UserNotificationState.NotPresent, true)]
-    [InlineData(UserNotificationState.Busy, true)]
-    [InlineData(UserNotificationState.RunningD3dFullScreen, true)]
-    [InlineData(UserNotificationState.PresentationMode, true)]
-    public void DefersRemindersForProtectedWindowsStates(
-        UserNotificationState state,
-        bool expected)
+    [InlineData((int)UserNotificationState.NotPresent, true)]
+    [InlineData((int)UserNotificationState.Busy, true)]
+    [InlineData((int)UserNotificationState.RunningD3dFullScreen, true)]
+    [InlineData((int)UserNotificationState.PresentationMode, true)]
+    public void DefersRemindersForProtectedWindowsStates(int rawState, bool expected)
     {
+        var state = (UserNotificationState)rawState;
         Assert.Equal(expected, PresentationProtectionService.ShouldDeferReminder(state));
     }
 
     [Theory]
-    [InlineData(UserNotificationState.AcceptsNotifications)]
-    [InlineData(UserNotificationState.QuietTime)]
-    [InlineData(UserNotificationState.App)]
-    public void AllowsRemindersForOtherWindowsStates(UserNotificationState state)
+    [InlineData((int)UserNotificationState.AcceptsNotifications)]
+    [InlineData((int)UserNotificationState.QuietTime)]
+    [InlineData((int)UserNotificationState.App)]
+    public void AllowsRemindersForOtherWindowsStates(int rawState)
     {
+        var state = (UserNotificationState)rawState;
         Assert.False(PresentationProtectionService.ShouldDeferReminder(state));
     }
 }

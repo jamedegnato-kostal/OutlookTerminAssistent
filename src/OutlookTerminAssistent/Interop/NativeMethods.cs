@@ -12,6 +12,9 @@ internal static class NativeMethods
     internal const uint VkT = 0x54;
     internal const int SwRestore = 9;
 
+    [DllImport("shell32.dll", ExactSpelling = true)]
+    internal static extern int SHQueryUserNotificationState(out int state);
+
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint virtualKey);

@@ -255,6 +255,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <Grid>
@@ -302,7 +303,7 @@
                                 Background="{StaticResource BrandGrayMediumBrush}"
                                 Margin="0,0,0,10"/>
 
-                        <TextBlock Grid.Row="2"
+                        <TextBlock Grid.Row="3"
                                    Text="Terminquelle  ·  Outlook-Standardkalender"
                                    FontSize="10"
                                    Foreground="{StaticResource BrandGrayDarkBrush}"

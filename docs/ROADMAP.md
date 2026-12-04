@@ -8,6 +8,10 @@
 - [x] Langlebiger STA-Dispatcher für Outlook-COM-Aufrufe und OLE Message Filter
 - [x] Kalenderabfrage im 24-Stunden-Fenster mit begrenzter Traversierung
 - [x] Mehrmonitor-Dimmer und Erinnerungsfenster auf allen erkannten Monitoren
+- [x] Automatischer Präsentationsschutz über SHQueryUserNotificationState für Windows-Präsentationsmodus, Vollbild und gesperrte Sitzungen
+- [x] Manuelle Präsentationsschutz-Aktivierung über Dashboard und Infobereich
+- [x] Fällige Erinnerungen werden während des Schutzes ohne Overlay/Alarm zurückgehalten und danach nachgeholt
+- [x] Unit-Tests für die Windows-Status-Policy des Präsentationsschutzes
 - [x] Aktive Overlays werden nach Änderungen der Windows-Monitoranordnung neu aufgebaut
 - [x] Countdown, wiederholter Alarmton, Fokus-Wiederholungsversuche und Notausstieg
 - [x] Meeting-Link-Erkennung für Teams, Zoom und Webex; Beitritt nur nach bewusstem Klick

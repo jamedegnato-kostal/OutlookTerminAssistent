@@ -11,7 +11,7 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [main, english]
     paths:
       - "src/**"
       - "tests/**"

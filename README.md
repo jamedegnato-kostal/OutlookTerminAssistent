@@ -41,7 +41,7 @@ Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht d
 | **Plattform** | Windows 10 / 11, 64-Bit |
 | **Kalender** | Klassisches Microsoft Outlook für Windows |
 | **Technologie** | C# · .NET 10 · WPF · WinForms |
-| **Aktuelle Version** | [0.10.7](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.7) |
+| **Aktuelle Version** | [0.10.8](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.8) |
 | **Projektverantwortung** | Jeff Amedegnato |
 
 ## Was das Tool macht
@@ -53,8 +53,6 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Begin
 - **Kalenderüberwachung:** Termine aus dem Standardkalender des klassischen Outlook
 - **Flexible Vorlaufzeit:** 1, 2, 5, 10, 15 oder 30 Minuten
 - **Mehrmonitor-Alarm:** Abdunklung und Erinnerungsfenster auf allen angeschlossenen Bildschirmen
-- **Präsentationsschutz:** Erkennt Windows-Präsentationsmodus und Vollbild; fällige Erinnerungen werden ohne Overlay und Alarm zurückgehalten und anschließend nachgeholt
-- **Manuelle Schutzfunktion:** Über Dashboard oder Infobereich für Teams-Besprechungen und Bildschirmfreigaben aktivierbar
 - **Live-Countdown:** Restzeit und überfällige Termine auf einen Blick
 - **Direktaktionen:** Meeting-Link öffnen, später erinnern oder Termin erledigen
 - **Hintergrundbetrieb:** Optional im Windows-Infobereich weiterlaufen
@@ -64,7 +62,7 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Begin
 
 ## Download
 
-Die aktuelle Version **[0.10.7](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.7)** ist veröffentlicht. Frühere Versionen und die beiden Windows-x64-Pakete findest du unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
+Die aktuelle Version **[0.10.8](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.8)** ist veröffentlicht. Frühere Versionen und die beiden Windows-x64-Pakete findest du unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
 
 Die Windows-x64-Einzeldateien werden mit ReadyToRun veröffentlicht. Das kann den JIT-Aufwand beim Start reduzieren; ein tatsächlicher Zeitgewinn muss auf dem Ziel-PC gemessen werden.
 
@@ -82,7 +80,6 @@ Die Pakete sind:
 3. Den Assistenten starten und zunächst **Testalarm** auslösen.
 4. Über **Jetzt aktualisieren** den Kalenderzugriff prüfen.
 5. Vorlaufzeit einstellen. Tray- und Autostart-Betrieb sind optional.
-6. Den Präsentationsschutz bei Bedarf über **Präsentation schützen** oder das Tray-Menü manuell aktivieren. Die automatische Windows-Erkennung ist standardmäßig eingeschaltet.
 
 **Notausstieg:** Während eines aktiven Alarms Strg + Shift + T drücken. Der Notausstieg ist zusätzlich als kleine Textaktion im Alarmfenster verfügbar.
 
@@ -93,6 +90,8 @@ Die Pakete sind:
 - Zugriff auf den Outlook-Standardkalender
 
 Das **neue Outlook für Windows** und Outlook im Browser werden nicht unterstützt. Die Anwendung verwendet das Outlook-COM-Objektmodell und benötigt daher eine laufende klassische Outlook-Instanz.
+
+Die aktuelle Version enthält keinen Präsentationsschutz: Windows-Präsentationszustände, Vollbildanwendungen und Teams-Präsenz werden nicht erkannt. Erinnerungen werden auch während einer Präsentation normal ausgelöst.
 
 Die Mehrmonitor-Overlays decken den normalen Windows-Desktop ab. Sie sind keine UAC- oder Secure-Desktop-Sperre und umgehen keine geschützten Windows-Oberflächen.
 

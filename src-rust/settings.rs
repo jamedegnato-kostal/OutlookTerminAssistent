@@ -46,22 +46,29 @@ impl SettingsStore {
             .map(|dirs| dirs.data_local_dir().to_path_buf())
             .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
             .unwrap_or_else(std::env::temp_dir);
+
         root.join("OutlookTerminAssistent").join("settings.json")
     }
 
     pub fn load() -> AppSettings {
         let path = Self::path();
-        if !path.exists() { return AppSettings::default(); }
+        if !path.exists() {
+            return AppSettings::default();
+        }
 
-        match fs::read_to_string(&path)
+        let parsed = fs::read_to_string(&path)
             .map_err(anyhow::Error::from)
-            .and_then(|content| serde_json::from_str::<AppSettings>(&content).map_err(anyhow::Error::from))
-                              Ok(mut settings) => {
+            .and_then(|content| {
+                serde_json::from_str::<AppSettings>(&content).map_err(anyhow::Error::from)
+            });
+
+        match parsed {
+            Ok(mut settings) => {
                 Self::normalize(&mut settings);
                 settings
             }
             Err(error) => {
-                DiagnosticsLog::write("SettingsLoadFailed", Some(&format!("{serror:#}")));
+                DiagnosticsLog::write("SettingsLoadFailed", Some(&format!("{error:#}")));
                 let backup = path.with_file_name(format!(
                     "settings.invalid-{}.json",
                     chrono::Local::now().format("%Y%m%d-%H%M%S")
@@ -75,8 +82,10 @@ impl SettingsStore {
     pub fn save(settings: &AppSettings) -> anyhow::Result<()> {
         let mut normalized = settings.clone();
         Self::normalize(&mut normalized);
+
         let path = Self::path();
-        let directory = path.parent()
+        let directory = path
+            .parent()
             .ok_or_else(|| anyhow::anyhow!("The settings directory could not be determined."))?;
         fs::create_dir_all(directory)?;
 
@@ -84,7 +93,10 @@ impl SettingsStore {
         serde_json::to_writer_pretty(temporary.as_file_mut(), &normalized)?;
         temporary.write_all(b"\n")?;
         temporary.as_file().sync_all()?;
-        temporary.persist(&path).map_err(|error| error.error)?;
+        temporary
+            .persist(&path)
+            .map_err(|error| anyhow::Error::from(error.error))?;
+
         Ok(())
     }
 
@@ -92,17 +104,31 @@ impl SettingsStore {
         if !VALID_LEAD_TIMES.contains(&settings.reminder_lead_time_seconds) {
             settings.reminder_lead_time_seconds = 60;
         }
+
         let mut unique = Vec::<String>::new();
         for id in settings.dismissed_meeting_ids.drain(..) {
-            if id.trim().is_empty() || unique.iter().any(|old| old.eq_ignore_ascii_case(&id)) {
+            if id.trim().is_empty()
+                || unique.iter().any(|existing| existing.eq_ignore_ascii_case(&id))
+            {
                 continue;
             }
             unique.push(id);
         }
-        settings.dismissed_meeting_ids = unique.into_iter().rev()
-            .take(MAX_DISMISSED_IDS).collect::<Vec<_>>().into_iter().rev().collect();
 
-        if settings.snoozed_meeting_entry_id.as_deref().is_none_or(str::is_empty) {
+        settings.dismissed_meeting_ids = unique
+            .into_iter()
+            .rev()
+            .take(MAX_DISMISSED_IDS)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+
+        if settings
+            .snoozed_meeting_entry_id
+            .as_deref()
+            .is_none_or(str::is_empty)
+        {
             settings.snoozed_meeting_entry_id = None;
             settings.snoozed_until_local = None;
         }
@@ -115,7 +141,10 @@ mod tests {
 
     #[test]
     fn resets_invalid_lead_time() {
-        let mut settings = AppSettings { reminder_lead_time_seconds: 17, ..Default::default() };
+        let mut settings = AppSettings {
+            reminder_lead_time_seconds: 17,
+            ..AppSettings::default()
+        };
         SettingsStore::normalize(&mut settings);
         assert_eq!(settings.reminder_lead_time_seconds, 60);
     }
@@ -123,12 +152,25 @@ mod tests {
     #[test]
     fn de_duplicates_and_caps_dismissed_ids() {
         let mut settings = AppSettings {
-            dismissed_meeting_ids: (0..300).map(|n| format!("id-{n}"))
-                .chain(["ID-299".to_owned(), " ".to_owned()]).collect(),
-            ..Default::default()
+            dismissed_meeting_ids: (0..300)
+                .map(|index| format!("id-{index}"))
+                .chain(["ID-299".to_owned(), " ".to_owned()])
+                .collect(),
+            ..AppSettings::default()
         };
         SettingsStore::normalize(&mut settings);
         assert_eq!(settings.dismissed_meeting_ids.len(), MAX_DISMISSED_IDS);
         assert_eq!(settings.dismissed_meeting_ids.last().unwrap(), "id-299");
+    }
+
+    #[test]
+    fn clears_incomplete_snooze_state() {
+        let mut settings = AppSettings {
+            snoozed_meeting_entry_id: None,
+            snoozed_until_local: Some("2026-11-30T10:58:00".to_owned()),
+            ..AppSettings::default()
+        };
+        SettingsStore::normalize(&mut settings);
+        assert!(settings.snoozed_until_local.is_none());
     }
 }

@@ -75,6 +75,15 @@ Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. 
 - Änderungen an der Windows-Monitoranordnung werden über `SystemEvents.DisplaySettingsChanged` erkannt. Aktive Dimmer und Erinnerungsfenster werden auf dem WPF-UI-Thread mit der neuen Monitorliste neu aufgebaut.
 - UAC Secure Desktop, Strg+Alt+Entf, Task-Manager und geschützte Systemoberflächen werden nicht nachgebildet oder umgangen.
 
+### Präsentationsschutz
+
+- PresentationProtectionService fragt SHQueryUserNotificationState aus shell32.dll ab.
+- QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE und QUNS_NOT_PRESENT blockieren die Alarmdarstellung. Damit werden Vollbild-/Präsentationszustände und gesperrte bzw. nicht aktive Sitzungen geschützt.
+- QUNS_ACCEPTS_NOTIFICATIONS gibt die normale Alarmdarstellung frei. QUNS_QUIET_TIME wird nicht als Präsentationsschutz behandelt, da es kein aktiver Präsentationszustand ist.
+- Bei aktivem Schutz werden vorhandene Overlays geschlossen, der globale Notausstieg freigegeben und die Alarmplanung nicht als erledigt markiert. Nach Ende des Schutzes löst der nächste Timer-Tick den überfälligen Alarm aus.
+- Die Windows-Abfrage erfolgt im bestehenden Ein-Sekunden-Timer. Ein Fehler der Shell-API wird protokolliert und führt zu einem Fail-open-Verhalten; die manuelle Schutzfunktion bleibt verfügbar.
+- Die Erkennung ist standardmäßig aktiviert und über das Tray-Menü abschaltbar. Eine zusätzliche manuelle Aktivierung ist über Dashboard und Tray möglich; sie bleibt absichtlich nur bis zum Prozessende aktiv.
+
 ### FocusManager und Notausstieg
 
 - Die Anwendung versucht normale Windows-Fensteraktivierung über dokumentierte Fensterfunktionen.

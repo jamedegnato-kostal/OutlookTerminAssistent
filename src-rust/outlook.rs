@@ -341,6 +341,17 @@ fn materialize_meeting(
     }
 }
 
+/// Match the C# DateTime.Ticks identifier format so dismissed appointments and
+/// snoozes saved by the previous application version remain valid after migration.
+fn dotnet_datetime_ticks(value: NaiveDateTime) -> i64 {
+    const UNIX_EPOCH_DOTNET_TICKS: i64 = 621_355_968_000_000_000;
+    let unix_nanos = value
+        .and_utc()
+        .timestamp_nanos_opt()
+        .unwrap_or_else(|| value.and_utc().timestamp().saturating_mul(1_000_000_000));
+    UNIX_EPOCH_DOTNET_TICKS.saturating_add(unix_nanos / 100)
+}
+
 fn connect_to_running_outlook() -> Result<ComObject> {
     let mut last_error = None;
     for _ in 0..32 {

@@ -59,8 +59,8 @@ internal sealed class ReminderOverlayForm : Form
         _emergencyExit = emergencyExit;
         _kostalLogo = LoadKostalLogo();
 
-        var width = Math.Min(720, Math.Max(560, screen.Bounds.Width - 48));
-        var height = Math.Min(500, Math.Max(460, screen.Bounds.Height - 80));
+        var width = Math.Min(760, Math.Max(600, screen.Bounds.Width - 64));
+        var height = Math.Min(520, Math.Max(480, screen.Bounds.Height - 96));
 
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
@@ -71,20 +71,20 @@ internal sealed class ReminderOverlayForm : Form
         ShowInTaskbar = false;
         TopMost = true;
         KeyPreview = true;
-        BackColor = BrandPalette.BlueLight;
-        Opacity = 0.91;
+        BackColor = BrandPalette.GrayLight;
+        Opacity = 1.0;
         DoubleBuffered = true;
-        Region = CreateRoundedRegion(ClientRectangle, 38);
+        Region = CreateRoundedRegion(ClientRectangle, 16);
 
         _contentPanel = new Panel
         {
             BackColor = BrandPalette.Surface,
-            Location = new Point(15, 15),
-            Size = new Size(width - 30, height - 30),
+            Location = new Point(12, 12),
+            Size = new Size(width - 24, height - 24),
             Padding = new Padding(0)
         };
         _contentPanel.Region = CreateRoundedRegion(
-            new Rectangle(0, 0, _contentPanel.Width, _contentPanel.Height), 31);
+            new Rectangle(0, 0, _contentPanel.Width, _contentPanel.Height), 12);
         Controls.Add(_contentPanel);
 
         var eyebrow = CreateLabel(
@@ -141,7 +141,7 @@ internal sealed class ReminderOverlayForm : Form
             Size = new Size(_contentPanel.Width - 60, 106)
         };
         countdownSurface.Region = CreateRoundedRegion(
-            new Rectangle(0, 0, countdownSurface.Width, countdownSurface.Height), 25);
+            new Rectangle(0, 0, countdownSurface.Width, countdownSurface.Height), 12);
 
         var countdownTitle = CreateLabel(
             "BEGINNT IN",
@@ -177,9 +177,9 @@ internal sealed class ReminderOverlayForm : Form
             new Rectangle(34, buttonY - 33, _contentPanel.Width - 68, 24));
         _statusLabel.AutoEllipsis = true;
 
-        const int horizontalMargin = 28;
+        const int horizontalMargin = 24;
         const int gap = 10;
-        const int buttonHeight = 48;
+        const int buttonHeight = 46;
         var buttonWidth = (_contentPanel.Width - horizontalMargin * 2 - gap * 3) / 4;
 
         var joinButton = CreateButton(
@@ -440,7 +440,7 @@ internal sealed class ReminderOverlayForm : Form
 
             var bounds = ClientRectangle;
             bounds.Inflate(-1, -1);
-            using var path = CreateRoundedPath(bounds, Math.Min(18, bounds.Height / 2));
+            using var path = CreateRoundedPath(bounds, Math.Min(8, bounds.Height / 2));
             var fill = !Enabled
                 ? BrandPalette.GrayLight
                 : _pressed ? _pressedColor
@@ -452,7 +452,7 @@ internal sealed class ReminderOverlayForm : Form
                 e.Graphics.FillPath(brush, path);
             }
 
-            using (var pen = new Pen(Color.FromArgb(34, 75, 115, 165), 1))
+            using (var pen = new Pen(BrandPalette.GrayMedium, 1))
             {
                 e.Graphics.DrawPath(pen, path);
             }
@@ -472,9 +472,9 @@ internal sealed class ReminderOverlayForm : Form
 
             if (Focused && ShowFocusCues)
             {
-                using var focusPen = new Pen(Color.FromArgb(170, 75, 115, 165), 1)
+                using var focusPen = new Pen(BrandPalette.Text, 2)
                 {
-                    DashStyle = DashStyle.Dot
+                    DashStyle = DashStyle.Solid
                 };
                 var focusBounds = ClientRectangle;
                 focusBounds.Inflate(-4, -4);

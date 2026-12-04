@@ -40,6 +40,9 @@ pub struct AssistantApp {
     hidden_in_tray: bool,
     initial_hide_pending: bool,
     exit_requested: bool,
+    overlay_viewports: Vec<egui::ViewportId>,
+    alarm_sound: crate::alarm_sound::AlarmSound,
+    last_focus_retry: Option<std::time::Instant>,
 }
 
 impl AssistantApp {
@@ -69,6 +72,9 @@ impl AssistantApp {
             hidden_in_tray: false,
             initial_hide_pending,
             exit_requested: false,
+            overlay_viewports: Vec::new(),
+            alarm_sound: crate::alarm_sound::AlarmSound::spawn(),
+            last_focus_retry: None,
         }
     }
 
@@ -90,14 +96,59 @@ impl AssistantApp {
 
         let repaint_context = context.clone();
         let clicked = Arc::clone(&self.tray_clicked);
-        tray_icon::TrayIconEvent::set_event_handler(Some(move |_event| {
-            clicked.store(true, Ordering::Release);
-            repaint_context.request_repaint();
+        tray_icon::TrayIconEvent::set_event_handler(Some(move |event| {
+            use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};
+
+            let open_window = match event {
+                TrayIconEvent::Click {
+                    button: MouseButton::Left,
+                    button_state: MouseButtonState::Up,
+                    ..
+                }
+                | TrayIconEvent::DoubleClick {
+                    button: MouseButton::Left,
+                    ..
+                } => true,
+                _ => false,
+            };
+
+            if open_window {
+                clicked.store(true, Ordering::Release);
+                repaint_context.request_repaint();
+            }
         }));
+
+        use tray_icon::menu::{Menu, MenuItem, PredefinedMenuItem};
+        let show_item = MenuItem::with_id("show-window", "Fenster anzeigen", true, None);
+        let background_item = MenuItem::with_id(
+            "toggle-background",
+            "Hintergrundbetrieb umschalten",
+            true,
+            None,
+        );
+        let exit_item = MenuItem::with_id("exit-app", "Beenden", true, None);
+        let separator = PredefinedMenuItem::separator();
+        let menu = match Menu::with_items(&[
+            &show_item,
+            &background_item,
+            &separator,
+            &exit_item,
+        ]) {
+            Ok(menu) => menu,
+            Err(error) => {
+                DiagnosticsLog::write(
+                    "TrayMenuCreationFailed",
+                    Some(&format!("Notification-area menu could not be created: {error}")),
+                );
+                return;
+            }
+        };
 
         match tray_icon::TrayIconBuilder::new()
             .with_tooltip("Outlook Termin Assistent")
             .with_icon(icon)
+            .with_menu(Box::new(menu))
+            .with_menu_on_left_click(false)
             .build()
         {
             Ok(icon) => self.tray_icon = Some(icon),
@@ -109,7 +160,29 @@ impl AssistantApp {
     }
 
     fn process_tray_events(&mut self, context: &egui::Context) {
-        if self.tray_clicked.swap(false, Ordering::AcqRel) {
+        let mut restore_window = self.tray_clicked.swap(false, Ordering::AcqRel);
+
+        while let Ok(event) = tray_icon::menu::MenuEvent::receiver().try_recv() {
+            match event.id.as_ref() {
+                "show-window" => restore_window = true,
+                "toggle-background" => {
+                    self.settings.run_in_background = !self.settings.run_in_background;
+                    self.save_settings();
+                    if self.settings.run_in_background && !self.alarm_active {
+                        self.hide_to_tray(context);
+                    } else {
+                        restore_window = true;
+                    }
+                }
+                "exit-app" => {
+                    self.exit_requested = true;
+                    context.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+                }
+                _ => {}
+            }
+        }
+
+        if restore_window {
             self.hidden_in_tray = false;
             context.send_viewport_cmd(egui::ViewportCommand::Visible(true));
             context.send_viewport_cmd(egui::ViewportCommand::Focus);
@@ -197,11 +270,18 @@ impl AssistantApp {
         ));
     }
 
+    fn hide_alarm_viewports(&mut self, context: &egui::Context) {
+        for viewport_id in self.overlay_viewports.drain(..) {
+            context.send_viewport_cmd_to(viewport_id, egui::ViewportCommand::Visible(false));
+        }
+    }
+
     fn set_hotkey_active(&mut self, active: bool) {
         if self.hotkey_requested != active {
             self.hotkey_requested = active;
             self.hotkey.set_active(active);
         }
+        self.alarm_sound.set_active(active);
     }
 
     fn handle_pending_actions(&mut self) {
@@ -357,16 +437,29 @@ impl eframe::App for AssistantApp {
 
         self.check_reminder();
 
+        if self.alarm_active {
+            let retry_focus = self
+                .last_focus_retry
+                .is_none_or(|last| last.elapsed() >= Duration::from_secs(2));
+            if retry_focus {
+                for viewport_id in &self.overlay_viewports {
+                    context.send_viewport_cmd_to(*viewport_id, egui::ViewportCommand::Focus);
+                }
+                self.last_focus_retry = Some(std::time::Instant::now());
+            }
+        } else {
+            self.last_focus_retry = None;
+        }
+
         if !alarm_was_active && self.alarm_active {
             self.hidden_in_tray = false;
             context.send_viewport_cmd(egui::ViewportCommand::Visible(true));
             context.send_viewport_cmd(egui::ViewportCommand::Focus);
-        } else if alarm_was_active
-            && !self.alarm_active
-            && self.settings.run_in_background
-            && !self.exit_requested
-        {
-            self.hide_to_tray(context);
+        } else if alarm_was_active && !self.alarm_active {
+            self.hide_alarm_viewports(context);
+            if self.settings.run_in_background && !self.exit_requested {
+                self.hide_to_tray(context);
+            }
         }
 
         self.process_tray_events(context);
@@ -569,7 +662,7 @@ impl eframe::App for AssistantApp {
                             }
                             if ui.button("Beenden").clicked() {
                                 self.exit_requested = true;
-                                context.send_viewport_cmd(egui::ViewportCommand::Close);
+                                context.send_viewport_cmd(egui::ViewportCommand::Visible(false));
                             }
                         });
 
@@ -642,7 +735,7 @@ impl eframe::App for AssistantApp {
                                 ui.add_space(8.0);
                                 ui.label(
                                     egui::RichText::new(
-                                        "Mehrmonitor-Overlays und globaler Notausstieg werden in den nächsten Migrationsschritten ergänzt.",
+                                        "Der Alarm bleibt geöffnet, bis er bestätigt, verschoben oder über Ctrl + Shift + T beendet wird.",
                                     )
                                     .size(11.0)
                                     .color(branding::GRAY_DARK),
@@ -666,24 +759,39 @@ impl eframe::App for AssistantApp {
 
         if self.alarm_active {
             if let Some(meeting) = self.alarm_meeting.clone() {
-                let context = root.ctx().clone();
+                let overlay_context = root.ctx().clone();
                 let monitor_count = frame
                     .winit_window()
                     .map(|window| window.available_monitors().count())
                     .unwrap_or(1)
                     .max(1);
+                let active_viewports: Vec<_> = (0..monitor_count)
+                    .map(|monitor_index| {
+                        egui::ViewportId::from_hash_of(("outlook-alarm-overlay", monitor_index))
+                    })
+                    .collect();
+
+                for old_viewport in &self.overlay_viewports {
+                    if !active_viewports.contains(old_viewport) {
+                        overlay_context.send_viewport_cmd_to(
+                            *old_viewport,
+                            egui::ViewportCommand::Visible(false),
+                        );
+                    }
+                }
+                self.overlay_viewports = active_viewports.clone();
+
                 let action_slot = Arc::clone(&self.overlay_action);
                 let join_available = meeting.join_url.is_some();
                 let start_text = meeting.start_time.format("%d.%m.%Y · %H:%M").to_string();
                 let subject = meeting.subject.clone();
                 let location = meeting.location.clone();
 
-                for monitor_index in 0..monitor_count {
-                    let viewport_id =
-                        egui::ViewportId::from_hash_of(("outlook-alarm-overlay", monitor_index));
+                for (monitor_index, viewport_id) in active_viewports.into_iter().enumerate() {
                     let builder = egui::ViewportBuilder::default()
                         .with_title("Outlook Termin Assistent – Erinnerung")
                         .with_monitor(monitor_index)
+                        .with_visible(true)
                         .with_fullscreen(true)
                         .with_decorations(false)
                         .with_resizable(false)
@@ -695,7 +803,7 @@ impl eframe::App for AssistantApp {
                     let location = location.clone();
                     let start_text = start_text.clone();
 
-                    context.show_viewport_deferred(
+                    overlay_context.show_viewport_deferred(
                         viewport_id,
                         builder,
                         move |overlay_ui, _class| {
@@ -792,6 +900,8 @@ impl eframe::App for AssistantApp {
                     );
                 }
             }
+        } else if !self.overlay_viewports.is_empty() {
+            self.hide_alarm_viewports(&context);
         }
 
     }

@@ -1,3 +1,4 @@
+pub mod alarm_sound;
 pub mod branding;
 pub mod diagnostics;
 pub mod meeting;

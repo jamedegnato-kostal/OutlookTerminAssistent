@@ -187,7 +187,7 @@ fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
             continue;
         };
 
-        let entry_id = format!("{}|{}", outlook_item_id, start.and_utc().timestamp());
+        let entry_id = format!("{}|{}", outlook_item_id, dotnet_datetime_ticks(start));
         if dismissed.iter().any(|id| id.eq_ignore_ascii_case(&entry_id)) {
             next = filtered.invoke_method("GetNext", vec![]).ok();
             continue;
@@ -213,6 +213,18 @@ fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
 
     DiagnosticsLog::write("CalendarScanCompleted", Some(&format!("MaximumItems={MAX_ITEMS_PER_SCAN}")));
     Ok(Vec::new())
+}
+
+
+/// Match the C# DateTime.Ticks identifier format so dismissed appointments and
+/// snoozes saved by the previous application version remain valid after migration.
+fn dotnet_datetime_ticks(value: NaiveDateTime) -> i64 {
+    const UNIX_EPOCH_DOTNET_TICKS: i64 = 621_355_968_000_000_000;
+    let unix_nanos = value
+        .and_utc()
+        .timestamp_nanos_opt()
+        .unwrap_or_else(|| value.and_utc().timestamp().saturating_mul(1_000_000_000));
+    UNIX_EPOCH_DOTNET_TICKS.saturating_add(unix_nanos / 100)
 }
 
 fn connect_to_running_outlook() -> Result<ComObject> {
@@ -309,6 +321,18 @@ fn format_windows_datetime(value: NaiveDateTime) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preserves_legacy_dotnet_datetime_ticks() {
+        let start = NaiveDate::from_ymd_opt(2026, 12, 4)
+            .unwrap()
+            .and_hms_nano_opt(12, 34, 56, 789_000_000)
+            .unwrap();
+        assert_eq!(
+            dotnet_datetime_ticks(start),
+            639_319_844_967_890_000
+        );
+    }
 
     #[test]
     fn converts_ole_automation_dates() {

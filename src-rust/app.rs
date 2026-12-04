@@ -157,23 +157,9 @@ impl AssistantApp {
                     scanned_at.format("%d.%m.%Y · %H:%M:%S")
                 );
 
-                let candidate = meetings.into_iter().next();
-                if self
-                    .next_meeting
-                    .as_ref()
-                    .map(|meeting| &meeting.entry_id)
-                    != candidate.as_ref().map(|meeting| &meeting.entry_id)
-                    && self.alarm_active
-                    && self
-                        .alarm_meeting
-                        .as_ref()
-                        .is_some_and(|active| !active.is_test())
-                {
-                    self.alarm_active = false;
-                    self.alarm_meeting = None;
-                }
-
-                self.next_meeting = candidate;
+                // Do not cancel an active reminder merely because a different
+                // calendar candidate becomes first during the next polling cycle.
+                self.next_meeting = meetings.into_iter().next();
                 self.schedule_next_meeting(Local::now().naive_local());
             }
             CalendarUpdate::Failed { message } => {
@@ -838,8 +824,9 @@ fn format_duration(remaining: ChronoDuration) -> String {
 }
 
 fn parse_local_datetime(value: &str) -> Option<NaiveDateTime> {
-    NaiveDateTime::parse_from_str(value, "%Y-%m-%dT%H:%M:%S")
+    NaiveDateTime::parse_from_str(value, "%Y-%m-%dT%H:%M:%S%.f")
         .ok()
+        .or_else(|| NaiveDateTime::parse_from_str(value, "%Y-%m-%dT%H:%M:%S").ok())
         .or_else(|| {
             chrono::DateTime::parse_from_rfc3339(value)
                 .ok()

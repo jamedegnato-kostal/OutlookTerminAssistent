@@ -6,7 +6,7 @@ Die folgenden Abbildungen zeigen eine **statische Designvorschau** der Oberfläc
 
 ![Dashboard-Vorschau des Outlook Termin Assistenten](assets/preview-dashboard.svg)
 
-Die Beispielwerte („Projektabstimmung“, Terminzeit und Countdown) dienen ausschließlich der Veranschaulichung. In der Anwendung werden die Inhalte aus dem Outlook-Standardkalender geladen.
+Die Beispielwerte („Projektabstimmung“, Terminzeit und Countdown) dienen ausschließlich der Veranschaulichung. In der Anwendung werden die Inhalte aus dem Outlook-Standardkalender geladen. Die Erinnerungszeiteinstellung füllt die gesamte untere Kartenreihe; eine Präsentationsschutz-Karte ist nicht Bestandteil der aktuellen Version.
 
 ## Meeting-Erinnerung
 

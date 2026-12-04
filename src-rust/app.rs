@@ -845,6 +845,7 @@ impl eframe::App for AssistantApp {
                 let action_slot = Arc::clone(&self.overlay_action);
                 let join_available = meeting.join_url.is_some();
                 let start_text = meeting.start_time.format("%d.%m.%Y · %H:%M").to_string();
+                let meeting_start = meeting.start_time;
                 let subject = meeting.subject.clone();
                 let location = meeting.location.clone();
 
@@ -915,6 +916,24 @@ impl eframe::App for AssistantApp {
                                                         .size(17.0)
                                                         .color(branding::GRAY_DARK),
                                                 );
+                                                ui.add_space(18.0);
+                                                ui.label(
+                                                    egui::RichText::new("BEGINNT IN")
+                                                        .size(12.0)
+                                                        .strong()
+                                                        .color(branding::KOSTAL_BLUE),
+                                                );
+                                                let remaining =
+                                                    meeting_start - Local::now().naive_local();
+                                                ui.heading(
+                                                    egui::RichText::new(format_duration(remaining))
+                                                        .size(42.0)
+                                                        .strong()
+                                                        .color(branding::KOSTAL_BLUE),
+                                                );
+                                                overlay_ui
+                                                    .ctx()
+                                                    .request_repaint_after(Duration::from_secs(1));
                                                 if !location.is_empty() {
                                                     ui.label(&location);
                                                 }

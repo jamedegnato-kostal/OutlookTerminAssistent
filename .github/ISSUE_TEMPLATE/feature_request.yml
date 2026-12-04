@@ -1,32 +1,32 @@
-name: Funktionswunsch
-description: Eine Verbesserung oder neue Funktion vorschlagen
-title: "[Idee]: "
+name: Feature request
+description: Suggest an improvement or a new feature
+title: "[Feature]: "
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Welches Problem soll gelöst werden?
-      description: Beschreibe den konkreten Arbeitsablauf oder die Einschränkung.
+      label: What problem should be solved?
+      description: Describe the specific workflow or limitation.
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: Gewünschte Lösung
-      description: Wie sollte sich der Assistent aus deiner Sicht verhalten?
+      label: Proposed solution
+      description: How should the assistant behave?
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternativen oder zusätzliche Hinweise
-      description: Optional – andere Ansätze, Screenshots ohne persönliche Daten oder Randbedingungen.
+      label: Alternatives or additional context
+      description: Optional — other approaches, screenshots without personal data or constraints.
     validations:
       required: false
   - type: checkboxes
     id: compatibility
     attributes:
-      label: Kompatibilität
+      label: Compatibility
       options:
-        - label: Der Vorschlag bezieht sich auf das klassische Outlook für Windows oder auf die allgemeine Windows-Oberfläche.
+        - label: This proposal relates to classic Outlook for Windows or the general Windows interface.
           required: false

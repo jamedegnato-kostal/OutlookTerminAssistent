@@ -1,68 +1,68 @@
-name: Fehler melden
-description: Einen reproduzierbaren Fehler im Outlook Termin Assistent melden
-title: "[Fehler]: "
+name: Report a bug
+description: Report a reproducible issue in Outlook Meeting Assistant
+title: "[Bug]: "
 body:
   - type: markdown
     attributes:
       value: |
-        Bitte keine Kalenderinhalte, Teilnehmernamen, Meeting-Links, E-Mail-Adressen oder anderen vertraulichen Outlook-Daten einfügen. Fehlermeldungen vor dem Absenden entsprechend bereinigen.
+        Do not include calendar content, participant names, meeting links, email addresses or other confidential Outlook data. Remove sensitive information from error messages before submitting.
   - type: input
     id: version
     attributes:
-      label: App-Version
-      description: Zum Beispiel 0.7.0
-      placeholder: 0.7.0
+      label: App version
+      description: For example, 0.10.9
+      placeholder: 0.10.9
     validations:
       required: true
   - type: input
     id: windows
     attributes:
-      label: Windows-Version
-      description: Windows 10/11 und möglichst Build-Nummer
+      label: Windows version
+      description: Windows 10/11 and, if possible, the build number
       placeholder: Windows 11 24H2
     validations:
       required: true
   - type: dropdown
     id: outlook
     attributes:
-      label: Outlook-Version
+      label: Outlook version
       options:
-        - Klassisches Outlook für Windows
-        - Neues Outlook für Windows
-        - Outlook im Browser
-        - Unbekannt
+        - Classic Outlook for Windows
+        - New Outlook for Windows
+        - Outlook on the web
+        - Unknown
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Erwartetes Verhalten
-      placeholder: Was sollte passieren?
+      label: Expected behavior
+      placeholder: What should happen?
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Tatsächliches Verhalten
-      description: Vollständige Fehlermeldung inklusive HRESULT, aber ohne persönliche oder vertrauliche Daten.
+      label: Actual behavior
+      description: Full error message including HRESULT, but without personal or confidential data.
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Schritte zur Reproduktion
+      label: Steps to reproduce
       placeholder: |
-        1. Outlook starten
-        2. Assistent öffnen
+        1. Start Outlook
+        2. Open the assistant
         3. ...
     validations:
       required: true
   - type: checkboxes
     id: checks
     attributes:
-      label: Vor dem Absenden
+      label: Before submitting
       options:
-        - label: Ich habe geprüft, dass keine Kalenderdaten, Meeting-URLs, Tokens oder persönlichen Daten enthalten sind.
+        - label: I checked that no calendar data, meeting URLs, tokens or personal data are included.
           required: true
-        - label: Ich habe die Schritte zur Reproduktion so genau wie möglich beschrieben.
+        - label: I described the reproduction steps as precisely as possible.
           required: true

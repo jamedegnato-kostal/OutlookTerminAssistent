@@ -1,16 +1,16 @@
-## Änderung
+## Change
 
-<!-- Was wurde geändert und warum? -->
+<!-- What changed and why? -->
 
-## Prüfung
+## Verification
 
-- [ ] Änderung ist auf den kleinstmöglichen Umfang begrenzt.
-- [ ] Build ist erfolgreich.
-- [ ] Relevante Tests wurden ergänzt oder ausgeführt (falls vorhanden).
-- [ ] README, Roadmap und technische Dokumentation sind bei Bedarf aktualisiert.
-- [ ] Keine Tokens, Kalenderdaten, Teilnehmernamen oder Meeting-URLs hinzugefügt.
-- [ ] Keine Windows-Sicherheitsgrenzen oder Notausstiege beeinträchtigt.
+- [ ] The change is limited to the smallest reasonable scope.
+- [ ] The build succeeds.
+- [ ] Relevant tests were added or run (where applicable).
+- [ ] README, roadmap and technical documentation were updated where necessary.
+- [ ] No tokens, calendar data, participant names or meeting URLs were added.
+- [ ] No Windows security boundaries or emergency exits were affected.
 
-## Manuelle Tests
+## Manual testing
 
-<!-- Getestete Windows-/Outlook-Konfiguration und Ergebnis; nicht getestete Bereiche ausdrücklich nennen. -->
+<!-- Tested Windows/Outlook configuration and result; explicitly list areas that were not tested. -->

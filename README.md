@@ -41,7 +41,7 @@ Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht d
 | **Plattform** | Windows 10 / 11, 64-Bit |
 | **Kalender** | Klassisches Microsoft Outlook für Windows |
 | **Technologie** | C# · .NET 10 · WPF · WinForms |
-| **Aktuelle Version** | [0.10.7](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.7) |
+| **Aktuelle Version** | [0.10.8](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.8) |
 | **Projektverantwortung** | Jeff Amedegnato |
 
 ## Was das Tool macht
@@ -62,7 +62,7 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Begin
 
 ## Download
 
-Die zuletzt veröffentlichte Version ist **[0.10.7](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.7)**. Version 0.10.8 befindet sich noch in Überarbeitung und wird erst nach ausdrücklicher Freigabe veröffentlicht. Frühere Versionen und die Windows-x64-Pakete findest du unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
+Die zuletzt veröffentlichte Version ist **[0.10.8](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.8)** vom 4. Dezember 2026. Die beiden Windows-x64-Pakete stehen im [GitHub Release v0.10.8](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.8) bereit. Frühere Versionen findest du unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
 
 Die Windows-x64-Einzeldateien werden mit ReadyToRun veröffentlicht. Das kann den JIT-Aufwand beim Start reduzieren; ein tatsächlicher Zeitgewinn muss auf dem Ziel-PC gemessen werden.
 

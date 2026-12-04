@@ -520,7 +520,7 @@ public partial class MainWindow : Window
             FooterStatusText.Text = $"Error: {ex.GetType().Name} · HRESULT 0x{ex.HResult:X8}";
             if (notifyBackground)
             {
-                NotifyBackgroundError("Unexpected calendar error. Details über das Tray-Menü anzeigen.");
+                NotifyBackgroundError("Unexpected calendar error. Open the system tray menu for details.");
             }
         }
         finally

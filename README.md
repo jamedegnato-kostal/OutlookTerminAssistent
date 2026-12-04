@@ -12,7 +12,7 @@ A Windows assistant for **classic Microsoft Outlook**. It monitors the default c
 
 [Download](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/latest) · [Documentation](#documentation) · [Roadmap](docs/ROADMAP.md) · [Report an issue](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/issues)
 
-[![Build](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/workflows/build.yml)
+[![Build](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/workflows/build.yml/badge.svg?branch=english)](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/workflows/build.yml)
 [![Latest Release](https://img.shields.io/github/v/release/jamedegnato-kostal/OutlookTerminAssistent?style=flat-square&color=4B73A5)](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/latest)
 ![.NET 10](https://img.shields.io/badge/.NET-10-8CAFD2?style=flat-square&logo=dotnet&logoColor=203246)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-4B73A5?style=flat-square&logo=windows&logoColor=white)
@@ -33,6 +33,8 @@ A Windows assistant for **classic Microsoft Outlook**. It monitors the default c
 </p>
 
 <sub>Static design previews with sample appointments, not live application screenshots. The previews follow the KOSTAL blue and gray palette. See [preview notes](docs/UI_PREVIEW.md).</sub>
+
+> **Branch note:** This is the English-language development branch. The German version remains on [main](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/tree/main). No separate English release has been published. The download link above still opens the latest published release from main.
 
 ## At a glance
 
@@ -132,6 +134,7 @@ The log contains technical error categories and HRESULT values, but no appointme
 | [Security](SECURITY.md) | Security reporting |
 | [Contributing](CONTRIBUTING.md) | Contribution guidelines |
 | [Changelog](CHANGELOG.md) | Changes by version |
+| [Language branches](LANGUAGES.md) | Language and release status |
 
 ## Build and test locally
 

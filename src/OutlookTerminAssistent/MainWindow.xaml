@@ -404,6 +404,7 @@
             <!-- Configuration and protection controls -->
             <Border Grid.Row="1"
                     Grid.Column="0"
+                    Grid.ColumnSpan="2"
                     Style="{StaticResource CardSurface}"
                     Padding="20"
                     Margin="0,9,9,0">
@@ -452,61 +453,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1"
-                    Grid.Column="1"
-                    Style="{StaticResource CardSurface}"
-                    Padding="20"
-                    Margin="9,9,0,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Text="PRÄSENTATIONSSCHUTZ"
-                                   Style="{StaticResource SectionLabel}"/>
-
-                        <Border Grid.Column="1"
-                                Background="{StaticResource BrandBlueLightBrush}"
-                                CornerRadius="6"
-                                Padding="8,4">
-                            <TextBlock Text="FOKUS"
-                                       FontSize="9"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource BrandTextBrush}"/>
-                        </Border>
-                    </Grid>
-
-                    <Grid Grid.Row="1" Margin="0,12,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock x:Name="PresentationProtectionStatusText"
-                                   Text="Präsentationsschutz wird geprüft …"
-                                   FontSize="12"
-                                   Foreground="{StaticResource BrandMutedTextBrush}"
-                                   TextWrapping="Wrap"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,14,0"/>
-
-                        <Button x:Name="ManualPresentationProtectionButton"
-                                Grid.Column="1"
-                                Content="Präsentation schützen"
-                                Style="{StaticResource SecondaryButton}"
-                                MinWidth="176"
-                                Click="ManualPresentationProtection_Click"
-                                AutomationProperties.Name="Manuellen Präsentationsschutz umschalten"/>
-                    </Grid>
-                </Grid>
-            </Border>
         </Grid>
 
         <!-- Persistent status and actions -->

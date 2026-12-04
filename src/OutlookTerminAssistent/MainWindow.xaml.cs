@@ -44,6 +44,8 @@ public partial class MainWindow : Window
     private DateTime _nextFocusAttemptAt;
     private bool _alarmActive;
     private bool _presentationProtectionActive;
+    private bool _windowsSessionLocked;
+    private bool _sessionNotificationsRegistered;
     private bool _manualPresentationProtectionActive;
     private Meeting? _presentationDeferredMeeting;
     private bool _presentationDetectionUnavailableLogged;
@@ -371,6 +373,15 @@ public partial class MainWindow : Window
         _windowHandle = new WindowInteropHelper(this).Handle;
         _source = HwndSource.FromHwnd(_windowHandle);
         _source?.AddHook(WindowMessageHook);
+        _sessionNotificationsRegistered = NativeMethods.WTSRegisterSessionNotification(
+            _windowHandle,
+            NativeMethods.WtsNotifyForThisSession);
+        if (!_sessionNotificationsRegistered)
+        {
+            DiagnosticsLog.Write(
+                "SessionNotificationRegistrationFailed",
+                detail: $"Win32Error={System.Runtime.InteropServices.Marshal.GetLastWin32Error()}");
+        }
 
         FooterStatusText.Text =
             "Notausstieg: Strg + Shift + T (nur während eines Alarms aktiv)";
@@ -424,6 +435,38 @@ public partial class MainWindow : Window
             wParam.ToInt32() == NativeMethods.EmergencyHotKeyId)
         {
             EmergencyExit();
+            handled = true;
+            return IntPtr.Zero;
+        }
+
+        if (message == NativeMethods.WmSettingChange)
+        {
+            // Windows sends this when Presentation Settings are toggled and
+            // when the user session is locked or unlocked.
+            UpdatePresentationProtectionState(DateTime.Now);
+            return IntPtr.Zero;
+        }
+
+        if (message == NativeMethods.WmWtsSessionChange)
+        {
+            switch (wParam.ToInt32())
+            {
+                case NativeMethods.WtsSessionLock:
+                case NativeMethods.WtsSessionLogoff:
+                case NativeMethods.WtsConsoleDisconnect:
+                case NativeMethods.WtsRemoteDisconnect:
+                    _windowsSessionLocked = true;
+                    break;
+
+                case NativeMethods.WtsSessionUnlock:
+                case NativeMethods.WtsSessionLogon:
+                case NativeMethods.WtsConsoleConnect:
+                case NativeMethods.WtsRemoteConnect:
+                    _windowsSessionLocked = false;
+                    break;
+            }
+
+            UpdatePresentationProtectionState(DateTime.Now);
             handled = true;
         }
 
@@ -624,9 +667,10 @@ public partial class MainWindow : Window
     private bool UpdatePresentationProtectionState(DateTime now)
     {
         var ownReminderOverlayVisible = _alarmActive && _overlays.IsVisible;
-        var windowsStatus = PresentationProtectionService.Query(ownReminderOverlayVisible);
+        var windowsStatus = PresentationProtectionService.Query();
         var windowsProtectionActive =
-            _settings.PresentationProtectionEnabled && windowsStatus.IsProtected;
+            _settings.PresentationProtectionEnabled &&
+            (_windowsSessionLocked || windowsStatus.IsProtected);
         var protectionActive = _manualPresentationProtectionActive || windowsProtectionActive;
 
         if (!windowsStatus.IsAvailable)
@@ -1014,6 +1058,11 @@ public partial class MainWindow : Window
 
         SetEmergencyHotKeyEnabled(false);
         _source?.RemoveHook(WindowMessageHook);
+        if (_sessionNotificationsRegistered && _windowHandle != IntPtr.Zero)
+        {
+            NativeMethods.WTSUnRegisterSessionNotification(_windowHandle);
+            _sessionNotificationsRegistered = false;
+        }
 
         if (_trayIcon is not null)
         {

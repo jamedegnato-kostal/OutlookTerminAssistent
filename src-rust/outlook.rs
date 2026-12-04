@@ -23,7 +23,14 @@ pub enum CalendarUpdate {
 }
 
 enum CalendarCommand {
-    Refresh(Vec<String>),
+    Refresh {
+        dismissed_ids: Vec<String>,
+        preferred_outlook_item_id: Option<String>,
+    },
+    UpdateScanState {
+        dismissed_ids: Vec<String>,
+        preferred_outlook_item_id: Option<String>,
+    },
     Shutdown,
 }
 
@@ -43,8 +50,28 @@ impl CalendarWorker {
         Self { command_sender, update_receiver }
     }
 
-    pub fn refresh(&self, dismissed_ids: &[String]) {
-        let _ = self.command_sender.send(CalendarCommand::Refresh(dismissed_ids.to_vec()));
+    pub fn refresh(
+        &self,
+        dismissed_ids: &[String],
+        preferred_outlook_item_id: Option<&str>,
+    ) {
+        let _ = self.command_sender.send(CalendarCommand::Refresh {
+            dismissed_ids: dismissed_ids.to_vec(),
+            preferred_outlook_item_id: preferred_outlook_item_id.map(str::to_owned),
+        });
+    }
+
+    /// Update the preferred appointment for the next scheduled scan without
+    /// causing an immediate extra scan.
+    pub fn update_scan_state(
+        &self,
+        dismissed_ids: &[String],
+        preferred_outlook_item_id: Option<&str>,
+    ) {
+        let _ = self.command_sender.send(CalendarCommand::UpdateScanState {
+            dismissed_ids: dismissed_ids.to_vec(),
+            preferred_outlook_item_id: preferred_outlook_item_id.map(str::to_owned),
+        });
     }
 
     pub fn try_recv(&self) -> Option<CalendarUpdate> {
@@ -90,37 +117,60 @@ fn worker_loop(commands: Receiver<CalendarCommand>, updates: Sender<CalendarUpda
     };
 
     let mut dismissed = HashSet::<String>::new();
+    let mut preferred_outlook_item_id: Option<String> = None;
+    let mut refresh_requested = true;
 
     loop {
-        let update = match read_next_meeting(&dismissed) {
-            Ok(meetings) => CalendarUpdate::Connected {
-                meetings,
-                scanned_at: Local::now().naive_local(),
-            },
-            Err(error) => {
-                // COM error text is not logged because providers may include calendar data.
-                DiagnosticsLog::write(
-                    "CalendarPollFailed",
-                    Some("Outlook COM calendar query failed."),
-                );
-                CalendarUpdate::Failed {
-                    message: format!("{error:#}"),
+        if refresh_requested {
+            let update = match read_upcoming_meetings(
+                &dismissed,
+                preferred_outlook_item_id.as_deref(),
+            ) {
+                Ok(meetings) => CalendarUpdate::Connected {
+                    meetings,
+                    scanned_at: Local::now().naive_local(),
+                },
+                Err(error) => {
+                    // COM error text is not logged because providers may include calendar data.
+                    DiagnosticsLog::write(
+                        "CalendarPollFailed",
+                        Some("Outlook COM calendar query failed."),
+                    );
+                    CalendarUpdate::Failed {
+                        message: format!("{error:#}"),
+                    }
                 }
-            }
-        };
-        let _ = updates.send(update);
+            };
+            let _ = updates.send(update);
+            refresh_requested = false;
+        }
 
         match commands.recv_timeout(POLL_INTERVAL) {
-            Ok(CalendarCommand::Refresh(ids)) => {
-                dismissed = ids.into_iter().collect();
+            Ok(CalendarCommand::Refresh {
+                dismissed_ids,
+                preferred_outlook_item_id: preferred,
+            }) => {
+                dismissed = dismissed_ids.into_iter().collect();
+                preferred_outlook_item_id = preferred;
+                refresh_requested = true;
+            }
+            Ok(CalendarCommand::UpdateScanState {
+                dismissed_ids,
+                preferred_outlook_item_id: preferred,
+            }) => {
+                dismissed = dismissed_ids.into_iter().collect();
+                preferred_outlook_item_id = preferred;
             }
             Ok(CalendarCommand::Shutdown) | Err(RecvTimeoutError::Disconnected) => break,
-            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Timeout) => refresh_requested = true,
         }
     }
 }
 
-fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
+fn read_upcoming_meetings(
+    dismissed: &HashSet<String>,
+    preferred_outlook_item_id: Option<&str>,
+) -> Result<Vec<Meeting>> {
     // Outlook can reject transient calls while the mailbox is synchronizing.
     // Install the filter for the full scan and restore the previous STA filter
     // when the scan completes or returns an error.
@@ -132,12 +182,14 @@ fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
     // Every COM object is created and consumed only on this STA thread.
     let outlook = connect_to_running_outlook()?;
     let namespace = ComObject::from_dispatch(
-        outlook.invoke_method("GetNamespace", vec![Variant::from_str("MAPI")])?
+        outlook
+            .invoke_method("GetNamespace", vec![Variant::from_str("MAPI")])?
             .to_idispatch()?,
         IID_IDISPATCH,
     );
     let calendar = ComObject::from_dispatch(
-        namespace.invoke_method("GetDefaultFolder", vec![Variant::from_i64(OL_FOLDER_CALENDAR)])?
+        namespace
+            .invoke_method("GetDefaultFolder", vec![Variant::from_i64(OL_FOLDER_CALENDAR)])?
             .to_idispatch()?,
         IID_IDISPATCH,
     );
@@ -146,11 +198,14 @@ fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
         IID_IDISPATCH,
     );
 
-    items.invoke_method("Sort", vec![
-        Variant::from_str("[Start]"),
-        Variant::from_bool(false),
-    ]).context("The Outlook calendar could not be sorted by start time")?;
-    items.set_property("IncludeRecurrences", vec![Variant::from_bool(true)])
+    items
+        .invoke_method(
+            "Sort",
+            vec![Variant::from_str("[Start]"), Variant::from_bool(false)],
+        )
+        .context("The Outlook calendar could not be sorted by start time")?;
+    items
+        .set_property("IncludeRecurrences", vec![Variant::from_bool(true)])
         .context("Recurring Outlook appointments could not be enabled")?;
 
     // Use the active Windows user's short date/time formats. Outlook Restrict
@@ -162,19 +217,31 @@ fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
         format_windows_datetime(now),
     );
     let filtered = ComObject::from_dispatch(
-        items.invoke_method("Restrict", vec![Variant::from_str(filter)])?.to_idispatch()?,
+        items
+            .invoke_method("Restrict", vec![Variant::from_str(filter)])?
+            .to_idispatch()?,
         IID_IDISPATCH,
     );
 
     let mut next = filtered.invoke_method("GetFirst", vec![]).ok();
+    let mut next_candidate: Option<Meeting> = None;
+    let mut preferred_meeting: Option<Meeting> = None;
+    let mut scanned = 0usize;
+
     for index in 0..MAX_ITEMS_PER_SCAN {
-        let Some(appointment_variant) = next else { break };
-        let appointment = ComObject::from_dispatch(appointment_variant.to_idispatch()?, IID_IDISPATCH);
+        let Some(appointment_variant) = next else {
+            break;
+        };
+        scanned = index + 1;
+        let appointment =
+            ComObject::from_dispatch(appointment_variant.to_idispatch()?, IID_IDISPATCH);
 
         let start = ole_date_to_naive(appointment.get_property("Start")?.to_f64()?)?;
         let end = ole_date_to_naive(appointment.get_property("End")?.to_f64()?)?;
-        let all_day = appointment.get_property("AllDayEvent")
-            .and_then(|value| value.to_bool()).unwrap_or(false);
+        let all_day = appointment
+            .get_property("AllDayEvent")
+            .and_then(|value| value.to_bool())
+            .unwrap_or(false);
 
         if all_day || end < now || start < from || start > until {
             next = filtered.invoke_method("GetNext", vec![]).ok();
@@ -183,52 +250,95 @@ fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
 
         let outlook_item_id = read_string(&appointment, "EntryID")
             .filter(|value| !value.trim().is_empty())
-            .or_else(|| read_string(&appointment, "GlobalAppointmentID").filter(|value| !value.trim().is_empty()));
+            .or_else(|| {
+                read_string(&appointment, "GlobalAppointmentID")
+                    .filter(|value| !value.trim().is_empty())
+            });
 
         let Some(outlook_item_id) = outlook_item_id else {
-            DiagnosticsLog::write("CalendarItemIdentityMissing", Some(&format!("Index={}", index + 1)));
+            DiagnosticsLog::write(
+                "CalendarItemIdentityMissing",
+                Some(&format!("Index={}", index + 1)),
+            );
             next = filtered.invoke_method("GetNext", vec![]).ok();
             continue;
         };
 
         let entry_id = format!("{}|{}", outlook_item_id, dotnet_datetime_ticks(start));
-        if dismissed.iter().any(|id| id.eq_ignore_ascii_case(&entry_id)) {
-            next = filtered.invoke_method("GetNext", vec![]).ok();
-            continue;
+        let is_dismissed = dismissed
+            .iter()
+            .any(|id| id.eq_ignore_ascii_case(&entry_id));
+        let is_preferred = preferred_outlook_item_id.is_some_and(|preferred| {
+            preferred.eq_ignore_ascii_case(&outlook_item_id)
+        });
+
+        // Read the large Outlook body only for the earliest pending appointment
+        // and the item that is already being monitored by the UI.
+        if (!is_dismissed && next_candidate.is_none()) || is_preferred {
+            let meeting = materialize_meeting(
+                &appointment,
+                outlook_item_id,
+                entry_id,
+                start,
+                end,
+            );
+
+            if !is_dismissed && next_candidate.is_none() {
+                next_candidate = Some(meeting.clone());
+            }
+            if is_preferred {
+                preferred_meeting = Some(meeting);
+            }
         }
 
-        // Only materialize the candidate meeting. Do not copy entire calendar
-        // collections or log its private content.
-        let subject = read_string(&appointment, "Subject")
-            .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| "Besprechung ohne Betreff".into());
-        let location = read_string(&appointment, "Location").unwrap_or_default();
-        let body = read_string(&appointment, "Body").unwrap_or_default();
-        return Ok(vec![Meeting {
-            entry_id,
-            outlook_item_id,
-            subject,
-            start_time: start,
-            end_time: end,
-            location,
-            join_url: extract_meeting_link(&body),
-        }]);
+        next = filtered.invoke_method("GetNext", vec![]).ok();
     }
 
-    DiagnosticsLog::write("CalendarScanCompleted", Some(&format!("MaximumItems={MAX_ITEMS_PER_SCAN}")));
-    Ok(Vec::new())
+    if scanned == MAX_ITEMS_PER_SCAN {
+        DiagnosticsLog::write(
+            "CalendarScanLimitReached",
+            Some(&format!("MaximumItems={MAX_ITEMS_PER_SCAN}")),
+        );
+    }
+
+    let mut meetings = Vec::with_capacity(2);
+    if let Some(candidate) = next_candidate {
+        meetings.push(candidate);
+    }
+    if let Some(preferred) = preferred_meeting {
+        if !meetings
+            .iter()
+            .any(|meeting| meeting.entry_id.eq_ignore_ascii_case(&preferred.entry_id))
+        {
+            meetings.push(preferred);
+        }
+    }
+
+    Ok(meetings)
 }
 
+fn materialize_meeting(
+    appointment: &ComObject,
+    outlook_item_id: String,
+    entry_id: String,
+    start: NaiveDateTime,
+    end: NaiveDateTime,
+) -> Meeting {
+    let subject = read_string(appointment, "Subject")
+        .filter(|value| !value.trim().is_empty())
+        .unwrap_or_else(|| "Besprechung ohne Betreff".to_owned());
+    let location = read_string(appointment, "Location").unwrap_or_default();
+    let body = read_string(appointment, "Body").unwrap_or_default();
 
-/// Match the C# DateTime.Ticks identifier format so dismissed appointments and
-/// snoozes saved by the previous application version remain valid after migration.
-fn dotnet_datetime_ticks(value: NaiveDateTime) -> i64 {
-    const UNIX_EPOCH_DOTNET_TICKS: i64 = 621_355_968_000_000_000;
-    let unix_nanos = value
-        .and_utc()
-        .timestamp_nanos_opt()
-        .unwrap_or_else(|| value.and_utc().timestamp().saturating_mul(1_000_000_000));
-    UNIX_EPOCH_DOTNET_TICKS.saturating_add(unix_nanos / 100)
+    Meeting {
+        entry_id,
+        outlook_item_id,
+        subject,
+        start_time: start,
+        end_time: end,
+        location,
+        join_url: extract_meeting_link(&body),
+    }
 }
 
 fn connect_to_running_outlook() -> Result<ComObject> {

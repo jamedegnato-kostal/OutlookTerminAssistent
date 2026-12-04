@@ -48,7 +48,7 @@ impl AssistantApp {
         apply_theme(&creation_context.egui_ctx);
         let settings = SettingsStore::load();
         let worker = CalendarWorker::spawn();
-        worker.refresh(&settings.dismissed_meeting_ids);
+        worker.refresh(&settings.dismissed_meeting_ids, None);
         let initial_hide_pending = settings.run_in_background;
 
         Self {
@@ -206,8 +206,28 @@ impl AssistantApp {
         }
     }
 
+    fn preferred_outlook_item_id(&self) -> Option<String> {
+        let is_pending = |meeting: &&Meeting| {
+            !meeting.is_test()
+                && !self
+                    .settings
+                    .dismissed_meeting_ids
+                    .iter()
+                    .any(|id| id.eq_ignore_ascii_case(&meeting.entry_id))
+        };
+
+        self.alarm_meeting
+            .iter()
+            .chain(self.next_meeting.iter())
+            .filter(is_pending)
+            .map(|meeting| meeting.outlook_item_id.clone())
+            .next()
+    }
+
     fn refresh_calendar(&mut self) {
-        self.worker.refresh(&self.settings.dismissed_meeting_ids);
+        let preferred = self.preferred_outlook_item_id();
+        self.worker
+            .refresh(&self.settings.dismissed_meeting_ids, preferred.as_deref());
         self.detail = "Kalenderaktualisierung wurde angefordert.".to_owned();
     }
 
@@ -223,10 +243,30 @@ impl AssistantApp {
                     scanned_at.format("%d.%m.%Y · %H:%M:%S")
                 );
 
-                // Do not cancel an active reminder merely because a different
-                // calendar candidate becomes first during the next polling cycle.
-                self.next_meeting = meetings.into_iter().next();
+                // Keep the active Outlook item refreshed even when an earlier
+                // appointment becomes the next pending candidate.
+                if let Some(active) = self
+                    .alarm_meeting
+                    .as_mut()
+                    .filter(|meeting| !meeting.is_test())
+                {
+                    if let Some(updated) = meetings.iter().find(|meeting| {
+                        meeting
+                            .outlook_item_id
+                            .eq_ignore_ascii_case(&active.outlook_item_id)
+                    }) {
+                        *active = updated.clone();
+                    }
+                }
+
+                self.next_meeting = meetings.first().cloned();
                 self.schedule_next_meeting(Local::now().naive_local());
+
+                let preferred = self.preferred_outlook_item_id();
+                self.worker.update_scan_state(
+                    &self.settings.dismissed_meeting_ids,
+                    preferred.as_deref(),
+                );
             }
             CalendarUpdate::Failed { message } => {
                 self.status = "Kalenderzugriff nicht möglich".to_owned();

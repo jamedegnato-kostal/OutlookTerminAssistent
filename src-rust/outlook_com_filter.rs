@@ -1,7 +1,7 @@
 use std::{ffi::c_void, ptr::null_mut};
 
 use anyhow::{anyhow, Result};
-use windows::core::{implement, interface, IUnknown};
+use windows_core::*;
 
 const SERVER_CALL_REJECTED: u32 = 1;
 const SERVER_CALL_RETRY_LATER: u32 = 2;

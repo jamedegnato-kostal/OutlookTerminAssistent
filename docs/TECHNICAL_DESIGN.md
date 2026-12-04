@@ -78,10 +78,13 @@ Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. 
 ### Präsentationsschutz
 
 - PresentationProtectionService fragt SHQueryUserNotificationState aus shell32.dll ab.
-- QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE und QUNS_NOT_PRESENT blockieren die Alarmdarstellung. Damit werden Vollbild-/Präsentationszustände und gesperrte bzw. nicht aktive Sitzungen geschützt.
+- QUNS_NOT_PRESENT, QUNS_RUNNING_D3D_FULL_SCREEN und QUNS_PRESENTATION_MODE blockieren die Alarmdarstellung.
+- QUNS_BUSY wird nicht allein als Beweis für eine Präsentation verwendet, da Windows damit sowohl beliebige Vollbildanwendungen als auch aktive Präsentationseinstellungen meldet. Stattdessen erkennt `FullscreenWindowDetector` sichtbare Fenster fremder Prozesse, deren Fensterrechteck einen Monitor vollständig abdeckt. Fenster des eigenen Prozesses werden ausgeschlossen, damit Dimmer und Erinnerungsdialog den Alarm nicht selbst unterdrücken.
+- Das Hauptfenster registriert sich über WTSRegisterSessionNotification für Sitzungswechsel. Sperren, Entsperren, An-/Abmeldung und Konsolen-/Remote-Disconnect werden direkt behandelt. WM_SETTINGCHANGE löst eine erneute Abfrage aus, wenn Windows Präsentationseinstellungen oder den Sitzungszustand ändert.
 - QUNS_ACCEPTS_NOTIFICATIONS gibt die normale Alarmdarstellung frei. QUNS_QUIET_TIME wird nicht als Präsentationsschutz behandelt, da es kein aktiver Präsentationszustand ist.
+- Während ein eigenes Mehrmonitor-Erinnerungs-Overlay sichtbar ist, wird nur QUNS_BUSY nicht erneut als externer Präsentationsstatus gewertet. Der Status wird vor dem Öffnen des Overlays weiterhin normal geprüft; QUNS_NOT_PRESENT, QUNS_RUNNING_D3D_FULL_SCREEN und QUNS_PRESENTATION_MODE bleiben auch während eines aktiven Overlays geschützt. Damit verhindert die Anwendung, dass ihr eigener Vollbild-Dimmer den Alarm selbst beendet.
 - Bei aktivem Schutz werden vorhandene Overlays geschlossen, der globale Notausstieg freigegeben und die Alarmplanung nicht als erledigt markiert. Nach Ende des Schutzes löst der nächste Timer-Tick den überfälligen Alarm aus.
-- Die Windows-Abfrage erfolgt im bestehenden Ein-Sekunden-Timer. Ein Fehler der Shell-API wird protokolliert und führt zu einem Fail-open-Verhalten; die manuelle Schutzfunktion bleibt verfügbar.
+- Die Zustandsabfrage erfolgt im bestehenden Ein-Sekunden-Timer und zusätzlich ereignisgesteuert bei Windows-Einstellungs- und Sitzungsänderungen. Ein Fehler der Shell-API wird protokolliert; die unabhängige Vollbildfenster-Erkennung und die manuelle Schutzfunktion bleiben verfügbar.
 - Die Erkennung ist standardmäßig aktiviert und über das Tray-Menü abschaltbar. Eine zusätzliche manuelle Aktivierung ist über Dashboard und Tray möglich; sie bleibt absichtlich nur bis zum Prozessende aktiv.
 
 ### FocusManager und Notausstieg

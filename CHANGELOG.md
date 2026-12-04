@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.10.6 – 2026-12-04
+
+### Präsentationserkennung und Testalarm
+- Mehrdeutiges `QUNS_BUSY` wird nicht mehr allein als Präsentationsnachweis verwendet.
+- Sichtbare Vollbildfenster anderer Prozesse werden anhand ihrer Monitorabdeckung erkannt; Fenster des eigenen Prozesses werden ausgeschlossen, damit der eigene Alarm-Dimmer den Alarm nicht beendet.
+- Windows-Präsentations- und Sitzungseinstellungen lösen über `WM_SETTINGCHANGE` eine sofortige Neuauswertung aus.
+- Sitzungs-Sperren, Entsperrungen sowie Konsolen- und Remote-Sitzungswechsel werden über `WTSRegisterSessionNotification` berücksichtigt.
+- Regressionstests decken den mehrdeutigen Busy-Status, externe Vollbildfenster und die Monitorabdeckung ab.
+- Die manuelle Schutzfunktion bleibt der verlässliche Weg für Teams-/Zoom-Bildschirmfreigaben, die Windows lokal nicht eindeutig als Präsentation meldet.
+
+### Oberfläche
+- Hauptfenster mit stärkerer visueller Hierarchie neu gestaltet: heller Terminbereich, dunkelblaues Countdown-Panel und klar getrennte Einstellungsbereiche.
+- KOSTAL-Blau- und Grautöne sowie die vorhandene lokale Wortmarke bleiben erhalten.
+- Meeting-Erinnerung über alle Monitore mit klarerer KOSTAL-Akzentlinie, kontrastreichem Countdown und ruhigerer Flächenaufteilung überarbeitet.
+- Abstände und Footer-Anordnung in der nächsten-Besprechung-Karte korrigiert.
+
+### Unverändert
+- Outlook-Kalenderzugriff, Vorlaufzeit, Snooze, Erledigt-Aktion und Notausstieg `Strg + Shift + T`.
+- Keine UAC-/Secure-Desktop-Imitation und keine systemweiten Input-Blocker.
+
 ## 0.10.5 – 2026-12-04
 
 ### Oberfläche im KOSTAL-Design

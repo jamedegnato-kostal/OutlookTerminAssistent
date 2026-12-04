@@ -22,10 +22,10 @@ public partial class MainWindow : Window
 
     // Countdown colors are immutable and reused instead of allocating two new
     // SolidColorBrush instances on every one-second dashboard refresh.
-    private static readonly SolidColorBrush CountdownNormalBrush = CreateFrozenBrush(75, 115, 165);
-    private static readonly SolidColorBrush CountdownOverdueBrush = CreateFrozenBrush(164, 86, 63);
-    private static readonly SolidColorBrush CountdownUnavailableBrush = CreateFrozenBrush(80, 92, 102);
-    private static readonly SolidColorBrush CountdownStateNormalBrush = CreateFrozenBrush(80, 92, 102);
+    private static readonly SolidColorBrush CountdownNormalBrush = CreateFrozenBrush(255, 255, 255);
+    private static readonly SolidColorBrush CountdownOverdueBrush = CreateFrozenBrush(255, 255, 255);
+    private static readonly SolidColorBrush CountdownUnavailableBrush = CreateFrozenBrush(255, 255, 255);
+    private static readonly SolidColorBrush CountdownStateNormalBrush = CreateFrozenBrush(255, 255, 255);
     private static readonly SolidColorBrush OutlookConnectedBrush = CreateFrozenBrush(75, 115, 165);
     private static readonly SolidColorBrush OutlookWarningBrush = CreateFrozenBrush(217, 153, 54);
     private static readonly SolidColorBrush OutlookErrorBrush = CreateFrozenBrush(198, 71, 71);
@@ -44,6 +44,9 @@ public partial class MainWindow : Window
     private DateTime _nextFocusAttemptAt;
     private bool _alarmActive;
     private bool _presentationProtectionActive;
+    private bool _windowsSessionLocked;
+    private bool _windowsPresentationSettingsActive;
+    private bool _sessionNotificationsRegistered;
     private bool _manualPresentationProtectionActive;
     private Meeting? _presentationDeferredMeeting;
     private bool _presentationDetectionUnavailableLogged;
@@ -371,10 +374,29 @@ public partial class MainWindow : Window
         _windowHandle = new WindowInteropHelper(this).Handle;
         _source = HwndSource.FromHwnd(_windowHandle);
         _source?.AddHook(WindowMessageHook);
+        _sessionNotificationsRegistered = NativeMethods.WTSRegisterSessionNotification(
+            _windowHandle,
+            NativeMethods.WtsNotifyForThisSession);
+        if (!_sessionNotificationsRegistered)
+        {
+            DiagnosticsLog.Write(
+                "SessionNotificationRegistrationFailed",
+                detail: $"Win32Error={System.Runtime.InteropServices.Marshal.GetLastWin32Error()}");
+        }
 
         FooterStatusText.Text =
             "Notausstieg: Strg + Shift + T (nur während eines Alarms aktiv)";
+        RefreshWindowsPresentationSettingsState();
         UpdatePresentationProtectionState(DateTime.Now);
+    }
+
+    private void RefreshWindowsPresentationSettingsState()
+    {
+        var status = PresentationProtectionService.Query();
+        _windowsPresentationSettingsActive =
+            PresentationProtectionService.IsPresentationSettingsChangeActive(
+                status.State,
+                status.HasExternalFullscreenWindow);
     }
 
     private void SetEmergencyHotKeyEnabled(bool enabled)
@@ -424,6 +446,41 @@ public partial class MainWindow : Window
             wParam.ToInt32() == NativeMethods.EmergencyHotKeyId)
         {
             EmergencyExit();
+            handled = true;
+            return IntPtr.Zero;
+        }
+
+        if (message == NativeMethods.WmSettingChange)
+        {
+            // Windows sends this when Presentation Settings are toggled and
+            // when the user session is locked or unlocked. QUNS_BUSY is only
+            // interpreted as Presentation Settings here when no foreign
+            // fullscreen window already explains the busy state.
+            RefreshWindowsPresentationSettingsState();
+            UpdatePresentationProtectionState(DateTime.Now);
+            return IntPtr.Zero;
+        }
+
+        if (message == NativeMethods.WmWtsSessionChange)
+        {
+            switch (wParam.ToInt32())
+            {
+                case NativeMethods.WtsSessionLock:
+                case NativeMethods.WtsSessionLogoff:
+                case NativeMethods.WtsConsoleDisconnect:
+                case NativeMethods.WtsRemoteDisconnect:
+                    _windowsSessionLocked = true;
+                    break;
+
+                case NativeMethods.WtsSessionUnlock:
+                case NativeMethods.WtsSessionLogon:
+                case NativeMethods.WtsConsoleConnect:
+                case NativeMethods.WtsRemoteConnect:
+                    _windowsSessionLocked = false;
+                    break;
+            }
+
+            UpdatePresentationProtectionState(DateTime.Now);
             handled = true;
         }
 
@@ -625,7 +682,10 @@ public partial class MainWindow : Window
     {
         var windowsStatus = PresentationProtectionService.Query();
         var windowsProtectionActive =
-            _settings.PresentationProtectionEnabled && windowsStatus.IsProtected;
+            _settings.PresentationProtectionEnabled &&
+            (_windowsSessionLocked ||
+             _windowsPresentationSettingsActive ||
+             windowsStatus.IsProtected);
         var protectionActive = _manualPresentationProtectionActive || windowsProtectionActive;
 
         if (!windowsStatus.IsAvailable)
@@ -1013,6 +1073,11 @@ public partial class MainWindow : Window
 
         SetEmergencyHotKeyEnabled(false);
         _source?.RemoveHook(WindowMessageHook);
+        if (_sessionNotificationsRegistered && _windowHandle != IntPtr.Zero)
+        {
+            NativeMethods.WTSUnRegisterSessionNotification(_windowHandle);
+            _sessionNotificationsRegistered = false;
+        }
 
         if (_trayIcon is not null)
         {

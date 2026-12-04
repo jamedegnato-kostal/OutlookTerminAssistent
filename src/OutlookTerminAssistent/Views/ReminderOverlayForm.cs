@@ -59,8 +59,8 @@ internal sealed class ReminderOverlayForm : Form
         _emergencyExit = emergencyExit;
         _kostalLogo = LoadKostalLogo();
 
-        var width = Math.Min(760, Math.Max(600, screen.Bounds.Width - 64));
-        var height = Math.Min(520, Math.Max(480, screen.Bounds.Height - 96));
+        var width = Math.Min(780, Math.Max(620, screen.Bounds.Width - 72));
+        var height = Math.Min(540, Math.Max(500, screen.Bounds.Height - 112));
 
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
@@ -87,8 +87,17 @@ internal sealed class ReminderOverlayForm : Form
             new Rectangle(0, 0, _contentPanel.Width, _contentPanel.Height), 12);
         Controls.Add(_contentPanel);
 
+        var brandAccent = new Panel
+        {
+            BackColor = BrandPalette.BlueMedium,
+            Location = new Point(0, 0),
+            Size = new Size(_contentPanel.Width, 6),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+        };
+        _contentPanel.Controls.Add(brandAccent);
+
         var eyebrow = CreateLabel(
-            "●   OUTLOOK TERMIN ASSISTENT · BESPRECHUNGSERINNERUNG",
+            "BESPRECHUNGSERINNERUNG · OUTLOOK TERMIN ASSISTENT",
             EyebrowFont,
             BrandPalette.Text,
             new Rectangle(34, 22, _contentPanel.Width - 218, 22));
@@ -136,7 +145,7 @@ internal sealed class ReminderOverlayForm : Form
         var countdownY = Math.Max(196, buttonY - 164);
         var countdownSurface = new Panel
         {
-            BackColor = BrandPalette.BlueLight,
+            BackColor = BrandPalette.BlueDark,
             Location = new Point(30, countdownY),
             Size = new Size(_contentPanel.Width - 60, 106)
         };
@@ -146,12 +155,12 @@ internal sealed class ReminderOverlayForm : Form
         var countdownTitle = CreateLabel(
             "BEGINNT IN",
             CountdownTitleFont,
-            BrandPalette.Text,
+            Color.White,
             new Rectangle(22, 14, 180, 18));
         _countdownLabel = CreateLabel(
             "00:00",
             CountdownFont,
-            BrandPalette.BlueDark,
+            Color.White,
             new Rectangle(22, 34, 218, 58));
         var countdownHintText = string.IsNullOrWhiteSpace(_meeting.JoinUrl)
             ? "In diesem Outlook-Termin ist kein Beitrittslink hinterlegt."
@@ -159,7 +168,7 @@ internal sealed class ReminderOverlayForm : Form
         var countdownHint = CreateLabel(
             countdownHintText,
             BodyFont,
-            BrandPalette.MutedText,
+            Color.White,
             new Rectangle(250, 22, countdownSurface.Width - 274, 62));
         countdownHint.TextAlign = ContentAlignment.MiddleLeft;
 
@@ -287,13 +296,13 @@ internal sealed class ReminderOverlayForm : Form
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
         using var outerPath = CreateRoundedPath(ClientRectangle, 38);
-        using var outerPen = new Pen(Color.FromArgb(190, 255, 255, 255), 1.4f);
+        using var outerPen = new Pen(BrandPalette.GrayMedium, 1.2f);
         e.Graphics.DrawPath(outerPen, outerPath);
 
         var innerBounds = ClientRectangle;
         innerBounds.Inflate(-3, -3);
         using var innerPath = CreateRoundedPath(innerBounds, 34);
-        using var innerPen = new Pen(Color.FromArgb(65, 75, 115, 165), 1);
+        using var innerPen = new Pen(Color.FromArgb(70, 75, 115, 165), 1);
         e.Graphics.DrawPath(innerPen, innerPath);
     }
 

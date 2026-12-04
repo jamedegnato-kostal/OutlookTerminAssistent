@@ -90,32 +90,32 @@ fn worker_loop(commands: Receiver<CalendarCommand>, updates: Sender<CalendarUpda
     };
 
     let mut dismissed = HashSet::<String>::new();
-    let mut refresh_requested = true;
 
     loop {
-        if refresh_requested {
-            let update = match read_next_meeting(&dismissed) {
-                Ok(meetings) => CalendarUpdate::Connected {
-                    meetings,
-                    scanned_at: Local::now().naive_local(),
-                },
-                Err(error) => {
-                    // COM error text is not logged because providers may include calendar data.
-                    DiagnosticsLog::write("CalendarPollFailed", Some("Outlook COM calendar query failed."));
-                    CalendarUpdate::Failed { message: format!("{error:#}") }
+        let update = match read_next_meeting(&dismissed) {
+            Ok(meetings) => CalendarUpdate::Connected {
+                meetings,
+                scanned_at: Local::now().naive_local(),
+            },
+            Err(error) => {
+                // COM error text is not logged because providers may include calendar data.
+                DiagnosticsLog::write(
+                    "CalendarPollFailed",
+                    Some("Outlook COM calendar query failed."),
+                );
+                CalendarUpdate::Failed {
+                    message: format!("{error:#}"),
                 }
-            };
-            let _ = updates.send(update);
-            refresh_requested = false;
-        }
+            }
+        };
+        let _ = updates.send(update);
 
         match commands.recv_timeout(POLL_INTERVAL) {
             Ok(CalendarCommand::Refresh(ids)) => {
                 dismissed = ids.into_iter().collect();
-                refresh_requested = true;
             }
             Ok(CalendarCommand::Shutdown) | Err(RecvTimeoutError::Disconnected) => break,
-            Err(RecvTimeoutError::Timeout) => refresh_requested = true,
+            Err(RecvTimeoutError::Timeout) => {}
         }
     }
 }
@@ -163,7 +163,7 @@ fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
     );
 
     let mut next = filtered.invoke_method("GetFirst", vec![]).ok();
-    for index in 0..AX_ITEMS_PER_SCAN {
+    for index in 0..MAX_ITEMS_PER_SCAN {
         let Some(appointment_variant) = next else { break };
         let appointment = ComObject::from_dispatch(appointment_variant.to_idispatch()?, IID_IDISPATCH);
 

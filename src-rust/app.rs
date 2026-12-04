@@ -1,64 +1,516 @@
+use chrono::{Duration as ChronoDuration, Local, NaiveDateTime};
 use eframe::egui;
 use std::time::Duration;
-use crate::{branding, meeting::Meeting, outlook::{CalendarUpdate, CalendarWorker}, settings::{AppSettings, SettingsStore}};
+
+use crate::{
+    branding,
+    diagnostics::DiagnosticsLog,
+    meeting::Meeting,
+    meeting_link::extract_meeting_link,
+    outlook::{CalendarUpdate, CalendarWorker},
+    reminder::get_reminder_at,
+    settings::{AppSettings, SettingsStore},
+};
 
 pub struct AssistantApp {
-    worker: CalendarWorker,settings: AppSettings,
-    next: Option<Meeting>,
-    status: String, detail: String,
+    worker: CalendarWorker,
+    settings: AppSettings,
+    next_meeting: Option<Meeting>,
+    alarm_meeting: Option<Meeting>,
+    reminder_at: Option<NaiveDateTime>,
+    alarm_active: bool,
+    status: String,
+    detail: String,
+    last_save_error: bool,
 }
 
 impl AssistantApp {
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        let mut v=egui::Visuals::light();
-        v.panel_fill=branding::GRAY_LIGHT;
-        v.window_fill=branding::WHITE;
-        v.override_text_color=Some(branding::BLACK);
-        v.widgets.hovered.bg_fill=branding::KOSTAL_BLUE_LIGHT;
-        v.widgets.active.bg_fill=branding::KOSTAL_BLUE;
-        cc.egui_ctx.set_visuals(v);
-        let settings=SettingsStore::load();
-        let worker=CalendarWorker::spawn();
+    pub fn new(creation_context: &eframe::CreationContext<'_>) -> Self {
+        apply_theme(&creation_context.egui_ctx);
+        let settings = SettingsStore::load();
+        let worker = CalendarWorker::spawn();
         worker.refresh(&settings.dismissed_meeting_ids);
-        Self { worker,settings,next:None,status:"Warte auf Outlook".into(),detail:"Kalenderprüfung läuft.".into() }
+
+        Self {
+            worker,
+            settings,
+            next_meeting: None,
+            alarm_meeting: None,
+            reminder_at: None,
+            alarm_active: false,
+            status: "Warte auf Outlook-Verbindung".to_owned(),
+            detail: "Der Standardkalender wird im Hintergrund geprüft.".to_owned(),
+            last_save_error: false,
+        }
+    }
+
+    fn save_settings(&mut self) {
+        match SettingsStore::save(&self.settings) {
+            Ok(()) => self.last_save_error = false,
+            Err(error) => {
+                self.last_save_error = true;
+                DiagnosticsLog::write(
+                    "SettingsSaveFailed",
+                    Some(&format!("Settings write failed: {error:#}")),
+                );
+                self.detail =
+                    "Einstellungen konnten nicht gespeichert werden. Diagnoseprotokoll prüfen."
+                        .to_owned();
+            }
+        }
+    }
+
+    fn refresh_calendar(&mut self) {
+        self.worker.refresh(&self.settings.dismissed_meeting_ids);
+        self.detail = "Kalenderaktualisierung wurde angefordert.".to_owned();
+    }
+
+    fn accept_calendar_update(&mut self, update: CalendarUpdate) {
+        match update {
+            CalendarUpdate::Connected {
+                meetings,
+                scanned_at,
+            } => {
+                self.status = "Verbunden · automatische Prüfung aktiv".to_owned();
+                self.detail = format!(
+                    "Kalender zuletzt geprüft: {}",
+                    scanned_at.format("%d.%m.%Y · %H:%M:%S")
+                );
+
+                let candidate = meetings.into_iter().next();
+                if self
+                    .next_meeting
+                    .as_ref()
+                    .map(|meeting| &meeting.entry_id)
+                    != candidate.as_ref().map(|meeting| &meeting.entry_id)
+                    && self.alarm_active
+                    && self
+                        .alarm_meeting
+                        .as_ref()
+                        .is_some_and(|active| !active.is_test())
+                {
+                    self.alarm_active = false;
+                    self.alarm_meeting = None;
+                }
+
+                self.next_meeting = candidate;
+                self.schedule_next_meeting(Local::now().naive_local());
+            }
+            CalendarUpdate::Failed { message } => {
+                self.status = "Kalenderzugriff nicht möglich".to_owned();
+                self.detail = message;
+                self.next_meeting = None;
+                self.reminder_at = None;
+                DiagnosticsLog::write(
+                    "CalendarUnavailable",
+                    Some("The Outlook calendar query did not complete successfully."),
+                );
+            }
+        }
+    }
+
+    fn schedule_next_meeting(&mut self, now: NaiveDateTime) {
+        let Some(meeting) = self.next_meeting.as_ref() else {
+            self.reminder_at = None;
+            return;
+        };
+
+        let snoozed_until = self
+            .settings
+            .snoozed_until_local
+            .as_deref()
+            .and_then(parse_local_datetime);
+
+        self.reminder_at = Some(get_reminder_at(
+            meeting.start_time,
+            ChronoDuration::seconds(self.settings.reminder_lead_time_seconds as i64),
+            &meeting.entry_id,
+            self.settings.snoozed_meeting_entry_id.as_deref(),
+            snoozed_until,
+            now,
+        ));
+    }
+
+    fn check_reminder(&mut self) {
+        if self.alarm_active {
+            return;
+        }
+
+        let now = Local::now().naive_local();
+        if self.reminder_at.is_some_and(|reminder_at| reminder_at <= now) {
+            if let Some(meeting) = self.next_meeting.clone() {
+                self.alarm_meeting = Some(meeting);
+                self.alarm_active = true;
+                self.reminder_at = None;
+                self.detail = "Eine Besprechung benötigt jetzt Ihre Aufmerksamkeit.".to_owned();
+            }
+        }
+    }
+
+    fn start_test_alarm(&mut self) {
+        let now = Local::now().naive_local();
+        let test_id = format!("test-{}", now.and_utc().timestamp_nanos_opt().unwrap_or_default());
+
+        self.alarm_meeting = Some(Meeting {
+            entry_id: test_id.clone(),
+            outlook_item_id: test_id,
+            subject: "TEST – Aufmerksamkeit prüfen".to_owned(),
+            start_time: now + ChronoDuration::seconds(35),
+            end_time: now + ChronoDuration::minutes(15),
+            location: "Mehrmonitor-Test".to_owned(),
+            join_url: None,
+        });
+        self.alarm_active = true;
+        self.detail = "Testalarm gestartet.".to_owned();
+    }
+
+    fn dismiss_alarm(&mut self) {
+        if let Some(meeting) = self.alarm_meeting.take() {
+            if !meeting.is_test() {
+                self.settings.dismissed_meeting_ids.push(meeting.entry_id.clone());
+                SettingsStore::normalize(&mut self.settings);
+
+                if self
+                    .settings
+                    .snoozed_meeting_entry_id
+                    .as_deref()
+                    .is_some_and(|id| id.eq_ignore_ascii_case(&meeting.entry_id))
+                {
+                    self.settings.snoozed_meeting_entry_id = None;
+                    self.settings.snoozed_until_local = None;
+                }
+
+                self.save_settings();
+                self.refresh_calendar();
+            }
+        }
+
+        self.alarm_active = false;
+        self.detail = "Termin-Erinnerung bestätigt.".to_owned();
+    }
+
+    fn snooze_alarm(&mut self, minutes: i64) {
+        let until = Local::now().naive_local() + ChronoDuration::minutes(minutes);
+
+        if let Some(meeting) = self.alarm_meeting.take() {
+            if !meeting.is_test() {
+                self.settings.snoozed_meeting_entry_id = Some(meeting.entry_id);
+                self.settings.snoozed_until_local =
+                    Some(until.format("%Y-%m-%dT%H:%M:%S").to_string());
+                self.save_settings();
+                self.reminder_at = Some(until);
+            }
+        }
+
+        self.alarm_active = false;
+        self.detail = format!("Erinnerung um {minutes} Minute(n) verschoben.");
+    }
+
+    fn join_meeting(&mut self) {
+        let Some(url) = self
+            .alarm_meeting
+            .as_ref()
+            .and_then(|meeting| meeting.join_url.clone())
+        else {
+            return;
+        };
+
+        if extract_meeting_link(&url).as_deref() != Some(url.as_str()) {
+            self.detail = "Der Meeting-Link wurde aus Sicherheitsgründen abgelehnt.".to_owned();
+            return;
+        }
+
+        match open::that(&url) {
+            Ok(()) => self.dismiss_alarm(),
+            Err(error) => {
+                self.detail =
+                    "Der Meeting-Link konnte nicht im Standardbrowser geöffnet werden.".to_owned();
+                DiagnosticsLog::write(
+                    "MeetingLinkOpenFailed",
+                    Some(&format!("Default browser launch failed: {error}")),
+                );
+            }
+        }
     }
 }
 
 impl eframe::App for AssistantApp {
-    fn ui(&mut self, root:&mut egui::Ui, _frame:&mut eframe::Frame) {
-        let ctx=root.ctx().clone();
-        while let Some(update)=self.worker.try_recv() {
-            match update {
-                CalendarUpdate::Connected{meetings,scanned_at}=>{
-                    self.next=meetings.into_iter().next();
-                    self.status="Verbunden".into();
-                    self.detail=format!("Zuletzt geprüft: {}",scanned_at.format("%d.%m.%Y %H:%M:%S"));
-                }
-                CalendarUpdate::Failed{message}=>{
-                    self.status="Outlook nicht erreichbar".into();
-                    self.detail=message;
-                    self.next=None;
-                }
-            }
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        while let Some(update) = self.worker.try_recv() {
+            self.accept_calendar_update(update);
         }
-        egui::CentralPanel::default().frame(
-            egui::Frame::new().fill(branding::GRAY_LIGHT).inner_margin(egui::Margin::same(24))
-        ).show(&ctx,|ui|{
-            ui.label(egui::RichText::new("OUTLOOK TERMIN ASSISTENT · RUST").strong().color(branding::KOSTAL_BLUE));
-            ui.heading(egui::RichText::new("Besprechungen. Im Blick.").size(28.0).strong());
-            ui.label(&self.status);
-            ui.separator();
-            ui.heading("Nächster Termin");
-            if let Some(m)=self.next.as_ref() {
-                ui.heading(&m.subject);
-                ui.label(m.start_time.format("%A, %d.%m.%Y · %H:%M").to_string());
-                if !m.location.is_empty(){ui.label(&m.location);}
-            } else { ui.label("Kein bevorstehender Termin."); }
-            if ui.button("Kalender aktualisieren").clicked(){
-                self.worker.refresh(&self.settings.dismissed_meeting_ids);
-            }
-            ui.label(egui::RichText::new(&self.detail).size(12.0).color(branding::GRAY_DARK));
-        });
-        ctx.request_repaint_after(Duration::from_secs(2));
+        self.check_reminder();
+
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::new()
+                    .fill(branding::GRAY_LIGHT)
+                    .inner_margin(egui::Margin::same(24)),
+            )
+            .show(root, |ui| {
+                ui.horizontal(|ui| {
+                    ui.vertical(|ui| {
+                        ui.label(
+                            egui::RichText::new("OUTLOOK TERMIN ASSISTENT")
+                                .size(11.0)
+                                .strong()
+                                .color(branding::KOSTAL_BLUE),
+                        );
+                        ui.heading(
+                            egui::RichText::new("Besprechungen. Im Blick.")
+                                .size(28.0)
+                                .strong()
+                                .color(branding::BLACK),
+                        );
+                        ui.label(
+                            egui::RichText::new(
+                                "Ein verlässlicher Hinweis vor dem nächsten Termin.",
+                            )
+                            .size(13.0)
+                            .color(branding::GRAY_DARK),
+                        );
+                    });
+
+                    ui.with_layout(
+                        egui::Layout::right_to_left(egui::Align::Center),
+                        |ui| {
+                            if ui.button("Jetzt aktualisieren").clicked() {
+                                self.refresh_calendar();
+                            }
+                            ui.colored_label(branding::KOSTAL_BLUE, "RUST · BETA");
+                        },
+                    );
+                });
+
+                ui.add_space(18.0);
+                ui.horizontal(|ui| {
+                    let connected = self.status.starts_with("Verbunden");
+                    let dot = if connected {
+                        egui::Color32::from_rgb(35, 130, 80)
+                    } else {
+                        branding::KOSTAL_BLUE
+                    };
+                    ui.colored_label(dot, "●");
+                    ui.label(egui::RichText::new(&self.status).strong());
+                });
+
+                ui.add_space(18.0);
+                ui.columns(2, |columns| {
+                    columns[0].group(|ui| {
+                        ui.set_min_height(240.0);
+                        ui.label(
+                            egui::RichText::new("NÄCHSTER TERMIN")
+                                .size(11.0)
+                                .strong()
+                                .color(branding::GRAY_DARK),
+                        );
+
+                        if let Some(meeting) = self.next_meeting.as_ref() {
+                            ui.add_space(12.0);
+                            ui.heading(
+                                egui::RichText::new(&meeting.subject)
+                                    .size(22.0)
+                                    .color(branding::BLACK),
+                            );
+                            ui.label(
+                                meeting
+                                    .start_time
+                                    .format("%A, %d.%m.%Y · %H:%M")
+                                    .to_string(),
+                            );
+                            if !meeting.location.is_empty() {
+                                ui.label(&meeting.location);
+                            }
+                            ui.add_space(14.0);
+                            let remaining = meeting.start_time - Local::now().naive_local();
+                            ui.label(
+                                egui::RichText::new("ZEIT BIS ZUM MEETING")
+                                    .size(11.0)
+                                    .strong()
+                                    .color(branding::KOSTAL_BLUE),
+                            );
+                            ui.heading(
+                                egui::RichText::new(format_duration(remaining))
+                                    .size(34.0)
+                                    .strong()
+                                    .color(branding::KOSTAL_BLUE),
+                            );
+                            if let Some(reminder_at) = self.reminder_at {
+                                ui.label(format!(
+                                    "Erinnerung um {}",
+                                    reminder_at.format("%H:%M")
+                                ));
+                            }
+                        } else {
+                            ui.add_space(20.0);
+                            ui.heading("Kein bevorstehender Termin");
+                            ui.label(
+                                "Outlook ist verbunden. Der Assistent prüft die kommenden 24 Stunden.",
+                            );
+                        }
+                    });
+
+                    columns[1].group(|ui| {
+                        ui.set_min_height(240.0);
+                        ui.label(
+                            egui::RichText::new("ERINNERUNG")
+                                .size(11.0)
+                                .strong()
+                                .color(branding::GRAY_DARK),
+                        );
+                        ui.add_space(12.0);
+                        ui.label("Vorlaufzeit");
+
+                        let mut lead_time = self.settings.reminder_lead_time_seconds;
+                        egui::ComboBox::from_id_salt("reminder-lead-time")
+                            .selected_text(format!("{} Minute(n)", lead_time / 60))
+                            .show_ui(ui, |ui| {
+                                for seconds in [60_u32, 120, 300, 600, 900, 1800] {
+                                    ui.selectable_value(
+                                        &mut lead_time,
+                                        seconds,
+                                        format!("{} Minute(n)", seconds / 60),
+                                    );
+                                }
+                            });
+
+                        if lead_time != self.settings.reminder_lead_time_seconds {
+                            self.settings.reminder_lead_time_seconds = lead_time;
+                            self.save_settings();
+                            self.schedule_next_meeting(Local::now().naive_local());
+                        }
+
+                        ui.add_space(18.0);
+                        if ui.button("Testalarm auslösen").clicked() {
+                            self.start_test_alarm();
+                        }
+                        ui.add_space(12.0);
+                        ui.label(
+                            egui::RichText::new(
+                                "Der Kalender wird alle 15 Sekunden über die Outlook-COM-Schnittstelle geprüft.",
+                            )
+                            .size(12.0)
+                            .color(branding::GRAY_DARK),
+                        );
+                    });
+                });
+
+                if self.alarm_active {
+                    if let Some(meeting) = self.alarm_meeting.clone() {
+                        ui.add_space(18.0);
+                        egui::Frame::new()
+                            .fill(branding::WHITE)
+                            .stroke(egui::Stroke::new(2.0, branding::KOSTAL_BLUE))
+                            .corner_radius(egui::CornerRadius::same(10))
+                            .inner_margin(egui::Margin::same(20))
+                            .show(ui, |ui| {
+                                ui.horizontal(|ui| {
+                                    ui.label(
+                                        egui::RichText::new("JETZT ERINNERN")
+                                            .size(11.0)
+                                            .strong()
+                                            .color(branding::KOSTAL_BLUE),
+                                    );
+                                    ui.with_layout(
+                                        egui::Layout::right_to_left(egui::Align::Center),
+                                        |ui| {
+                                            ui.colored_label(
+                                                branding::KOSTAL_BLUE,
+                                                egui::RichText::new("ALARM AKTIV").strong(),
+                                            );
+                                        },
+                                    );
+                                });
+                                ui.add_space(8.0);
+                                ui.heading(
+                                    egui::RichText::new(&meeting.subject)
+                                        .size(24.0)
+                                        .color(branding::BLACK),
+                                );
+                                ui.label(
+                                    meeting.start_time.format("%d.%m.%Y · %H:%M").to_string(),
+                                );
+                                if !meeting.location.is_empty() {
+                                    ui.label(&meeting.location);
+                                }
+                                ui.add_space(14.0);
+                                ui.horizontal_wrapped(|ui| {
+                                    if meeting.join_url.is_some()
+                                        && ui.button("Meeting beitreten").clicked()
+                                    {
+                                        self.join_meeting();
+                                    }
+                                    if ui.button("1 Minute später").clicked() {
+                                        self.snooze_alarm(1);
+                                    }
+                                    if ui.button("5 Minuten später").clicked() {
+                                        self.snooze_alarm(5);
+                                    }
+                                    if ui.button("Erledigt").clicked() {
+                                        self.dismiss_alarm();
+                                    }
+                                });
+                                ui.add_space(8.0);
+                                ui.label(
+                                    egui::RichText::new(
+                                        "Mehrmonitor-Overlays und globaler Notausstieg werden in den nächsten Migrationsschritten ergänzt.",
+                                    )
+                                    .size(11.0)
+                                    .color(branding::GRAY_DARK),
+                                );
+                            });
+                    }
+                }
+
+                ui.add_space(18.0);
+                ui.separator();
+                ui.label(
+                    egui::RichText::new(&self.detail)
+                        .size(12.0)
+                        .color(if self.last_save_error {
+                            egui::Color32::DARK_RED
+                        } else {
+                            branding::GRAY_DARK
+                        }),
+                );
+            });
+
+        root.ctx().request_repaint_after(Duration::from_secs(1));
     }
+}
+
+fn apply_theme(context: &egui::Context) {
+    let mut visuals = egui::Visuals::light();
+    visuals.panel_fill = branding::GRAY_LIGHT;
+    visuals.window_fill = branding::WHITE;
+    visuals.override_text_color = Some(branding::BLACK);
+    visuals.widgets.inactive.bg_fill = branding::WHITE;
+    visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, branding::BLACK);
+    visuals.widgets.hovered.bg_fill = branding::KOSTAL_BLUE_LIGHT;
+    visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, branding::KOSTAL_BLUE);
+    visuals.widgets.active.bg_fill = branding::KOSTAL_BLUE;
+    visuals.widgets.active.fg_stroke = egui::Stroke::new(1.0, branding::WHITE);
+    visuals.selection.bg_fill = branding::KOSTAL_BLUE;
+    visuals.selection.stroke = egui::Stroke::new(1.0, branding::WHITE);
+    context.set_visuals(visuals);
+}
+
+fn format_duration(remaining: ChronoDuration) -> String {
+    let total_seconds = remaining.num_seconds().unsigned_abs();
+    let prefix = if remaining.num_seconds() < 0 {
+        "Überfällig · "
+    } else {
+        ""
+    };
+    format!("{prefix}{:02}:{:02}", total_seconds / 60, total_seconds % 60)
+}
+
+fn parse_local_datetime(value: &str) -> Option<NaiveDateTime> {
+    NaiveDateTime::parse_from_str(value, "%Y-%m-%dT%H:%M:%S")
+        .ok()
+        .or_else(|| {
+            chrono::DateTime::parse_from_rfc3339(value)
+                .ok()
+                .map(|date| date.naive_local())
+        })
 }

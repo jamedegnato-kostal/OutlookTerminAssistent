@@ -36,6 +36,13 @@ jobs:
           open_prs="$(gh api --paginate --slurp "repos/${REPOSITORY}/pulls?state=open&per_page=100")"
           closed_prs="$(gh api --paginate --slurp "repos/${REPOSITORY}/pulls?state=closed&per_page=100")"
 
+          # These branches were explicitly superseded by PR #30. They may be
+          # removed only after their PRs are closed and no replacement PR is open.
+          retired_branches=(
+            "security/harden-meeting-link-hosts"
+            "security/harden-meeting-link-hosts-final"
+          )
+
           for branch in "${branches[@]}"; do
             if [[ "${branch}" == "main" ]]; then
               continue
@@ -53,12 +60,20 @@ jobs:
                 <<< "${closed_prs}"
             )"
 
-            if [[ "${open_count}" == "0" && "${merged_count}" != "0" ]]; then
+            retired="false"
+            for retired_branch in "${retired_branches[@]}"; do
+              if [[ "${branch}" == "${retired_branch}" ]]; then
+                retired="true"
+                break
+              fi
+            done
+
+            if [[ "${open_count}" == "0" && ( "${merged_count}" != "0" || "${retired}" == "true" ) ]]; then
               encoded_branch="$(jq -rn --arg value "${branch}" '$value | @uri')"
               gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/${encoded_branch}"
-              echo "Deleted merged branch: ${branch}"
+              echo "Deleted obsolete source branch: ${branch}"
             else
-              echo "Kept ${branch} (open PRs: ${open_count}; merged PRs: ${merged_count})"
+              echo "Kept ${branch} (open PRs: ${open_count}; merged PRs: ${merged_count}; retired: ${retired})"
             fi
           done
 

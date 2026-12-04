@@ -8,12 +8,12 @@ Die Oberfläche ist eine native Windows-Desktop-Anwendung und folgt einer ruhige
 
 Die Gestaltung nutzt eine klare Zweiteilung: eine helle, informationsorientierte Terminfläche und ein dunkelblaues Countdown-Panel als primären visuellen Fokus. Der Countdown bleibt auch bei Statuswechseln kontraststark; Aktionen folgen einer eindeutigen Primär-/Sekundärhierarchie. Der Alarmdialog verwendet denselben Kontrastaufbau.
 
-- Klare, helle Flächen statt transparenter Glas- oder Frost-Effekte.
+- Klare, helle Flächen statt transparenter Glas- oder Frost-Effekte; im Alarmdialog bleibt der Inhaltsbereich weiß und der Außenrahmen neutral hellgrau.
 - Keine dekorativen Hintergrundverläufe oder großflächigen Schatten.
 - Karten mit feinen Konturen und moderaten Radien (etwa 8–12 px).
 - Einheitliches 8-px-Abstands­raster und ausreichend Freiraum zwischen Funktionsgruppen.
 - Eine primäre Aktion je Ansicht; sekundäre Aktionen bleiben visuell zurückhaltend.
-- Die Oberfläche priorisiert den nächsten Termin und den Countdown. Vorlaufzeit und Präsentationsschutz bilden die zweite Informationsebene.
+- Die Oberfläche priorisiert den nächsten Termin und den Countdown. Die Vorlaufzeit und der optionale Hintergrundbetrieb bilden die zweite Informationsebene.
 - Der Countdown nutzt eine durchgehende Dunkelblaufläche mit weißer Typografie als primären visuellen Fokus; der Terminbereich bleibt hell und informationsorientiert.
 - Sehr dezente Schatten dienen nur zur Trennung der Hauptflächen, nicht als dekorativer Effekt.
 - Keine rein dekorativen Elemente, die Status oder Aktionen visuell konkurrieren lassen.
@@ -47,10 +47,10 @@ Die abgeleiteten Interaktionsfarben ersetzen nicht die vorgegebenen Kernfarben. 
 ## Typografie
 
 - Schriftfamilie: Segoe UI; für den Countdown darf Segoe UI Variable Display verwendet werden.
-- Fließtext: 12–13 px mit gut lesbarem Zeilenabstand.
-- Abschnittsbezeichnungen: 10 px, semibold/bold und in Sekundärtextfarbe.
-- Haupttermin: 26–28 px, semibold.
-- Countdown: 52–56 px, bold.
+- Fließtext: 13 px mit gut lesbarem Zeilenabstand.
+- Abschnittsbezeichnungen: 12 px, semibold und in Sekundärtextfarbe.
+- Haupttermin: 26 px, semibold.
+- Countdown im Dashboard: 54 px, bold; im Alarmdialog größer, aber innerhalb der festen Kartenhöhe.
 - Beschriftungen bleiben kurz und funktional; Großbuchstaben sind auf kleine Abschnittsüberschriften begrenzt.
 
 ## Wortmarke und Platzierung
@@ -60,7 +60,7 @@ Die vom Projektverantwortlichen bereitgestellte KOSTAL-Wortmarke liegt lokal unt
 - `docs/assets/kostal-logo.png` für README und Repository-Banner
 - `src/OutlookTerminAssistent/Assets/kostal-logo.png` für den Anwendungskopf und das Mehrmonitor-Erinnerungsfenster
 
-Die Wortmarke wird unverändert auf weißem Grund dargestellt. Sie wird weder neu eingefärbt noch gestaucht oder angeschnitten. Im Repository-Banner steht sie frei auf der weißen Bannerfläche – ohne zusätzliche Box, Rahmen oder Schatten. In der Anwendung befindet sie sich in einem klar abgegrenzten weißen Kopfbereich. Eine lokale Datei stellt sicher, dass README und Programm nicht von einem externen Logo-Server abhängig sind.
+Die Wortmarke wird unverändert und ausschließlich auf reinweißem Grund (#FFFFFF) dargestellt. Sie wird weder neu eingefärbt noch gestaucht oder angeschnitten. Im Repository-Banner steht sie frei auf der weißen Bannerfläche – ohne zusätzliche Box, Rahmen oder Schatten. In der Anwendung befindet sie sich in einem klar abgegrenzten weißen Kopfbereich. Auch im Mehrmonitor-Erinnerungsdialog erhält die Bildfläche des Logos ausdrücklich einen weißen Hintergrund. Eine lokale Datei stellt sicher, dass README und Programm nicht von einem externen Logo-Server abhängig sind.
 
 ## Programmsymbol
 

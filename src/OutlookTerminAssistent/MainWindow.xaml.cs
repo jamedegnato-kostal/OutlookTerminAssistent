@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     private bool _alarmActive;
     private bool _presentationProtectionActive;
     private bool _windowsSessionLocked;
+    private bool _windowsPresentationSettingsActive;
     private bool _sessionNotificationsRegistered;
     private bool _manualPresentationProtectionActive;
     private Meeting? _presentationDeferredMeeting;
@@ -442,7 +443,14 @@ public partial class MainWindow : Window
         if (message == NativeMethods.WmSettingChange)
         {
             // Windows sends this when Presentation Settings are toggled and
-            // when the user session is locked or unlocked.
+            // when the user session is locked or unlocked. QUNS_BUSY is only
+            // interpreted as Presentation Settings here when no foreign
+            // fullscreen window already explains the busy state.
+            var status = PresentationProtectionService.Query();
+            _windowsPresentationSettingsActive =
+                PresentationProtectionService.IsPresentationSettingsChangeActive(
+                    status.State,
+                    status.HasExternalFullscreenWindow);
             UpdatePresentationProtectionState(DateTime.Now);
             return IntPtr.Zero;
         }
@@ -669,7 +677,9 @@ public partial class MainWindow : Window
         var windowsStatus = PresentationProtectionService.Query();
         var windowsProtectionActive =
             _settings.PresentationProtectionEnabled &&
-            (_windowsSessionLocked || windowsStatus.IsProtected);
+            (_windowsSessionLocked ||
+             _windowsPresentationSettingsActive ||
+             windowsStatus.IsProtected);
         var protectionActive = _manualPresentationProtectionActive || windowsProtectionActive;
 
         if (!windowsStatus.IsAvailable)

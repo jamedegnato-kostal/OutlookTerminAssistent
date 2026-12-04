@@ -36,17 +36,17 @@ COM interfaces are apartment-bound. The worker creates and uses Outlook COM obje
 
 ### Phase 2 – Match the existing reminder behavior
 
-- [ ] Implement a real multi-monitor dimmer and synchronized reminder windows.
-- [ ] Implement emergency exit Ctrl + Shift + T, active only during an alarm.
+- [x] Add multi-monitor dimmer and synchronized reminder viewport windows (physical display validation remains open).
+- [x] Register emergency exit Ctrl + Shift + T only while an alarm is active (Windows runtime validation remains open).
 - [ ] Implement focus retry and taskbar attention requests without low-level hooks.
 - [ ] Add robust display and DPI change handling.
-- [ ] Implement snooze and dismissed-item recovery across restart.
-- [ ] Implement system tray, background mode and HKCU startup registration.
-- [ ] Add safe single-instance behavior.
+- [x] Persist snooze and dismissed-item state across restarts.
+- [x] Add system tray icon, background mode and HKCU startup registration.
+- [x] Add a named Windows single-instance mutex.
 
 ### Phase 3 – Reliability and parity
 
-- [ ] Harden Outlook COM retry behavior and handling of busy/rejected calls.
+- [ ] Harden Outlook COM retry behavior and handling of busy/rejected calls (including an OLE message filter).
 - [ ] Verify recurring appointment exceptions, edits, cancellations, deletions and timezone/DST transitions.
 - [ ] Preserve scan bounds and avoid reading large appointment bodies except for selected candidates.
 - [ ] Add tests for overlapping appointments, wake-from-sleep and wall-clock changes.
@@ -71,4 +71,4 @@ COM interfaces are apartment-bound. The worker creates and uses Outlook COM obje
 
 ## Current limitations
 
-This milestone is intentionally incomplete. The dashboard reads the next eligible default-calendar meeting through classic Outlook COM and displays it. The reminder engine and link validator have unit tests, but the UI does not yet execute the complete alarm workflow. Multi-monitor overlay, tray/background behavior, emergency hotkey, focus management and restart recovery are still missing. Do not treat this branch as a daily-use replacement or distribute its binaries.
+This milestone is intentionally incomplete. The dashboard reads the next eligible default-calendar meeting through classic Outlook COM and displays it. The reminder engine and link validator have unit tests, but the UI does not yet execute the complete alarm workflow. Multi-monitor overlay, tray/background behavior, emergency hotkey and basic restart persistence now have first implementations. Physical multi-monitor behavior, Windows hotkey registration, tray event handling and live Outlook COM operation are not yet validated. Focus retry, taskbar attention, display/DPI change handling and robust COM busy/rejected-call handling are still missing. Do not treat this branch as a daily-use replacement or distribute its binaries.

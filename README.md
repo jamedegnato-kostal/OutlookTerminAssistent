@@ -6,23 +6,23 @@
 
 **Eigenständige Entwicklung von Jeff Amedegnato.** Dieser Branch enthält die begonnene native Rust-Neuentwicklung des Outlook Termin Assistenten für Windows 10/11 x64 und klassisches Microsoft Outlook.
 
-> **Experimenteller Entwicklungsstand:** Dies ist kein Release und noch kein vollständiger Ersatz der C#-Version. Die vorhandene C#-Implementierung bleibt vorerst als Verhaltensreferenz im Repository. Die Rust-Anwendung ist noch nicht für den täglichen Einsatz freigegeben.
+> **Experimenteller Entwicklungsstand:** Dies ist kein Release und noch kein vollständiger Ersatz der C#-Version. Die vorhandene C#-Implementierung bleibt vorerst als Verhaltensreferenz im Repository. Die Rust-Anwendung ist noch nicht für den täglichen Einsatz freigegeben. Die Alarm-Overlays, Tray-Ereignisse, COM-Anbindung und Autostart-Funktion müssen auf einem echten Windows-PC mit klassischem Outlook geprüft werden.
 
 ## Stand der Migration
 
 | Bereich | Status |
 |---|---|
-| Rust-Crate und Windows-Oberfläche | Erste Version |
+| Rust-Crate und Windows-Oberfläche | Implementiert |
 | KOSTAL-Blau-/Graupalette | Implementiert |
-| Outlook-COM-Zugriff über dedizierten STA-Thread | Erste Integration |
-| Standardkalender, nächster Termin und 15-Sekunden-Polling | Erste Integration |
+| Outlook-COM-Zugriff über dedizierten STA-Thread | Erste Integration; Live-Test offen |
+| Standardkalender, nächster Termin und 15-Sekunden-Polling | Implementiert; Serien-/Änderungsfälle offen |
 | Reminder-/Snooze-Berechnung | Implementiert und Unit-getestet |
 | Teams-/Zoom-/Webex-Linkvalidierung | Implementiert und Unit-getestet |
 | Lokale Einstellungen und Diagnoseprotokoll | Implementiert |
-| Mehrmonitor-Overlays und Dimmer | Offen |
-| Tray- und Hintergrundmodus | Offen |
-| Windows-Autostart und Ein-Instanz-Sperre | Offen |
-| Globaler Notausstieg Ctrl + Shift + T | Offen |
+| Mehrmonitor-Overlays und Dimmer | Erste Implementierung; Hardwaretest offen |
+| Tray- und Hintergrundmodus | Erste Implementierung; Laufzeittest offen |
+| Windows-Autostart und Ein-Instanz-Sperre | Implementiert; Windows-Test offen |
+| Globaler Notausstieg Ctrl + Shift + T | Implementiert; Windows-Test offen |
 | Vollständige Outlook-Serien-/Änderungsbehandlung | Offen |
 | Signierung und Veröffentlichung | Nicht begonnen |
 
@@ -48,7 +48,7 @@ cargo clippy --all-targets -- -D warnings
 cargo build --release --target x86_64-pc-windows-msvc
 ```
 
-Der Windows-CI-Workflow prüft Formatierung, Tests, Clippy und den Windows-x64-Build. Ein erfolgreicher CI-Lauf belegt keinen erfolgreichen Live-Zugriff auf ein individuelles Outlook-Profil.
+Der Windows-CI-Workflow prüft Formatierung, Tests, Clippy und den Windows-x64-Build. Ein erfolgreicher CI-Lauf belegt keinen erfolgreichen Live-Zugriff auf ein individuelles Outlook-Profil oder das Verhalten der Overlays auf realen Mehrmonitor-Systemen.
 
 ## Migration
 

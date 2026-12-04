@@ -15,7 +15,7 @@ const POLL_INTERVAL: Duration = Duration::from_secs(15);
 const MAX_ITEMS_PER_SCAN: usize = 200;
 const OL_FOLDER_CALENDAR: i64 = 9;
 const IID_IDISPATCH: windows::core::GUID =
-    windows::core::GUID::from_u128(0x0002_0400_0000_0000_C000_000000000046);
+    windows::core::GUID::from_u128(0x0002_0400_0000_0000_C000_0000_0000_0046);
 
 pub enum CalendarUpdate {
     Connected { meetings: Vec<Meeting>, scanned_at: NaiveDateTime },

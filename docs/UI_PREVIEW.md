@@ -16,4 +16,4 @@ Die Vorschau zeigt die zentrale Erinnerungskarte mit Countdown, optionalem Beitr
 
 ## Gestaltung
 
-Die Vorschau verwendet die im Projekt dokumentierte KOSTAL-Blau- und Graupalette. Die Farbwerte und Regeln stehen in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md).
+Die Vorschau verwendet die im Projekt dokumentierte KOSTAL-Blau- und Graupalette. Die offizielle KOSTAL-Wortmarke wird in Dashboard und Erinnerungsdialog ausschließlich auf weißem Hintergrund dargestellt. Die Farbwerte und Regeln stehen in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md).

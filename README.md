@@ -41,6 +41,8 @@ Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Begin
 - **Kalenderüberwachung:** Termine aus dem Standardkalender des klassischen Outlook
 - **Flexible Vorlaufzeit:** 1, 2, 5, 10, 15 oder 30 Minuten
 - **Mehrmonitor-Alarm:** Abdunklung und Erinnerungsfenster auf allen angeschlossenen Bildschirmen
+- **Präsentationsschutz:** Erkennt Windows-Präsentationsmodus und Vollbild; fällige Erinnerungen werden ohne Overlay und Alarm zurückgehalten und anschließend nachgeholt
+- **Manuelle Schutzfunktion:** Über Dashboard oder Infobereich für Teams-Besprechungen und Bildschirmfreigaben aktivierbar
 - **Live-Countdown:** Restzeit und überfällige Termine auf einen Blick
 - **Direktaktionen:** Meeting-Link öffnen, später erinnern oder Termin erledigen
 - **Hintergrundbetrieb:** Optional im Windows-Infobereich weiterlaufen
@@ -68,6 +70,7 @@ Die Pakete sind:
 3. Den Assistenten starten und zunächst **Testalarm** auslösen.
 4. Über **Jetzt aktualisieren** den Kalenderzugriff prüfen.
 5. Vorlaufzeit einstellen. Tray- und Autostart-Betrieb sind optional.
+6. Den Präsentationsschutz bei Bedarf über **Präsentation schützen** oder das Tray-Menü manuell aktivieren. Die automatische Windows-Erkennung ist standardmäßig eingeschaltet.
 
 **Notausstieg:** Während eines aktiven Alarms Strg + Shift + T drücken. Der Notausstieg ist zusätzlich als kleine Textaktion im Alarmfenster verfügbar.
 

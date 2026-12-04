@@ -33,11 +33,9 @@ pub struct AssistantApp {
     last_save_error: bool,
     hotkey: EmergencyHotkey,
     hotkey_requested: bool,
-    hotkey_registered: bool,
     overlay_action: Arc<Mutex<Option<OverlayAction>>>,
     tray_icon: Option<tray_icon::TrayIcon>,
     tray_clicked: Arc<AtomicBool>,
-    hidden_in_tray: bool,
     initial_hide_pending: bool,
     exit_requested: bool,
     overlay_viewports: Vec<egui::ViewportId>,
@@ -65,11 +63,9 @@ impl AssistantApp {
             last_save_error: false,
             hotkey: EmergencyHotkey::spawn(),
             hotkey_requested: false,
-            hotkey_registered: false,
             overlay_action: Arc::new(Mutex::new(None)),
             tray_icon: None,
             tray_clicked: Arc::new(AtomicBool::new(false)),
-            hidden_in_tray: false,
             initial_hide_pending,
             exit_requested: false,
             overlay_viewports: Vec::new(),
@@ -99,18 +95,17 @@ impl AssistantApp {
         tray_icon::TrayIconEvent::set_event_handler(Some(move |event| {
             use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};
 
-            let open_window = match event {
+            let open_window = matches!(
+                event,
                 TrayIconEvent::Click {
                     button: MouseButton::Left,
                     button_state: MouseButtonState::Up,
                     ..
-                }
-                | TrayIconEvent::DoubleClick {
+                } | TrayIconEvent::DoubleClick {
                     button: MouseButton::Left,
                     ..
-                } => true,
-                _ => false,
-            };
+                }
+            );
 
             if open_window {
                 clicked.store(true, Ordering::Release);
@@ -183,7 +178,6 @@ impl AssistantApp {
         }
 
         if restore_window {
-            self.hidden_in_tray = false;
             context.send_viewport_cmd(egui::ViewportCommand::Visible(true));
             context.send_viewport_cmd(egui::ViewportCommand::Focus);
         }
@@ -193,7 +187,6 @@ impl AssistantApp {
         if self.alarm_active {
             return;
         }
-        self.hidden_in_tray = true;
         context.send_viewport_cmd(egui::ViewportCommand::Visible(false));
     }
 
@@ -292,7 +285,6 @@ impl AssistantApp {
                     self.detail = "Notausstieg verwendet – der aktuelle Alarm wurde beendet.".to_owned();
                 }
                 HotkeyEvent::RegistrationChanged(registered) => {
-                    self.hotkey_registered = registered;
                     if self.alarm_active && !registered {
                         self.detail =
                             "Ctrl + Shift + T ist belegt. Der Notausstieg im Alarmfenster bleibt verfügbar."
@@ -452,7 +444,6 @@ impl eframe::App for AssistantApp {
         }
 
         if !alarm_was_active && self.alarm_active {
-            self.hidden_in_tray = false;
             context.send_viewport_cmd(egui::ViewportCommand::Visible(true));
             context.send_viewport_cmd(egui::ViewportCommand::Focus);
         } else if alarm_was_active && !self.alarm_active {

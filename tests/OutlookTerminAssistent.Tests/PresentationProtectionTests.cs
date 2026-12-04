@@ -16,6 +16,30 @@ public sealed class PresentationProtectionTests
     }
 
     [Fact]
+    public void TreatsBusyAsPresentationSettingsOnlyAfterASettingChangeWithoutExternalFullscreen()
+    {
+        Assert.True(PresentationProtectionService.IsPresentationSettingsChangeActive(
+            UserNotificationState.Busy,
+            externalFullscreenWindowDetected: false));
+    }
+
+    [Fact]
+    public void DoesNotTreatBusyAsPresentationSettingsWhenAnExternalFullscreenWindowExplainsIt()
+    {
+        Assert.False(PresentationProtectionService.IsPresentationSettingsChangeActive(
+            UserNotificationState.Busy,
+            externalFullscreenWindowDetected: true));
+    }
+
+    [Fact]
+    public void DoesNotTreatOtherNotificationStatesAsPresentationSettingsChanges()
+    {
+        Assert.False(PresentationProtectionService.IsPresentationSettingsChangeActive(
+            UserNotificationState.AcceptsNotifications,
+            externalFullscreenWindowDetected: false));
+    }
+
+    [Fact]
     public void DoesNotTreatGenericBusyStateAsProofOfPresentation()
     {
         Assert.False(PresentationProtectionService.ShouldDeferReminder(

@@ -1,35 +1,40 @@
-# Arbeitsregeln für KI- und Code-Assistenten
+# Working rules for AI and code assistants
 
-## Projektziel
-Entwickle den **Outlook Termin Assistent**, einen Windows-Terminassistenten, der wichtige Outlook-Besprechungen auffällig und zuverlässig signalisiert. Lies vor Änderungen zuerst `README.md`, `docs/PRODUCT_SPEC.md`, `docs/TECHNICAL_DESIGN.md` und `docs/ROADMAP.md`.
+## Project goal
 
-## Produktidentität und visuelle Gestaltung
-- Der Produktname lautet **Outlook Termin Assistent**. Nicht „KOSTAL Edition“, „KOSTAL-Ausgabe“ oder ähnliche Editionsbezeichnungen verwenden.
-- Das Projekt ist eine eigenständige Entwicklung von Jeff Amedegnato und für den vorgesehenen Einsatz bei KOSTAL gestaltet. Niemals eine offizielle KOSTAL-Veröffentlichung, Freigabe oder Unterstützung behaupten.
-- Die in `docs/VISUAL_IDENTITY.md` dokumentierten Blau- und Grautöne müssen bei UI-Änderungen erhalten bleiben.
-- Die KOSTAL-Wortmarke und das Logo nur im dokumentierten Einsatzkontext und mit klarer Eigentums-/Nicht-Affiliation-Kennzeichnung verwenden.
+Develop **Outlook Meeting Assistant**, a Windows meeting assistant that signals important Outlook meetings prominently and reliably. Before making changes, read `README.md`, `docs/PRODUCT_SPEC.md`, `docs/TECHNICAL_DESIGN.md` and `docs/ROADMAP.md`.
 
-## Grundregeln
-- Arbeite in kleinen, nachvollziehbaren Schritten.
-- Behaupte keine Funktion als fertig, wenn sie nicht implementiert und getestet wurde.
-- Aktualisiere Roadmap und technische Dokumentation, wenn sich Architektur oder Verhalten ändert.
-- Keine Secrets, Tokens, Kalenderdaten oder Meeting-URLs committen.
-- Keine externen KI-/Cloud-Aufrufe im MVP.
-- Kein automatischer Meeting-Beitritt.
-- Der optionale Mehrbildschirmmodus darf normale App-Interaktion nur durch eigene Vollbild-Overlays abdecken und abfangen. Immer einen sichtbaren Notausstieg und die Notfall-Tastenkombination **Strg + Shift + T** bereitstellen und testen.
-- Den Notausstieg nicht entfernen oder übermäßig prominent machen; die kleine Textaktion im Alarmfenster bleibt sichtbar.
-- Niemals Strg+Alt+Entf, Windows-Sicherheitsfunktionen, Task-Manager, Secure Desktop oder Anmeldebildschirm blockieren oder nachahmen. Keine systemweiten Input-Blocker, Prozess-Suspensionen oder globalen Hooks zur Unterdrückung von Systemshortcuts implementieren.
-- Keine UAC-Imitation, kein Zugriff auf den Secure Desktop und kein Umgehen von Windows-Sicherheitsgrenzen.
+## Product identity and visual design
 
-## Herkunft und Lizenz
-- Das Projekt ist eine eigenständige Neuentwicklung, inspiriert von OutlookBetterReminders von Ben Spiller: https://github.com/ben-spiller/OutlookBetterReminders
-- Keine Quelldateien aus dem Original übernehmen, ohne die MIT-Lizenzbedingungen und Copyright-Hinweise einzuhalten.
-- Falls Originalcode übernommen wird, die Herkunft der betroffenen Dateien und die Lizenz im Repository klar dokumentieren.
+- The product name is **Outlook Meeting Assistant** in this English branch. Do not use “KOSTAL Edition”, “KOSTAL release” or similar edition labels.
+- The project is an independent development by Jeff Amedegnato, designed for the intended use at KOSTAL. Never claim an official KOSTAL release, approval or support.
+- Preserve the blue and gray shades documented in `docs/VISUAL_IDENTITY.md) when changing the UI.
+- Use the KOSTAL wordmark and logo only in the documented context and with clear ownership/non-affiliation wording.
 
-## Qualität
-- Tests für Zeitberechnung, Snooze, Wiederholungen, Zeitzonen und Sommerzeit ergänzen.
-- COM-Aufrufe in einem dafür geeigneten STA-Kontext kapseln.
-- UI, Kalenderzugriff, Alarmplanung und Windows-Fokuslogik getrennt halten.
-- Fokuswechsel niemals als garantiert darstellen; Fallbacks und Windows-Grenzen berücksichtigen.
-- Diagnoseprotokolle dürfen keine Betreffzeilen, Nachrichtentexte, Orte, Meeting-URLs oder Teilnehmerdaten enthalten.
-- Nutzeraktionen müssen eindeutig sein und dürfen nicht versehentlich durch Enter/Esc ausgelöst werden.
+## Core rules
+
+- Work in small, traceable steps.
+- Do not claim a feature is complete unless it is implemented and tested.
+- Update the roadmap and technical documentation when architecture or behavior changes.
+- Never commit secrets, tokens, calendar data or meeting URLs.
+- No external AI/cloud calls in the MVP.
+- No automatic meeting join.
+- The optional multi-monitor mode may cover and intercept normal app interaction only through its own full-screen overlays. Always provide and test a visible emergency exit and the emergency shortcut **Ctrl + Shift + T**.
+- Do not remove the emergency exit or make it excessively prominent; the small text action in the reminder window must remain visible.
+- Never block or imitate Ctrl+Alt+Delete, Windows security features, Task Manager, Secure Desktop or the sign-in screen. Do not implement system-wide input blockers, process suspension or global hooks to suppress system shortcuts.
+- No UAC imitation, no Secure Desktop access and no bypassing Windows security boundaries.
+
+## Origin and licensing
+
+- This project is an independent redevelopment inspired by Ben Spiller's OutlookBetterReminders: https://github.com/ben-spiller/OutlookBetterReminders
+- Do not copy source files from the original project without complying with the MIT license and copyright notices.
+- If original code is incorporated, document the origin of the affected files and the applicable license clearly in the repository.
+
+## Quality
+
+- Add tests for time calculation, snooze, recurrence, time zones and daylight-saving transitions.
+- Keep COM calls in an appropriate STA context.
+- Keep UI, calendar access, reminder scheduling and Windows focus logic separated.
+- Never present focus changes as guaranteed; account for Windows restrictions and fallbacks.
+- Diagnostic logs must not contain appointment subjects, message bodies, locations, meeting URLs or participant data.
+- User actions must be unambiguous and must not be triggered accidentally by Enter/Esc.

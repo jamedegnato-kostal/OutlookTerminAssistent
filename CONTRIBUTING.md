@@ -1,30 +1,30 @@
-# Mitwirken
+# Contributing
 
-## Entwicklungsablauf
+## Development workflow
 
-1. `README.md`, `docs/PRODUCT_SPEC.md` und `docs/TECHNICAL_DESIGN.md` lesen.
-2. Die Änderung auf einen klar abgegrenzten Zweck beschränken.
-3. Bestehende Architektur und Projektmuster wiederverwenden.
-4. Regressionstests für geändertes Verhalten ergänzen.
-5. README, Roadmap, Changelog und technische Dokumentation bei Bedarf aktualisieren.
-6. Prüfen, dass keine Secrets, Kalenderdaten, Teilnehmernamen oder Meeting-URLs enthalten sind.
+1. Read `README.md`, `docs/PRODUCT_SPEC.md` and `docs/TECHNICAL_DESIGN.md`.
+2. Keep each change focused on one clearly defined purpose.
+3. Reuse the existing architecture and project conventions.
+4. Add regression tests for changed behavior.
+5. Update the README, roadmap, changelog and technical documentation where necessary.
+6. Ensure that no secrets, calendar data, participant names or meeting URLs are included.
 
-## Definition of Done
+## Definition of done
 
-- Die Änderung ist implementiert und auf den erforderlichen Umfang begrenzt.
-- `dotnet restore`, `dotnet build -c Release` und die relevanten Tests laufen erfolgreich.
-- Fehlerpfade und Ressourcenfreigabe sind berücksichtigt.
-- Dokumentation und Changelog beschreiben den tatsächlichen Stand.
-- Windows-Sicherheitsgrenzen und der sichtbare Notausstieg bleiben erhalten.
-- Es wurden keine vertraulichen Daten oder Schlüssel hinzugefügt.
+- The change is implemented and limited to the required scope.
+- `dotnet restore`, `dotnet build -c Release` and relevant tests complete successfully.
+- Error paths and resource cleanup have been considered.
+- Documentation and changelog describe the actual state.
+- Windows security boundaries and the visible emergency exit remain intact.
+- No confidential data or private keys have been added.
 
-## Commit- und Pull-Request-Regeln
+## Commit and pull request rules
 
-- Jeder Projekt-Commit wird signiert: `git commit -S -m "English commit title"`.
-- Commit-Titel werden auf Englisch formuliert; Projektdokumentation und Benutzertexte bleiben auf Deutsch.
-- Ein Commit enthält eine zusammenhängende Änderung. Keine großen, unverbundenen Sammel-Commits.
-- Für jeden Pull Request wird `.github/PULL_REQUEST_TEMPLATE.md` verwendet.
-- Keine Force-Pushes auf `main` oder auf bestehende Review-Branches.
-- Vor der Übernahme prüfen, dass GitHub den Commit als **Verified** anzeigt.
+- Sign every project commit: `git commit -S -m "English commit title"`.
+- Commit titles, project documentation and user-facing text are written in English on this branch.
+- Each commit should contain one coherent change. Avoid large, unrelated catch-all commits.
+- Use `.github/PULL_REQUEST_TEMPLATE.md` for every pull request.
+- Do not force-push to `main` or existing review branches.
+- Before a PR is ready to merge, verify that GitHub marks the commit as **Verified**.
 
-Die Einrichtung des Signaturschlüssels ist unter [Git-Commit-Signierung](docs/COMMIT_SIGNING.md) beschrieben.
+See [Git commit signing](docs/COMMIT_SIGNING.md) for key setup instructions.

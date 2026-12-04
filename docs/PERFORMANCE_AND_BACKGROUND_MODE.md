@@ -1,74 +1,74 @@
-# Startverhalten, Leistung und Hintergrundbetrieb
+# Startup behavior, performance and background mode
 
-## Leistungsverbesserungen
+## Performance improvements
 
-- Der Outlook-Scan liest den potenziell großen Terminkörper nicht mehr für jeden Kalender-Eintrag, sondern nur für den nächsten nicht erledigten und den aktuell überwachten Termin.
-- Im unsichtbaren Tray-Modus werden keine Dashboard-Texte mehr sekündlich geschrieben.
-- WPF-Countdown-Pinsel werden eingefroren und wiederverwendet; das Alarmfenster aktualisiert seinen Status nur beim Wechsel über den Terminbeginn.
-- Outlook wird nicht im Fensterkonstruktor initialisiert. Das Hauptfenster wird zuerst dargestellt; die COM-Verbindung erfolgt anschließend asynchron auf einem langlebigen STA-Dispatcher.
+- The Outlook scan no longer reads the potentially large appointment body for every calendar item. It reads the body only for the next pending appointment and the appointment currently being monitored.
+- Hidden tray mode no longer writes dashboard text every second.
+- WPF countdown brushes are frozen and reused; the reminder window updates its status only when the appointment crosses its start time.
+- Outlook is not initialized in the window constructor. The main window is rendered first; the COM connection is established asynchronously afterwards on a long-lived STA dispatcher.
 
-## Schnellstart
+## Fast startup
 
-Die Outlook-Initialisierung wird aus dem synchronen Fensterkonstruktor herausgehalten:
+Outlook initialization is kept out of the synchronous window constructor:
 
-- Das WPF-Hauptfenster wird zuerst erstellt und angezeigt.
-- Der langlebige Outlook-STA-Dispatcher wird erst beim ersten Kalenderabruf über einen Hintergrundtask initialisiert.
-- Der Kalenderabruf läuft weiter asynchron, sodass die erste Darstellung nicht auf eine Outlook-COM-Verbindung wartet.
-- Die Outlook-STA-Thread-Erzeugung blockiert nicht den synchronen WPF-Fensterkonstruktor.
-- Das Release bietet eine Framework-dependent Fast-Start-Einzel-EXE sowie eine portable selbstenthaltende Einzel-EXE.
+- The WPF main window is created and displayed first.
+- The long-lived Outlook STA dispatcher is initialized by a background task during the first calendar scan.
+- Calendar retrieval continues asynchronously, so the first render does not wait for an Outlook COM connection.
+- Creating the Outlook STA thread does not block the synchronous WPF window constructor.
+- The release provides a framework-dependent fast-start single EXE and a portable self-contained single EXE.
 
-Die selbstenthaltende Einzel-EXE verwendet `IncludeNativeLibrariesForSelfExtract=true`. Dadurch werden native .NET-Laufzeitbibliotheken aus dem Bundle nach `%TEMP%\\.net` extrahiert, bevor der verwaltete App-Code und damit auch das WPF-Fenster starten kann. Deshalb reichte das verzögerte Initialisieren des Outlook-STA-Threads allein nicht aus, um den sichtbaren Prozessstart deutlich zu beschleunigen.
+The self-contained single EXE uses `IncludeNativeLibrariesForSelfExtract=true`. Native .NET runtime libraries are extracted from the bundle to `%TEMP%\.net` before managed application code and therefore before the WPF window can start. Deferring Outlook STA initialization alone was therefore not enough to significantly speed up visible process startup.
 
-Die Framework-dependent Fast-Start-EXE bündelt weiterhin die App in einer einzelnen EXE, nutzt aber die auf Windows installierte .NET 10 Desktop Runtime und enthält die native Laufzeit nicht selbst. Dadurch entfällt das Bundle-Entpacken der nativen .NET-Runtime beim App-Start. Voraussetzung ist die einmalige Installation der .NET 10 Desktop Runtime x64. Die vollständig selbstenthaltende EXE bleibt als portable Alternative erhalten.
+The framework-dependent fast-start EXE still bundles the app into one EXE, but uses the .NET 10 Desktop Runtime installed on Windows and does not bundle the native runtime itself. This avoids unpacking the native .NET runtime during application startup. The .NET 10 Desktop Runtime x64 must be installed once. The fully self-contained EXE remains available as a portable alternative.
 
-ReadyToRun wird für beide Release-Publish-Varianten aktiviert (`PublishReadyToRun=true`):
+ReadyToRun is enabled for both release publish variants (`PublishReadyToRun=true`):
 
-- .NET-Assemblies werden beim Veröffentlichen zusätzlich als native ReadyToRun-Images vorkompiliert. Das reduziert den JIT-Aufwand beim Prozessstart und bei erstmalig ausgeführten Codepfaden.
-- Die Option gilt nur für die Release-Publish-Schritte; Debug- und normale Build-Ausgaben bleiben unverändert.
-- Nachteile sind größere EXE-Dateien und längere Publish-Zeiten. ReadyToRun ersetzt den JIT nicht vollständig.
-- Es wird kein Geschwindigkeitsgewinn behauptet, bevor Kaltstart und Warmstart auf dem Ziel-PC gemessen wurden. Die Größen beider EXE-Dateien stehen im GitHub-Actions-Buildlog.
+- .NET assemblies are additionally precompiled into native ReadyToRun images during publishing. This reduces JIT work at process startup and in code paths executed for the first time.
+- The option applies only to release publish steps; debug and normal build outputs remain unchanged.
+- Trade-offs include larger EXE files and longer publish times. ReadyToRun does not eliminate JIT entirely.
+- No speed improvement is claimed until cold and warm starts have been measured on the target PC. The sizes of both EXE files are available in the GitHub Actions build log.
 
-Die Anwendung bleibt bei .NET 10, WPF/WinForms und klassischem Outlook-COM. NativeAOT, Server-GC, feste ThreadPool-Minimumwerte sowie `Span<T>`/`ArrayPool<T>` werden nicht pauschal aktiviert: Die Diskussionen zu ThreadPool-Werten beziehen sich überwiegend auf Serverlast; Speichertechniken dieser Art sind erst nach einem Allocation-Profil sinnvoll. Für die Laufzeitanalyse sind `dotnet-counters` und `dotnet-trace` geeigneter als ungemessene Mikrooptimierungen.
+The application remains on .NET 10, WPF/WinForms and classic Outlook COM. NativeAOT, Server GC, fixed ThreadPool minimums and blanket use of `Span<T>`/`ArrayPool<T>` are not enabled without evidence: most ThreadPool recommendations concern server workloads, and allocation-focused memory techniques should follow an allocation profile. `dotnet-counters` and `dotnet-trace` are more appropriate for runtime analysis than unmeasured micro-optimizations.
 
-## Hintergrundmodus
+## Background mode
 
-Über die Schaltfläche **Im Hintergrund weiterlaufen** wird der Hauptdialog in den Windows-Infobereich ausgeblendet. Die App bleibt aktiv, hält den Outlook-STA-Dispatcher am Leben und prüft den Kalender alle 15 Sekunden.
+The **Keep running in the background** button hides the main dashboard in the Windows notification area. The app remains active, keeps the Outlook STA dispatcher alive and checks the calendar every 15 seconds.
 
-Das Kontextmenü des Infobereich-Symbols bietet:
+The notification-area context menu offers:
 
-- **Fenster anzeigen**: Dashboard manuell öffnen.
-- **Im Hintergrund weiterlaufen**: Hintergrundmodus ein- oder ausschalten.
-- **Mit Windows starten**: Eintrag unter `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` setzen oder entfernen. Wird diese Option aktiviert, wird der Hintergrundmodus ebenfalls eingeschaltet.
-- **Beenden**: Prozess vollständig schließen.
+- **Show window**: open the dashboard manually.
+- **Keep running in the background**: toggle background mode.
+- **Start with Windows**: add or remove the entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Enabling this option also enables background mode.
+- **Exit**: fully close the process.
 
-Ist der Hintergrundmodus aktiv, wird das Dashboard beim Start ohne sichtbares Fenster aufgebaut. Zur vom Benutzer ausgewählten Vorlaufzeit (1, 2, 5, 10, 15 oder 30 Minuten) zeigt der Assistent das Dashboard und startet die Mehrmonitor-Erinnerungsfenster. Nach Snooze, Erledigt oder Notausstieg kehrt die App in den Infobereich zurück.
+When background mode is enabled, the dashboard is initialized at startup without a visible window. At the selected lead time (1, 2, 5, 10, 15 or 30 minutes), the assistant displays the dashboard and starts the multi-monitor reminder windows. After snooze, dismissal or emergency exit, the app returns to the notification area.
 
-Das Schließen-Symbol des Fensters blendet die Anwendung bei aktiviertem Hintergrundmodus nur aus. **Beenden** im Tray-Kontextmenü beendet den Prozess tatsächlich.
+Closing the window while background mode is active only hides the application. Selecting **Exit** in the tray context menu actually terminates the process.
 
-## Einstellungen und Alarmzustand
+## Settings and reminder state
 
-Die Benutzereinstellungen liegen in:
+User settings are stored at:
 
-`%LOCALAPPDATA%\\OutlookTerminAssistent\\settings.json`
+`%LOCALAPPDATA%\OutlookTerminAssistent\settings.json`
 
-Die Datei enthält Hintergrundmodus, Autostart und Vorlaufzeit. Zusätzlich werden die zuletzt erledigten Termininstanzen (maximal 256 IDs) sowie ein aktiver Snooze-Zeitpunkt und die zugehörige Outlook-Termin-ID gespeichert. Dadurch bleiben diese Zustände nach einem Neustart erhalten.
+The file contains background mode, startup behavior and reminder lead time. It also stores recently dismissed appointment instances (maximum 256 IDs), plus an active snooze time and the associated Outlook appointment ID. These states survive an application restart.
 
-Die Einstellungen werden in eine temporäre Datei im selben Verzeichnis geschrieben und anschließend atomar ersetzt. Ein fehlerhaftes JSON wird vor dem Laden von Standardwerten in eine zeitgestempelte Sicherungsdatei verschoben. Schema-Versionierung und automatische Migrationen sind noch offen.
+Settings are written to a temporary file in the same directory and then atomically replaced. Invalid JSON is moved to a timestamped backup before defaults are loaded. Schema versioning and automatic migrations remain open.
 
-Der lokale Mutex `Local\\OutlookTerminAssistent` verhindert doppelte Anwendungsinstanzen. Wird die App ein zweites Mal gestartet, erscheint ein Hinweis und der zweite Prozess wird beendet.
+The local mutex `Local\OutlookTerminAssistent` prevents multiple application instances. If the app is started a second time, a notice appears and the second process exits.
 
-## Diagnoseprotokoll
+## Diagnostic log
 
-Das technische Protokoll liegt unter:
+The technical log is stored at:
 
-`%LOCALAPPDATA%\\OutlookTerminAssistent\\logs\\application.log`
+`%LOCALAPPDATA%\OutlookTerminAssistent\logs\application.log`
 
-Es hält technische Kategorien, Zeitstempel, Exception-Typen und HRESULT-Werte fest, aber keine Terminbetreffzeilen, Nachrichtentexte, Orte oder Meeting-Links. Die Datei ist auf 512 KB begrenzt; eine vorherige Logdatei wird als `.1` aufbewahrt.
+It records technical categories, timestamps, exception types and HRESULT values, but no appointment subjects, message bodies, locations or meeting links. The file is limited to 512 KB; the previous log is retained as `.1`.
 
-## Konfigurierbare Erinnerung
+## Configurable reminder
 
-Die Erinnerung vor einem Meeting kann auf 1, 2, 5, 10, 15 oder 30 Minuten gesetzt werden. Die Auswahl wird gespeichert und nach einem Neustart wiederhergestellt. Eine Änderung während ein Meeting überwacht wird, berechnet den Erinnerungszeitpunkt neu; ein bereits laufender Alarm wird nicht zurückgesetzt. Snooze um eine oder fünf Minuten wird nur auf die betreffende Termininstanz angewendet.
+The reminder lead time can be set to 1, 2, 5, 10, 15 or 30 minutes. The selection is saved and restored after a restart. Changing it while an appointment is being monitored recalculates the reminder time; an alarm that is already active is not reset. Snooze for one or five minutes applies only to the relevant appointment instance.
 
-## Messung nach Installation
+## Measurements after installation
 
-Für einen aussagekräftigen Vorher-/Nachher-Vergleich jeweils mehrere Kaltstarts und Warmstarts getrennt messen. Zusätzlich die Zeit bis zur ersten sichtbaren Oberfläche und die Zeit bis zur ersten erfolgreichen Kalenderantwort getrennt betrachten. Das verhindert, dass die Outlook-Verbindungszeit fälschlich als Fensterstartzeit bewertet wird. Kaltstart, Outlook-COM-Verbindung und erster erfolgreicher Kalenderabruf müssen separat gemessen werden.
+For a useful before/after comparison, measure several cold starts and warm starts separately. Also measure time to the first visible UI separately from time to the first successful calendar response. This prevents Outlook connection time from being incorrectly reported as window startup time. Cold start, Outlook COM connection and first successful calendar scan must be measured independently.

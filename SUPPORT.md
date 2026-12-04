@@ -1,34 +1,34 @@
-# Hilfe und Support
+# Help and support
 
-## Vor einer Fehlermeldung
+## Before reporting a problem
 
-1. Prüfe, ob du das **klassische Outlook für Windows** verwendest. Das neue Outlook und Outlook im Browser werden vom aktuellen Stand nicht unterstützt.
-2. Warte, bis Outlook vollständig gestartet und das Profil geladen ist.
-3. Starte Outlook und den Assistenten unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe.
-4. Prüfe zuerst den **Testalarm**. So lässt sich die Anzeige unabhängig vom Kalenderzugriff testen.
-5. Wähle anschließend **Jetzt aktualisieren**, um die Kalenderverbindung zu prüfen.
+1. Check that you are using **classic Outlook for Windows**. New Outlook and Outlook on the web are not supported by the current version.
+2. Wait until Outlook has fully started and the profile has loaded.
+3. Run Outlook and the assistant as the same Windows user and at the same privilege level.
+4. Run the **test reminder** first. This tests the display independently of calendar access.
+5. Then select **Refresh now** to check the calendar connection.
 
-## Diagnoseprotokoll
+## Diagnostic log
 
-Die Anwendung schreibt technische Fehlerdaten lokal nach:
+The application writes technical error data locally to:
 
 `%LOCALAPPDATA%\OutlookTerminAssistent\logs\application.log`
 
-Das Protokoll enthält Zeitstempel, Fehlerkategorien, Exception-Typen und HRESULT-Werte. Kalenderbetreff, Ort, Beschreibungstext und Meeting-Links werden nicht protokolliert. Eine rotierte vorherige Datei kann als `application.log.1` vorliegen.
+The log contains timestamps, error categories, exception types and HRESULT values. Appointment subjects, locations, body text and meeting links are not logged. A rotated previous file may be available as `application.log.1`.
 
-## Angaben für eine hilfreiche Fehlerbeschreibung
+## Information needed for a useful bug report
 
-- App-Version und Windows-Version
-- Klassisches Outlook oder neues Outlook
-- Reproduzierbare Schritte
-- Erwartetes und tatsächliches Verhalten
-- Vollständiger Fehlertyp, Meldung und HRESULT, falls angezeigt
-- Relevante Zeilen aus dem lokalen Diagnoseprotokoll
+- App version and Windows version
+- Classic Outlook or new Outlook
+- Reproducible steps
+- Expected and actual behavior
+- Full error type, message and HRESULT, if displayed
+- Relevant lines from the local diagnostic log
 
-Bitte vor dem Teilen alle persönlichen und vertraulichen Informationen entfernen. Keine Kalenderexporte, Teilnehmerlisten, Meeting-Links, E-Mail-Adressen, Tokens oder Zugangsdaten anhängen.
+Remove all personal and confidential information before sharing. Do not attach calendar exports, participant lists, meeting links, email addresses, tokens or credentials.
 
-## Fehler melden und Funktionen vorschlagen
+## Report bugs and suggest features
 
-Nutze nach Möglichkeit die passenden Vorlagen unter **Issues**: „Fehler melden“ oder „Funktionswunsch“. Das Repository ist öffentlich; erstelle bei Bedarf ein Issue mit einer reproduzierbaren Fehlerbeschreibung und ohne vertrauliche Kalenderdaten.
+Where possible, use the matching templates under **Issues**: “Report a bug” or “Feature request”. This repository is public; create an issue with reproducible details and without confidential calendar data.
 
-Weitere Informationen stehen im [README](README.md) und in der [Projektdokumentation](docs/).
+See the [README](README.md) and [project documentation](docs/) for more information.

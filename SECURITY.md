@@ -1,19 +1,19 @@
-# Sicherheitsrichtlinie
+# Security policy
 
-## Unterstützte Version
+## Supported versions
 
-Sicherheitskorrekturen beziehen sich auf die aktuelle veröffentlichte Version und den Entwicklungsstand auf `main`. Bitte gib die betroffene App-Version und – soweit bekannt – den verwendeten Commit oder Release-Tag an.
+Security fixes apply to the latest published version and the current development state on `main`. Please include the affected app version and, where known, the commit or release tag.
 
-## Sicherheitsprobleme melden
+## Reporting a security issue
 
-Dieses Repository ist öffentlich. Bitte veröffentliche keine ausnutzbaren Schwachstellen, Exploit-Schritte oder vertraulichen technischen Details als normales Issue oder in einer öffentlichen Diskussion.
+This repository is public. Do not publish exploitable vulnerabilities, exploit steps or confidential technical details in a regular issue or public discussion.
 
-Falls GitHub auf der Registerkarte **Security** die Funktion **Report a vulnerability** anbietet, nutze diesen vertraulichen Meldeweg. Falls diese Funktion nicht verfügbar ist, kontaktiere den Repository-Inhaber über sein [GitHub-Profil](https://github.com/jamedegnato-kostal) und frage nach einem geeigneten privaten Übermittlungsweg. Ein vertraulicher Meldekanal wird hier nicht zugesichert, solange er nicht in GitHub ausdrücklich aktiviert ist.
+If GitHub's **Security** tab offers **Report a vulnerability**, use that private reporting channel. If the feature is not available, contact the repository owner through their [GitHub profile](https://github.com/jamedegnato-kostal) and ask for an appropriate private disclosure method. This repository does not claim to provide a confidential reporting channel unless GitHub explicitly enables one.
 
-Bitte übermittle nur die zur Prüfung notwendigen Informationen. Sende keine echten Kalenderdaten, Teilnehmerlisten, E-Mail-Adressen, Zugangsdaten, Tokens oder vertraulichen Meeting-Links. Verwende für Beispiele ausschließlich synthetische Daten.
+Share only the information needed for investigation. Do not submit real calendar data, participant lists, email addresses, credentials, tokens or confidential meeting links. Use synthetic data in examples.
 
-## Sicherheitsgrenzen
+## Security boundaries
 
-Der Assistent verwendet das COM-Objektmodell des klassischen Outlooks und normale Desktop-Overlays. Er darf keine Windows-Sicherheitsfunktionen, den Secure Desktop, UAC, Strg+Alt+Entf oder systemweite Schutzmechanismen umgehen. Bitte melde insbesondere unerwartete Eingriffe in Tastatur-, Fokus- oder Fensterverhalten.
+The assistant uses the classic Outlook COM object model and normal desktop overlays. It must not bypass Windows security features, Secure Desktop, UAC, Ctrl+Alt+Delete or system-wide protection mechanisms. In particular, report unexpected interference with keyboard, focus or window behavior.
 
-Bei vermuteten Datenabflüssen oder kompromittierten Zugangsdaten widerrufe betroffene Schlüssel bzw. Tokens umgehend über den jeweiligen Anbieter. Füge Geheimnisse nicht zur Fehlersuche in Issues, Pull Requests oder Logs ein.
+If you suspect data exposure or compromised credentials, revoke the affected keys or tokens with the relevant provider immediately. Never include secrets in issues, pull requests or logs while troubleshooting.

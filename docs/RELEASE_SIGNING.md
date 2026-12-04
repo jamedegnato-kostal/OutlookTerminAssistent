@@ -1,54 +1,54 @@
-# Authenticode-Signatur für Windows
+# Authenticode signing for Windows
 
-## Aktuelles Signaturverfahren
+## Current signing process
 
-Beide Windows-x64-EXEs werden im GitHub-Actions-Build mit SHA-256 signiert und anschließend mit SignTool überprüft. Wenn kein extern bereitgestelltes PFX-Zertifikat in den Repository-Secrets hinterlegt ist, erzeugt der CI-Runner ein temporäres selbstsigniertes Code-Signing-Zertifikat mit dem Subjekt:
+Both Windows x64 EXEs are signed with SHA-256 during the GitHub Actions build and then verified with SignTool. If no externally provided PFX certificate is configured in the repository secrets, the CI runner creates a temporary self-signed code-signing certificate with the subject:
 
 `CN=Jeff Amedegnato`
 
-Beim selbstsignierten Fallback wird kein vertrauenswürdiger Zeitstempel angefügt. Bei einem über Repository-Secrets bereitgestellten PFX-Zertifikat verwendet der Build den DigiCert-RFC-3161-Zeitstempel. Das Zertifikat wird nur vorübergehend auf dem Wegwerf-CI-Runner installiert, damit SignTool die Signatur prüfen kann. Danach werden Zertifikat und privater Schlüssel vom Runner entfernt. Der private Schlüssel wird weder in das Repository geschrieben noch als Build-Artefakt hochgeladen.
+The self-signed fallback does not include a trusted timestamp. When a PFX certificate is provided through repository secrets, the build uses the DigiCert RFC 3161 timestamp service. The certificate is installed temporarily on the disposable CI runner so SignTool can verify the signature. The certificate and private key are removed from the runner afterwards. The private key is never written to the repository or uploaded as a build artifact.
 
-**Wichtig:** „Jeff Amedegnato“ ist bei diesem selbstsignierten Zertifikat ein selbst gewählter Zertifikatsname. Eine öffentliche Zertifizierungsstelle bestätigt damit keine Identität. Auf einem Windows-PC, der dieses Zertifikat nicht selbst als vertrauenswürdig installiert hat, können weiterhin „Unbekannter Herausgeber“ und eine SmartScreen-Warnung erscheinen. Das ist bei einem selbstsignierten Zertifikat erwartetes Verhalten.
+**Important:** “Jeff Amedegnato” is a self-selected certificate name in this self-signed certificate. No public certificate authority has verified that identity. On a Windows PC that does not independently trust this certificate, “Unknown Publisher” and a SmartScreen warning may still appear. This is expected for a self-signed certificate.
 
-Das Zertifikat wird pro CI-Lauf neu erzeugt. Dadurch hat jeder Build einen neuen Fingerabdruck; die gleichbleibende Subjektbezeichnung allein schafft keine dauerhaft vertrauenswürdige Herausgeberidentität.
+A new certificate is generated for each CI run. Each build therefore has a new fingerprint; the unchanged subject name alone does not establish a permanently trusted publisher identity.
 
-## Ein eigenes Zertifikat einer Zertifizierungsstelle verwenden
+## Use your own certificate from a certificate authority
 
-Ein öffentlich vertrauenswürdiges Code-Signing-Zertifikat kann den temporären selbstsignierten Fallback ersetzen. Dafür ein exportierbares PFX-Zertifikat verwenden und in GitHub unter **Settings → Secrets and variables → Actions** zwei Repository-Secrets eintragen:
+A publicly trusted code-signing certificate can replace the temporary self-signed fallback. Use an exportable PFX certificate and add two repository secrets under GitHub **Settings → Secrets and variables → Actions**:
 
-- `WINDOWS_SIGNING_CERTIFICATE_BASE64`: Base64-Inhalt der PFX-Datei.
-- `WINDOWS_SIGNING_CERTIFICATE_PASSWORD`: Kennwort der PFX-Datei.
+- `WINDOWS_SIGNING_CERTIFICATE_BASE64`: Base64 content of the PFX file.
+- `WINDOWS_SIGNING_CERTIFICATE_PASSWORD`: PFX password.
 
-Base64 lokal mit PowerShell erzeugen:
+Create the Base64 value locally with PowerShell:
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Zertifikate\codesigning.pfx"))
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Certificates\codesigning.pfx"))
 ```
 
-Der Workflow verwendet dieses Zertifikat, signiert beide EXEs und prüft die Signatur mit `signtool verify /pa /v`. Zertifikat und Kennwort niemals in das Git-Repository oder in den Chat hochladen.
+The workflow uses this certificate, signs both EXEs and verifies each signature with `signtool verify /pa /v`. Never upload the certificate or password to the Git repository or chat.
 
-## SignTool-Parameter
+## SignTool parameters
 
-Die Pipeline verwendet SHA-256 für Datei- und Zeitstempeldigest sowie den DigiCert-RFC-3161-Endpunkt:
+The pipeline uses SHA-256 for file and timestamp digests and the DigiCert RFC 3161 endpoint:
 
 `http://timestamp.digicert.com`
 
-Ein Zeitstempel allein stellt keine Herausgeberidentität her und ersetzt kein Code-Signing-Zertifikat. Für manuelles Signieren mit einem bereits im Windows-Zertifikatsspeicher vorhandenen Zertifikat:
+A timestamp alone does not establish publisher identity and does not replace a code-signing certificate. To sign manually with a certificate already installed in the Windows certificate store:
 
 ```powershell
-signtool sign /a /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "C:\Pfad\OutlookTerminAssistent.exe"
-signtool verify /pa /v "C:\Pfad\OutlookTerminAssistent.exe"
+signtool sign /a /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "C:\Path\OutlookTerminAssistent.exe"
+signtool verify /pa /v "C:\Path\OutlookTerminAssistent.exe"
 ```
 
-## SmartScreen und Herausgeberanzeige
+## SmartScreen and publisher display
 
-Ein selbstsigniertes Zertifikat wird von Windows nicht standardmäßig als vertrauenswürdig eingestuft. SmartScreen kann deshalb weiterhin warnen oder die Ausführung blockieren, bis der Benutzer die Datei bewusst freigibt oder das Zertifikat auf dem Gerät selbst als vertrauenswürdig installiert wird. Ein selbstsignierter Zertifikatsname ist keine durch eine Zertifizierungsstelle bestätigte Identität.
+Windows does not trust a self-signed certificate by default. SmartScreen may therefore continue to show a warning or block execution until the user deliberately allows the file or independently installs the certificate as trusted on the device. A self-signed certificate name is not an identity verified by a certificate authority.
 
-Für eine bestätigte Herausgeberidentität ist ein öffentlich vertrauenswürdiges Code-Signing-Zertifikat erforderlich. SmartScreen-Reputation kann auch bei gültiger Signatur weiterhin eine Rolle spielen.
+A publicly trusted code-signing certificate is required for a verified publisher identity. SmartScreen reputation may still matter even when the file has a valid signature.
 
-Weiterführende Microsoft-Dokumentation:
+Further Microsoft documentation:
 
-- [Selbstsignierte Zertifikate mit PowerShell](https://learn.microsoft.com/de-de/powershell/module/microsoft.powershell.core/about/about_signing?view=powershell-7.6)
-- [Code-Signing-Optionen für Windows-Apps](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)
-- [New-SelfSignedCertificate](https://learn.microsoft.com/de-de/powershell/module/pki/new-selfsignedcertificate?view=windowsserver2025-ps)
-- [SignTool und Signaturbefehle](https://learn.microsoft.com/en-us/windows/win32/seccrypto/using-signtool-to-sign-a-file)
+- [Self-signed certificates with PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_signing)
+- [Code-signing options for Windows apps](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)
+- [New-SelfSignedCertificate](https://learn.microsoft.com/en-us/powershell/module/pki/new-selfsignedcertificate)
+- [SignTool and signing commands](https://learn.microsoft.com/en-us/windows/win32/seccrypto/using-signtool-to-sign-a-file)

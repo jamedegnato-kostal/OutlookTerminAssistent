@@ -1,11 +1,22 @@
-## Unreleased
+# Changelog
 
-- Präsentationsschutz: Windows-Präsentationsmodus, Vollbildanwendungen und gesperrte Sitzungen werden automatisch erkannt.
+## 0.10.5 – 2026-12-04
+
+### Oberfläche im KOSTAL-Design
+- Hauptfenster mit klarer Hierarchie für den nächsten Termin und den Live-Countdown neu strukturiert.
+- Glasartige Transparenzen, dekorative Verläufe und starke Schatten durch helle Flächen, feine Konturen und moderate Radien ersetzt.
+- Erinnerungszeit und Präsentationsschutz als eigenständige Funktionsbereiche angeordnet.
+- Zentrale KOSTAL-Farbressourcen in der WPF-Oberfläche wiederverwendet; offizielle Blau- und Grautöne unverändert beibehalten.
+- Mehrmonitor-Erinnerungsfenster mit deckender Oberfläche, moderaten Radien und sichtbarem Tastatur-Fokusrahmen an das Dashboard angeglichen.
+
+### Präsentationsschutz
+- Windows-Präsentationsmodus, Vollbildanwendungen und gesperrte bzw. nicht aktive Sitzungen werden automatisch erkannt.
 - Fällige Erinnerungen werden während des Schutzes zurückgehalten und nach dessen Ende erneut ausgelöst.
 - Manuelle Aktivierung über Dashboard und Infobereich ergänzt, insbesondere für Teams-/Zoom-Sitzungen und Bildschirmfreigaben.
 - Unit-Tests für die Klassifizierung der Windows-Benachrichtigungszustände ergänzt.
 
-# Changelog
+### Funktionsumfang
+- Keine Änderung an Outlook-Kalenderzugriff, Erinnerungszeitberechnung, Snooze-Verhalten, Meeting-Link-Aktionen oder Notausstieg.
 
 ## 0.10.4 – 2026-12-01
 
@@ -32,7 +43,6 @@
 - Die bestehende Self-contained- und Fast-Start-Ausgabe bleiben als getrennte Einzeldateien verfügbar.
 - Ein messbarer Startzeitgewinn wird erst nach Vergleich auf dem Ziel-PC behauptet.
 
-
 ## 0.10.2 – 2026-12-01
 
 ### Erinnerungsfenster
@@ -45,7 +55,6 @@
 - Hauptfenster und Erinnerungsfenster verwenden die gleiche lokale Wortmarke.
 - Keine Änderung an Outlook-Kalenderzugriff, Erinnerungszeitpunkten, Snooze-Verhalten oder Alarmsteuerung.
 
-
 ## 0.10.1 – 2026-12-01
 
 ### KOSTAL-Branding und Programmsymbol
@@ -57,7 +66,6 @@
 ### Einordnung
 - Eigenständige Entwicklung von Jeff Amedegnato; keine Behauptung einer offiziellen KOSTAL-Softwareveröffentlichung.
 - Keine Änderung an Kalenderzugriff, Erinnerungslogik oder Alarmverhalten.
-
 
 Alle für Anwender relevanten Änderungen werden hier nach Version dokumentiert. Interne Refactorings und reine Repository-Wartung werden nur aufgenommen, wenn sie das Nutzungsverhalten beeinflussen.
 

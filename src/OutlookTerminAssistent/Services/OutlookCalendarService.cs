@@ -403,7 +403,7 @@ internal sealed class OutlookCalendarService : IDisposable
             stage = "Open default calendar";
             calendar = RequireOutlookObject(
                 mapi.GetDefaultFolder(OlFolderCalendar),
-                "Standardkalender",
+                "Default calendar",
                 stage);
             dynamic calendarFolder = calendar;
 

@@ -208,7 +208,7 @@ public partial class MainWindow : Window
 
             System.Windows.MessageBox.Show(
                 $"Could not configure startup:\n{ex.Message}",
-                "Outlook Termin Assistent",
+                "Outlook Meeting Assistant",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
@@ -301,7 +301,7 @@ public partial class MainWindow : Window
         {
             _trayIcon.ShowBalloonTip(
                 5000,
-                "Outlook Termin Assistent",
+                "Outlook Meeting Assistant",
                 message,
                 System.Windows.Forms.ToolTipIcon.Warning);
         }
@@ -504,7 +504,7 @@ public partial class MainWindow : Window
             FooterStatusText.Text = "Check Outlook, then refresh again.";
             if (notifyBackground)
             {
-                NotifyBackgroundError("Calendar access unavailable. Outlook-Verbindung prüfen.");
+                NotifyBackgroundError("Calendar access unavailable. Check the Outlook connection.");
             }
         }
         catch (Exception ex)
@@ -514,13 +514,13 @@ public partial class MainWindow : Window
             _calendarErrorActive = true;
             OutlookStatusDot.Fill = OutlookErrorBrush;
             OutlookStatusText.Text = "Calendar error";
-            NextMeetingText.Text = "Unerwarteter Calendar error";
+            NextMeetingText.Text = "Unexpected calendar error";
             MeetingDetailsText.Text = FormatExceptionDetails(ex);
             SetCountdownUnavailable("CALENDAR ERROR");
             FooterStatusText.Text = $"Error: {ex.GetType().Name} · HRESULT 0x{ex.HResult:X8}";
             if (notifyBackground)
             {
-                NotifyBackgroundError("Unerwarteter Calendar error. Details über das Tray-Menü anzeigen.");
+                NotifyBackgroundError("Unexpected calendar error. Details über das Tray-Menü anzeigen.");
             }
         }
         finally

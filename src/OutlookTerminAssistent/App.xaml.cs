@@ -26,7 +26,7 @@ public partial class App : System.Windows.Application
             _instanceMutex = null;
             System.Windows.MessageBox.Show(
                 "Outlook Meeting Assistant is already running. Open the existing window from the system tray.",
-                "Outlook Termin Assistent",
+                "Outlook Meeting Assistant",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             Shutdown();
@@ -38,7 +38,7 @@ public partial class App : System.Windows.Application
             System.Windows.MessageBox.Show(
                 "An unexpected error occurred. The application will shut down safely. " +
                 "Technical diagnostic data was saved locally.",
-                "Outlook Termin Assistent",
+                "Outlook Meeting Assistant",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             // Do not swallow an unhandled UI exception and continue in an unknown state.

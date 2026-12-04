@@ -8,6 +8,8 @@
 - Ein möglicher Teams-Schutz über Microsoft Graph ist ausschließlich als spätere Option in der Roadmap dokumentiert. In diesem Release gibt es keine Graph-Anmeldung und keine Ersatz-Erkennung.
 
 ## Oberfläche und Dokumentation
+- Dashboard und Erinnerungsdialog mit besser lesbarer Typografie, ruhigeren Abständen und konsistenter Kartenform überarbeitet.
+- Die unveränderte KOSTAL-Wortmarke erscheint ausschließlich auf weißem Hintergrund.
 - Die Präsentationsschutz-Karte wurde aus dem Dashboard entfernt; die Erinnerungseinstellung nutzt jetzt die gesamte Kartenbreite.
 - README, Produktspezifikation, technische Dokumentation und Dashboard-Vorschau entsprechen dem aktuellen Funktionsumfang.
 

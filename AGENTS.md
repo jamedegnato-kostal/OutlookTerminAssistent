@@ -8,7 +8,7 @@ Develop **Outlook Meeting Assistant**, a Windows meeting assistant that signals 
 
 - The product name is **Outlook Meeting Assistant** in this English branch. Do not use “KOSTAL Edition”, “KOSTAL release” or similar edition labels.
 - The project is an independent development by Jeff Amedegnato, designed for the intended use at KOSTAL. Never claim an official KOSTAL release, approval or support.
-- Preserve the blue and gray shades documented in `docs/VISUAL_IDENTITY.md) when changing the UI.
+- Preserve the blue and gray shades documented in `docs/VISUAL_IDENTITY.md when changing the UI.
 - Use the KOSTAL wordmark and logo only in the documented context and with clear ownership/non-affiliation wording.
 
 ## Core rules

@@ -54,7 +54,7 @@ internal sealed class OutlookStaDispatcher : IDisposable
         if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished)
         {
             return Task.FromException<T>(
-                new InvalidOperationException("Der Outlook-COM-Thread ist nicht mehr verfügbar."));
+                new InvalidOperationException("The Outlook COM thread is no longer available."));
         }
 
         try

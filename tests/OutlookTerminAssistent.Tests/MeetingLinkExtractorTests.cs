@@ -39,7 +39,7 @@ public sealed class MeetingLinkExtractorTests
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    [InlineData("Kein unterstützter Meeting-Link vorhanden.")]
+    [InlineData("No supported meeting link is available.")]
     [InlineData("https://example.com/meet/alex")]
     public void ReturnsNullWhenNoSupportedMeetingUrlExists(string? body)
     {

@@ -185,10 +185,7 @@ internal sealed class OutlookCalendarService : IDisposable
                     var globalAppointmentId = string.IsNullOrWhiteSpace(entryIdFromStore)
                         ? Convert.ToString(item.GlobalAppointmentID, CultureInfo.InvariantCulture)
                         : null;
-                    var outlookItemId = OutlookItemIdentity.Resolve(
-                        entryIdFromStore,
-                        globalAppointmentId,
-                        start.Ticks);
+                    var outlookItemId = OutlookItemIdentity.Resolve(entryIdFromStore, globalAppointmentId);
 
                     if (outlookItemId is null)
                     {

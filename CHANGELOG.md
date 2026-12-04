@@ -1,22 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.10.9 – 2026-12-04
 
-### Sicherheit
-- Meeting-Link-Erkennung validiert jetzt den tatsächlich geparsten HTTPS-Host, den Standardport und den vorgesehenen URL-Pfad. Anbieterähnliche Fremddomains und irreführende Subdomain-Konstruktionen werden abgelehnt.
-- Regressionstests decken Look-alike-Domains, URI-Benutzerdaten, abweichende Ports und nicht unterstützte Pfade ab.
-- Die Kalenderidentität verwendet bei fehlender `EntryID` die globale Outlook-Termin-ID plus Startzeit; Terminbetreffzeilen werden nicht mehr als persistierbare ID verwendet.
+### Sicherheit und Datenschutz
+- Meeting-Link-Kandidaten werden als URI geprüft. Akzeptiert werden ausschließlich HTTPS, der Standardport und die vorgesehenen Anbieter-Hosts und URL-Pfade.
+- Teams-Links müssen exakt `teams.microsoft.com` verwenden. Zoom- und Webex-Links sind nur auf der jeweiligen Basisdomain oder echten Subdomains zulässig; Look-alike-Domains, URI-Benutzerdaten und abweichende Ports werden abgelehnt.
+- Fehlt Outlooks `EntryID`, dient die globale Outlook-Termin-ID zusammen mit der Startzeit als Identität. Sind beide IDs nicht verfügbar, wird der Kalendereintrag übersprungen; ein Terminbetreff wird nicht als Ersatz-ID gespeichert.
 
 ### Robustheit
-- Fehlende Outlook-Element-IDs überspringen den Eintrag, ohne den COM-Enumerationscursor innerhalb des `try`-Blocks vorzeitig zu verschieben. Die aktuell referenzierte COM-Instanz wird dadurch im `finally` freigegeben.
-- Ein Regex-Timeout bei der Meeting-Link-Erkennung wird kontrolliert als „kein erkannter Link“ behandelt.
-- Die Suche läuft nach einem nicht unterstützten Look-alike-Link weiter und kann einen nachfolgenden gültigen Teams-Link erkennen.
+- Der Outlook-Enumerationscursor wird erst nach der Freigabe des aktuellen COM-Objekts weitergeschaltet. Ein Eintrag ohne verwendbare Identität verschiebt den Cursor nicht mehr innerhalb des `try`-Blocks.
+- Ein Regex-Match-Timeout wird kontrolliert als „kein erkannter Meeting-Link“ behandelt; der Kalenderabruf wird dadurch nicht durch eine problematische Terminbeschreibung abgebrochen.
+- Die Link-Suche setzt nach einem abgelehnten Kandidaten fort, sodass ein späterer gültiger Teams-, Zoom- oder Webex-Link noch gefunden werden kann.
+
+### Tests
+- Regressionstest stellt sicher, dass nach einem abgelehnten Zoom-Look-alike-Link ein gültiger Teams-Link weiterhin gefunden wird.
+- Tests für die datensparsame Outlook-Identitätsauflösung und die unterstützten bzw. abgelehnten Meeting-URL-Formate ergänzt.
 
 ### Repositorypflege
-- Einheitliche EditorConfig-Regeln für C#, XAML, Projektdateien, YAML und Markdown ergänzt.
-- Commit-Signierung für neue Beiträge dokumentiert und von der EXE-Authenticode-Signierung abgegrenzt.
-
-
+- Einheitliche EditorConfig-Regeln, Git-Commit-Signieranleitung und Mitwirkungsregeln ergänzt.
+- Öffentliche Sicherheitsrichtlinie, Schutz lokaler Signaturdateien und automatische Bereinigung veralteter Arbeitsbranches dokumentiert.
 
 ## 0.10.8 – 2026-12-04
 

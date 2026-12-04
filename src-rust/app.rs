@@ -881,6 +881,7 @@ impl eframe::App for AssistantApp {
                                 );
                             }
 
+                            let overlay_context = overlay_ui.ctx().clone();
                             egui::CentralPanel::default()
                                 .frame(egui::Frame::new().fill(
                                     egui::Color32::from_rgba_unmultiplied(0, 0, 0, 190),
@@ -931,9 +932,9 @@ impl eframe::App for AssistantApp {
                                                         .strong()
                                                         .color(branding::KOSTAL_BLUE),
                                                 );
-                                                overlay_ui
-                                                    .ctx()
-                                                    .request_repaint_after(Duration::from_secs(1));
+                                                overlay_context.request_repaint_after(
+                                                    Duration::from_secs(1),
+                                                );
                                                 if !location.is_empty() {
                                                     ui.label(&location);
                                                 }

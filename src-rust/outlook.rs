@@ -118,7 +118,7 @@ fn worker_loop(commands: Receiver<CalendarCommand>, updates: Sender<CalendarUpda
 
     let mut dismissed = HashSet::<String>::new();
     let mut preferred_outlook_item_id: Option<String> = None;
-    let mut refresh_requested = true;
+    let mut refresh_requested = false;
 
     loop {
         if refresh_requested {

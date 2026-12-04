@@ -1,3 +1,5 @@
+#![allow(non_snake_case)]
+
 use std::{ffi::c_void, ptr::null_mut};
 
 use anyhow::{anyhow, Result};

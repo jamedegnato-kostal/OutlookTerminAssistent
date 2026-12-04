@@ -47,7 +47,7 @@ COM interfaces are apartment-bound. The worker creates and uses Outlook COM obje
 
 ### Phase 3 – Reliability and parity
 
-- [ ] Harden Outlook COM retry behavior and handling of busy/rejected calls with an OLE message filter.
+- [x] Add a per-STA OLE IMessageFilter with bounded 250 ms retries (maximum 15 seconds) for rejected/busy calls; live Outlook validation remains open.
 - [ ] Verify recurring appointment exceptions, edits, cancellations, deletions and timezone/DST transitions.
 - [ ] Preserve scan bounds and avoid reading large appointment bodies except for selected candidates.
 - [ ] Add tests for overlapping appointments, wake-from-sleep and wall-clock changes.
@@ -73,4 +73,4 @@ COM interfaces are apartment-bound. The worker creates and uses Outlook COM obje
 
 ## Current limitations
 
-This milestone is intentionally incomplete. The dashboard reads the next eligible default-calendar meeting through classic Outlook COM and displays it. The reminder engine and link validator have unit tests, but the UI does not yet execute the complete alarm workflow. Multi-monitor overlay, tray/background behavior, emergency hotkey and basic restart persistence now have first implementations. Physical multi-monitor behavior, Windows hotkey registration, tray event handling and live Outlook COM operation are not yet validated. Periodic overlay focus requests and a repeating Windows system warning sound are implemented. The native tray context menu supports show, background-mode toggle and exit. Taskbar attention fallback, display/DPI change handling, and robust COM busy/rejected-call handling with an OLE message filter are still missing. Do not treat this branch as a daily-use replacement or distribute its binaries.
+This milestone is intentionally incomplete. The dashboard reads the next eligible default-calendar meeting through classic Outlook COM and displays it. The reminder engine and link validator have unit tests, but the UI does not yet execute the complete alarm workflow. Multi-monitor overlay, tray/background behavior, emergency hotkey and basic restart persistence now have first implementations. Physical multi-monitor behavior, Windows hotkey registration, tray event handling and live Outlook COM operation are not yet validated. Periodic overlay focus requests and a repeating Windows system warning sound are implemented. The native tray context menu supports show, background-mode toggle and exit. Taskbar attention fallback, display/DPI change handling, and live Outlook COM behavior under mailbox synchronization and RPC rejection still needs validation. Do not treat this branch as a daily-use replacement or distribute its binaries.

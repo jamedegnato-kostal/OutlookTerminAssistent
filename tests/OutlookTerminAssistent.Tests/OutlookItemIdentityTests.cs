@@ -10,15 +10,15 @@ public sealed class OutlookItemIdentityTests
     {
         Assert.Equal(
             "entry-id",
-            OutlookItemIdentity.Resolve("entry-id", "global-id", 638999999999999999));
+            OutlookItemIdentity.Resolve("entry-id", "global-id"));
     }
 
     [Fact]
-    public void UsesGlobalAppointmentIdAndOccurrenceStartWhenEntryIdIsMissing()
+    public void UsesGlobalAppointmentIdWhenEntryIdIsMissing()
     {
         Assert.Equal(
-            "global-id|638999999999999999",
-            OutlookItemIdentity.Resolve(null, "global-id", 638999999999999999));
+            "global-id",
+            OutlookItemIdentity.Resolve(null, "global-id"));
     }
 
     [Theory]
@@ -29,6 +29,6 @@ public sealed class OutlookItemIdentityTests
         string? entryId,
         string? globalAppointmentId)
     {
-        Assert.Null(OutlookItemIdentity.Resolve(entryId, globalAppointmentId, 638999999999999999));
+        Assert.Null(OutlookItemIdentity.Resolve(entryId, globalAppointmentId));
     }
 }

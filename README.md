@@ -19,10 +19,10 @@
 | Reminder-/Snooze-Berechnung | Implementiert und Unit-getestet |
 | Teams-/Zoom-/Webex-Linkvalidierung | Implementiert und Unit-getestet |
 | Lokale Einstellungen und Diagnoseprotokoll | Implementiert |
-| Mehrmonitor-Overlays und Dimmer | Erste Implementierung; Hardwaretest offen |
-| Tray- und Hintergrundmodus | Erste Implementierung; Laufzeittest offen |
+| Mehrmonitor-Overlays und Dimmer | Implementiert; physischer Mehrmonitor-Test offen |
+| Tray- und Hintergrundmodus inkl. Kontextmenü | Implementiert; Windows-Laufzeittest offen |
 | Windows-Autostart und Ein-Instanz-Sperre | Implementiert; Windows-Test offen |
-| Globaler Notausstieg Ctrl + Shift + T | Implementiert; Windows-Test offen |
+| Globaler Notausstieg Ctrl + Shift + T (nur während Alarm aktiv) | Implementiert; Windows-Test offen |
 | Vollständige Outlook-Serien-/Änderungsbehandlung | Offen |
 | Signierung und Veröffentlichung | Nicht begonnen |
 
@@ -33,6 +33,7 @@
 - `windows` und `wincom` für Windows-COM und Outlook Automation
 - Separater, langlebiger STA-Thread für alle Outlook-COM-Aufrufe
 - `serde_json` für lokale Einstellungen
+- Native Windows-Tray-Integration, Systemwarnton und globaler Alarm-Notausstieg
 - Klassisches Outlook für Windows; neues Outlook und Outlook im Browser werden nicht unterstützt
 
 Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. Der Zugriff erfolgt über die aktive `Outlook.Application`-COM-Instanz.
@@ -48,7 +49,7 @@ cargo clippy --all-targets -- -D warnings
 cargo build --release --target x86_64-pc-windows-msvc
 ```
 
-Der Windows-CI-Workflow prüft Formatierung, Tests, Clippy und den Windows-x64-Build. Ein erfolgreicher CI-Lauf belegt keinen erfolgreichen Live-Zugriff auf ein individuelles Outlook-Profil oder das Verhalten der Overlays auf realen Mehrmonitor-Systemen.
+Der Windows-CI-Workflow prüft Formatierung, Tests, Clippy und den Windows-x64-Build und stellt die unsignierte EXE als GitHub-Actions-Artefakt für 14 Tage bereit. Ein erfolgreicher CI-Lauf belegt keinen erfolgreichen Live-Zugriff auf ein individuelles Outlook-Profil oder das Verhalten der Overlays auf realen Mehrmonitor-Systemen. Der Build ist nicht signiert; es wird kein GitHub-Release erstellt.
 
 ## Migration
 

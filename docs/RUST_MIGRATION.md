@@ -38,7 +38,8 @@ COM interfaces are apartment-bound. The worker creates and uses Outlook COM obje
 
 - [x] Add multi-monitor dimmer and synchronized reminder viewport windows (physical display validation remains open).
 - [x] Register emergency exit Ctrl + Shift + T only while an alarm is active (Windows runtime validation remains open).
-- [ ] Implement focus retry and taskbar attention requests without low-level hooks.
+- [x] Add periodic focus requests to active overlay viewports without low-level hooks.
+- [ ] Add taskbar attention fallback when Windows denies foreground activation.
 - [ ] Add robust display and DPI change handling.
 - [x] Persist snooze and dismissed-item state across restarts.
 - [x] Add system tray icon, background mode and HKCU startup registration.
@@ -46,7 +47,7 @@ COM interfaces are apartment-bound. The worker creates and uses Outlook COM obje
 
 ### Phase 3 – Reliability and parity
 
-- [ ] Harden Outlook COM retry behavior and handling of busy/rejected calls (including an OLE message filter).
+- [ ] Harden Outlook COM retry behavior and handling of busy/rejected calls with an OLE message filter.
 - [ ] Verify recurring appointment exceptions, edits, cancellations, deletions and timezone/DST transitions.
 - [ ] Preserve scan bounds and avoid reading large appointment bodies except for selected candidates.
 - [ ] Add tests for overlapping appointments, wake-from-sleep and wall-clock changes.
@@ -55,7 +56,8 @@ COM interfaces are apartment-bound. The worker creates and uses Outlook COM obje
 ### Phase 4 – Replace the legacy implementation
 
 - [ ] Remove the C# project and WPF/WinForms code only after parity is demonstrated.
-- [ ] Update documentation, issue templates, build workflows and release packaging for Rust.
+- [x] Update the Rust migration documentation and add an unsigned Windows-x64 GitHub Actions build artifact (no GitHub Release).
+- [ ] Remove legacy release automation from the Rust branch only after the release strategy is finalized.
 - [ ] Build and inspect the single-file Windows x64 artifact.
 - [ ] Perform manual tests on the target Windows system with classic Outlook and multiple monitors.
 - [ ] Review signing and release configuration. No release is part of this migration step.
@@ -71,4 +73,4 @@ COM interfaces are apartment-bound. The worker creates and uses Outlook COM obje
 
 ## Current limitations
 
-This milestone is intentionally incomplete. The dashboard reads the next eligible default-calendar meeting through classic Outlook COM and displays it. The reminder engine and link validator have unit tests, but the UI does not yet execute the complete alarm workflow. Multi-monitor overlay, tray/background behavior, emergency hotkey and basic restart persistence now have first implementations. Physical multi-monitor behavior, Windows hotkey registration, tray event handling and live Outlook COM operation are not yet validated. Focus retry, taskbar attention, display/DPI change handling and robust COM busy/rejected-call handling are still missing. Do not treat this branch as a daily-use replacement or distribute its binaries.
+This milestone is intentionally incomplete. The dashboard reads the next eligible default-calendar meeting through classic Outlook COM and displays it. The reminder engine and link validator have unit tests, but the UI does not yet execute the complete alarm workflow. Multi-monitor overlay, tray/background behavior, emergency hotkey and basic restart persistence now have first implementations. Physical multi-monitor behavior, Windows hotkey registration, tray event handling and live Outlook COM operation are not yet validated. Periodic overlay focus requests and a repeating Windows system warning sound are implemented. The native tray context menu supports show, background-mode toggle and exit. Taskbar attention fallback, display/DPI change handling, and robust COM busy/rejected-call handling with an OLE message filter are still missing. Do not treat this branch as a daily-use replacement or distribute its binaries.

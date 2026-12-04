@@ -10,6 +10,9 @@ pub mod settings;
 pub mod outlook;
 
 #[cfg(windows)]
+pub mod outlook_com_filter;
+
+#[cfg(windows)]
 pub mod hotkey;
 
 #[cfg(windows)]

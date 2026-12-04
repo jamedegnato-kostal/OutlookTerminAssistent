@@ -121,6 +121,10 @@ fn worker_loop(commands: Receiver<CalendarCommand>, updates: Sender<CalendarUpda
 }
 
 fn read_next_meeting(dismissed: &HashSet<String>) -> Result<Vec<Meeting>> {
+    // Outlook can reject transient calls while the mailbox is synchronizing.
+    // Install the filter for the full scan and restore the previous STA filter
+    // when the scan completes or returns an error.
+    let _message_filter = crate::outlook_com_filter::OutlookOleMessageFilterGuard::install()?;
     let now = Local::now().naive_local();
     let from = now - ChronoDuration::minutes(3);
     let until = now + ChronoDuration::hours(24);

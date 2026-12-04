@@ -1,23 +1,15 @@
-# Outlook Termin Assistent v0.10.6
+# Outlook Meeting Assistant v0.10.6
 
-## Präsentationserkennung und Testalarm
-- Der mehrdeutige Windows-Status `QUNS_BUSY` wird nicht mehr allein als Beweis für eine aktive Präsentation gewertet.
-- Sichtbare Vollbildfenster anderer Prozesse werden anhand ihrer Abdeckung des jeweiligen Monitors erkannt. Fenster des Outlook Termin Assistenten selbst werden ausgeschlossen.
-- Windows-Präsentationseinstellungen lösen bei `WM_SETTINGCHANGE` eine direkte Neuauswertung aus.
-- Windows-Sitzungs-Sperren und -Entsperrungen sowie Konsolen-/Remote-Sitzungswechsel werden über WTS-Sitzungsbenachrichtigungen berücksichtigt.
-- Regressionstests für Busy-Status, externe Vollbildfenster und Monitorabdeckung wurden ergänzt.
-- Die manuelle Schutzfunktion bleibt für Teams-/Zoom-Bildschirmfreigaben wichtig, weil Windows den lokalen Freigabezustand nicht für alle Anwendungen eindeutig bereitstellt.
+## Presentation detection and test reminder
+- No longer treated the ambiguous QUNS_BUSY state alone as proof of presentation.
+- Detected visible full-screen windows from other processes by their monitor coverage; excluded the application's own windows so its reminder dimmer could not dismiss its own alarm.
+- Re-evaluated presentation and session settings immediately after WM_SETTINGCHANGE notifications.
+- Added handling for session lock/unlock and console or remote-session changes through WTSRegisterSessionNotification.
+- Added regression tests for ambiguous busy states, external full-screen windows and monitor coverage.
+- Kept the manual protection switch as the reliable option for Teams/Zoom screen sharing that Windows cannot reliably identify as a presentation.
 
-## Oberfläche
-- Hauptfenster mit deutlich stärkerer Hierarchie: Terminübersicht auf heller Fläche, Countdown als dunkelblaues Fokus-Panel und klar getrennte Einstellungen.
-- Das Mehrmonitor-Erinnerungsfenster wurde optisch auf dieselbe KOSTAL-Farbwelt abgestimmt.
-- Offizielle KOSTAL-Blau- und Grautöne bleiben unverändert.
-
-## Unverändert
-- Outlook-Kalenderzugriff, Terminüberwachung, Vorlaufzeit und Countdown.
-- Snooze, Erledigt-Aktion, Mehrmonitor-Alarm, Hintergrundmodus und Notausstieg über **Strg + Shift + T**.
-- Die Anwendung bleibt eine eigenständige Entwicklung von Jeff Amedegnato für den vorgesehenen Einsatz bei KOSTAL; sie ist keine offizielle KOSTAL-Softwareveröffentlichung.
-
-## Downloads
-- **Self-contained:** `OutlookTerminAssistent-0.10.6-win-x64-self-contained.exe` – benötigt keine separate .NET-Installation.
-- **Fast-Start:** `OutlookTerminAssistent-0.10.6-win-x64-fast-start-dotnet10.exe` – setzt die .NET 10 Desktop Runtime für Windows x64 voraus.
+## Interface
+- Improved the dashboard hierarchy with a light meeting area, dark-blue countdown panel and distinct settings sections.
+- Preserved the KOSTAL blue and gray palette and the local wordmark.
+- Refined the multi-monitor reminder with a clearer KOSTAL accent line, high-contrast countdown and calmer surface layout.
+- Corrected spacing and footer alignment in the next-meeting card.

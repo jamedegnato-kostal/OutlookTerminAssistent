@@ -35,6 +35,7 @@ Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. 
 - Materialisiert nur den frühesten nicht erledigten Termin und – sofern ein anderer Termin bereits überwacht wird – eine aktualisierte Kopie dieses Termins.
 - Der potenziell große Outlook-Terminkörper (`Body`) und der darin erkannte Beitrittslink werden nur für diese maximal zwei Termine gelesen.
 - Einzelne nicht mehr verfügbare oder nicht konvertierbare Kalendereinträge werden übersprungen und ohne Betreff, Ort, Body oder Meeting-Link lokal protokolliert.
+- Wenn eine normale `EntryID` fehlt, wird `GlobalAppointmentID` zusammen mit der Startzeit als Identität verwendet. Fehlen beide IDs, wird der Eintrag übersprungen; ein Terminbetreff wird niemals als persistierbare ID verwendet.
 - Das Erreichen des 200-Einträge-Limits wird protokolliert, weil spätere Termine in einem stark belegten Kalender sonst außerhalb des Scans liegen können.
 - COM-Referenzen werden explizit freigegeben.
 - Kalender-Polling erfolgt alle 15 Sekunden; parallele Scans werden verhindert.

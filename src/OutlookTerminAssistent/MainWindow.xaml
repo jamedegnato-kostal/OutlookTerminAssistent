@@ -281,7 +281,7 @@
                                     CornerRadius="6"
                                     Padding="9,5">
                                 <TextBlock Text="Standardkalender"
-                                           FontSize="10"
+                                           FontSize="11"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource BrandTextBrush}"/>
                             </Border>
@@ -380,7 +380,7 @@
                                        TextWrapping="NoWrap"
                                        Margin="-3,0,0,0"/>
                             <TextBlock x:Name="CountdownStateText"
-                                       Text="BIS ZUM MEETING"
+                                       Text="Bis zum Meeting"
                                        FontSize="11"
                                        FontWeight="Bold"
                                        Foreground="#FFFFFF"
@@ -392,8 +392,8 @@
                                 CornerRadius="8"
                                 Padding="12,10">
                             <StackPanel>
-                                <TextBlock Text="ERINNERUNG"
-                                           FontSize="10"
+                                <TextBlock Text="Erinnerung"
+                                           FontSize="11"
                                            FontWeight="Bold"
                                            Foreground="#FFFFFF"
                                            Opacity="0.82"/>

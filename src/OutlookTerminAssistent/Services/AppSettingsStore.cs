@@ -9,7 +9,6 @@ internal sealed class AppSettings
 {
     public bool RunInBackground { get; set; }
     public bool StartWithWindows { get; set; }
-    public bool PresentationProtectionEnabled { get; set; } = true;
     public int ReminderLeadTimeSeconds { get; set; } = 60;
     public List<string> DismissedMeetingIds { get; set; } = [];
     public string? SnoozedMeetingEntryId { get; set; }

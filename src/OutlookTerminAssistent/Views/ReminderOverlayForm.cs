@@ -9,7 +9,7 @@ using OutlookTerminAssistent.Services;
 namespace OutlookTerminAssistent.Views;
 
 /// <summary>
-/// High-contrast reminder content inside a soft, rounded glass-tinted frame.
+/// High-contrast reminder content inside a calm, rounded neutral frame.
 /// The desktop dimmer remains a separate translucent window on each monitor.
 /// </summary>
 internal sealed class ReminderOverlayForm : Form
@@ -17,16 +17,16 @@ internal sealed class ReminderOverlayForm : Form
     // Fonts are shared for the lifetime of the process. WinForms controls do not
     // own/dispose caller-assigned Font instances, so caching prevents per-monitor
     // alarm windows from repeatedly allocating native GDI font handles.
-    private static readonly Font EyebrowFont = new("Segoe UI", 9.5f, FontStyle.Bold);
-    private static readonly Font HeadingFont = new("Segoe UI", 20f, FontStyle.Bold);
-    private static readonly Font SubjectFont = new("Segoe UI", 25f, FontStyle.Bold);
-    private static readonly Font DetailsFont = new("Segoe UI", 11f, FontStyle.Regular);
-    private static readonly Font CountdownTitleFont = new("Segoe UI", 9f, FontStyle.Bold);
-    private static readonly Font CountdownFont = new("Segoe UI", 35f, FontStyle.Bold);
-    private static readonly Font BodyFont = new("Segoe UI", 10f, FontStyle.Regular);
-    private static readonly Font FooterFont = new("Segoe UI", 8.5f, FontStyle.Regular);
-    private static readonly Font EmergencyFont = new("Segoe UI", 8f, FontStyle.Regular);
-    private static readonly Font ButtonFont = new("Segoe UI", 8.7f, FontStyle.Bold);
+    private static readonly Font EyebrowFont = new("Segoe UI", 10f, FontStyle.Bold);
+    private static readonly Font HeadingFont = new("Segoe UI", 22f, FontStyle.Bold);
+    private static readonly Font SubjectFont = new("Segoe UI", 26f, FontStyle.Bold);
+    private static readonly Font DetailsFont = new("Segoe UI", 12f, FontStyle.Regular);
+    private static readonly Font CountdownTitleFont = new("Segoe UI", 10f, FontStyle.Bold);
+    private static readonly Font CountdownFont = new("Segoe UI", 38f, FontStyle.Bold);
+    private static readonly Font BodyFont = new("Segoe UI", 11f, FontStyle.Regular);
+    private static readonly Font FooterFont = new("Segoe UI", 9.5f, FontStyle.Regular);
+    private static readonly Font EmergencyFont = new("Segoe UI", 9f, FontStyle.Regular);
+    private static readonly Font ButtonFont = new("Segoe UI", 10f, FontStyle.Bold);
 
     private readonly Meeting _meeting;
     private readonly Action _join;
@@ -107,7 +107,7 @@ internal sealed class ReminderOverlayForm : Form
         var logoPicture = new PictureBox
         {
             Image = _kostalLogo,
-            BackColor = Color.Transparent,
+            BackColor = BrandPalette.Surface,
             BorderStyle = BorderStyle.None,
             SizeMode = PictureBoxSizeMode.Zoom,
             Location = new Point(_contentPanel.Width - 34 - 140, 16),

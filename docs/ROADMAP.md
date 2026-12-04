@@ -1,6 +1,6 @@
 # Roadmap – Outlook Termin Assistent
 
-## Bis Version 0.10.2 umgesetzt
+## Bis einschließlich Version 0.10.7 umgesetzt
 
 - [x] Eigenständiges Repository und klare technische Abgrenzung zum Inspirationsprojekt
 - [x] C#/.NET 10 Windows-Anwendung mit WPF-Dashboard und WinForms-Overlays
@@ -8,10 +8,6 @@
 - [x] Langlebiger STA-Dispatcher für Outlook-COM-Aufrufe und OLE Message Filter
 - [x] Kalenderabfrage im 24-Stunden-Fenster mit begrenzter Traversierung
 - [x] Mehrmonitor-Dimmer und Erinnerungsfenster auf allen erkannten Monitoren
-- [x] Automatischer Präsentationsschutz über SHQueryUserNotificationState für Windows-Präsentationsmodus, Vollbild und gesperrte Sitzungen
-- [x] Manuelle Präsentationsschutz-Aktivierung über Dashboard und Infobereich
-- [x] Fällige Erinnerungen werden während des Schutzes ohne Overlay/Alarm zurückgehalten und danach nachgeholt
-- [x] Unit-Tests für die Windows-Status-Policy des Präsentationsschutzes
 - [x] Aktive Overlays werden nach Änderungen der Windows-Monitoranordnung neu aufgebaut
 - [x] Countdown, wiederholter Alarmton, Fokus-Wiederholungsversuche und Notausstieg
 - [x] Meeting-Link-Erkennung für Teams, Zoom und Webex; Beitritt nur nach bewusstem Klick
@@ -71,10 +67,11 @@ Diese Punkte benötigen praktische Tests auf Windows mit klassischem Outlook; ei
 - [ ] Signierter Installer und optionale verwaltete Verteilung
 - [ ] Updatekonzept mit nachvollziehbarem Rollback
 - [ ] Konfigurationsschema versionieren und Migrationen bereitstellen
+- [ ] Optionalen Teams-Präsentationsschutz ausschließlich über Microsoft Graph prüfen (`availability=DoNotDisturb` und `activity=Presenting`); benötigt ein Geschäfts-/Schulkonto und delegiertes `Presence.Read`, ohne Windows- oder Vollbild-Fallbacks
 
 ## Nächster Release-Schritt
 
-Version 0.10.2 wird nach erfolgreichem Build auf `main` automatisch veröffentlicht. Die Build-Pipeline veröffentlicht die beiden Windows-x64-Einzel-EXE-Varianten als GitHub Release. Vor einer breiteren Nutzung sind die noch offenen Praxistests mit klassischem Outlook, mehreren Monitoren, Docking und unterschiedlichen DPI-Einstellungen erforderlich.
+Version 0.10.8 wird nach erfolgreichem Build auf `main` automatisch veröffentlicht. Die Build-Pipeline veröffentlicht die beiden Windows-x64-Einzel-EXE-Varianten als GitHub Release. Vor einer breiteren Nutzung sind die noch offenen Praxistests mit klassischem Outlook, mehreren Monitoren, Docking und unterschiedlichen DPI-Einstellungen erforderlich.
 
 ## Abnahmekriterium für das Kernziel
 

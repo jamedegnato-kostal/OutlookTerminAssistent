@@ -43,13 +43,6 @@ public partial class MainWindow : Window
     private DateTime _nextAlarmAt;
     private DateTime _nextFocusAttemptAt;
     private bool _alarmActive;
-    private bool _presentationProtectionActive;
-    private bool _windowsSessionLocked;
-    private bool _windowsPresentationSettingsActive;
-    private bool _sessionNotificationsRegistered;
-    private bool _manualPresentationProtectionActive;
-    private Meeting? _presentationDeferredMeeting;
-    private bool _presentationDetectionUnavailableLogged;
     private bool _calendarPollInProgress;
     private bool _calendarErrorActive;
     private IntPtr _windowHandle;
@@ -60,8 +53,6 @@ public partial class MainWindow : Window
     private System.Windows.Forms.NotifyIcon? _trayIcon;
     private System.Drawing.Icon? _trayIconImage;
     private System.Windows.Forms.ToolStripMenuItem? _backgroundMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem? _automaticPresentationProtectionMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem? _manualPresentationProtectionMenuItem;
     private System.Windows.Forms.ToolStripMenuItem? _startupMenuItem;
 
     internal MainWindow(AppSettings settings)
@@ -131,27 +122,6 @@ public partial class MainWindow : Window
         _backgroundMenuItem.CheckedChanged += (_, _) => SetBackgroundMode(_backgroundMenuItem.Checked);
         menu.Items.Add(_backgroundMenuItem);
 
-        _automaticPresentationProtectionMenuItem = new System.Windows.Forms.ToolStripMenuItem(
-            "Automatischen Präsentationsschutz verwenden")
-        {
-            CheckOnClick = true,
-            Checked = _settings.PresentationProtectionEnabled,
-            ToolTipText = "Windows-Vollbild- und Präsentationszustände automatisch erkennen."
-        };
-        _automaticPresentationProtectionMenuItem.CheckedChanged +=
-            (_, _) => SetAutomaticPresentationProtection(_automaticPresentationProtectionMenuItem.Checked);
-        menu.Items.Add(_automaticPresentationProtectionMenuItem);
-
-        _manualPresentationProtectionMenuItem = new System.Windows.Forms.ToolStripMenuItem(
-            "Ich präsentiere gerade – Erinnerungen zurückstellen")
-        {
-            CheckOnClick = true,
-            Checked = _manualPresentationProtectionActive,
-            ToolTipText = "Manuell aktivieren, z. B. während einer Teams-Besprechung oder Bildschirmfreigabe."
-        };
-        _manualPresentationProtectionMenuItem.CheckedChanged +=
-            (_, _) => SetManualPresentationProtection(_manualPresentationProtectionMenuItem.Checked);
-        menu.Items.Add(_manualPresentationProtectionMenuItem);
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
         _startupMenuItem = new System.Windows.Forms.ToolStripMenuItem("Mit Windows starten")
@@ -247,38 +217,6 @@ public partial class MainWindow : Window
     private void BackgroundMode_Click(object sender, RoutedEventArgs e) =>
         SetBackgroundMode(!_runInBackground);
 
-    private void ManualPresentationProtection_Click(object sender, RoutedEventArgs e) =>
-        SetManualPresentationProtection(!_manualPresentationProtectionActive);
-
-    private void SetAutomaticPresentationProtection(bool enabled)
-    {
-        if (_settings.PresentationProtectionEnabled == enabled)
-        {
-            return;
-        }
-
-        _settings.PresentationProtectionEnabled = enabled;
-        SaveSettingsSafely("AutomaticPresentationProtection");
-        UpdatePresentationProtectionState(DateTime.Now);
-    }
-
-    private void SetManualPresentationProtection(bool enabled)
-    {
-        if (_manualPresentationProtectionActive == enabled)
-        {
-            return;
-        }
-
-        _manualPresentationProtectionActive = enabled;
-        if (_manualPresentationProtectionMenuItem is not null &&
-            _manualPresentationProtectionMenuItem.Checked != enabled)
-        {
-            _manualPresentationProtectionMenuItem.Checked = enabled;
-        }
-
-        UpdatePresentationProtectionState(DateTime.Now);
-    }
-
     private void ReminderLeadTimeComboBox_SelectionChanged(
         object sender,
         System.Windows.Controls.SelectionChangedEventArgs e)
@@ -359,7 +297,7 @@ public partial class MainWindow : Window
 
     private void NotifyBackgroundError(string message)
     {
-        if (!_presentationProtectionActive && _runInBackground && _trayIcon?.Visible == true)
+        if (_runInBackground && _trayIcon?.Visible == true)
         {
             _trayIcon.ShowBalloonTip(
                 5000,
@@ -374,29 +312,9 @@ public partial class MainWindow : Window
         _windowHandle = new WindowInteropHelper(this).Handle;
         _source = HwndSource.FromHwnd(_windowHandle);
         _source?.AddHook(WindowMessageHook);
-        _sessionNotificationsRegistered = NativeMethods.WTSRegisterSessionNotification(
-            _windowHandle,
-            NativeMethods.WtsNotifyForThisSession);
-        if (!_sessionNotificationsRegistered)
-        {
-            DiagnosticsLog.Write(
-                "SessionNotificationRegistrationFailed",
-                detail: $"Win32Error={System.Runtime.InteropServices.Marshal.GetLastWin32Error()}");
-        }
 
         FooterStatusText.Text =
             "Notausstieg: Strg + Shift + T (nur während eines Alarms aktiv)";
-        RefreshWindowsPresentationSettingsState();
-        UpdatePresentationProtectionState(DateTime.Now);
-    }
-
-    private void RefreshWindowsPresentationSettingsState()
-    {
-        var status = PresentationProtectionService.Query();
-        _windowsPresentationSettingsActive =
-            PresentationProtectionService.IsPresentationSettingsChangeActive(
-                status.State,
-                status.HasExternalFullscreenWindow);
     }
 
     private void SetEmergencyHotKeyEnabled(bool enabled)
@@ -447,41 +365,6 @@ public partial class MainWindow : Window
         {
             EmergencyExit();
             handled = true;
-            return IntPtr.Zero;
-        }
-
-        if (message == NativeMethods.WmSettingChange)
-        {
-            // Windows sends this when Presentation Settings are toggled and
-            // when the user session is locked or unlocked. QUNS_BUSY is only
-            // interpreted as Presentation Settings here when no foreign
-            // fullscreen window already explains the busy state.
-            RefreshWindowsPresentationSettingsState();
-            UpdatePresentationProtectionState(DateTime.Now);
-            return IntPtr.Zero;
-        }
-
-        if (message == NativeMethods.WmWtsSessionChange)
-        {
-            switch (wParam.ToInt32())
-            {
-                case NativeMethods.WtsSessionLock:
-                case NativeMethods.WtsSessionLogoff:
-                case NativeMethods.WtsConsoleDisconnect:
-                case NativeMethods.WtsRemoteDisconnect:
-                    _windowsSessionLocked = true;
-                    break;
-
-                case NativeMethods.WtsSessionUnlock:
-                case NativeMethods.WtsSessionLogon:
-                case NativeMethods.WtsConsoleConnect:
-                case NativeMethods.WtsRemoteConnect:
-                    _windowsSessionLocked = false;
-                    break;
-            }
-
-            UpdatePresentationProtectionState(DateTime.Now);
-            handled = true;
         }
 
         return IntPtr.Zero;
@@ -490,29 +373,6 @@ public partial class MainWindow : Window
     private void Timer_Tick(object? sender, EventArgs e)
     {
         var now = DateTime.Now;
-        var presentationProtected = UpdatePresentationProtectionState(now);
-
-        if (presentationProtected)
-        {
-            // Preserve a due meeting independently from the rolling Outlook query window.
-            if (_currentMeeting is not null && now >= _reminderAt)
-            {
-                _presentationDeferredMeeting ??= _currentMeeting;
-            }
-
-            // Keep the calendar current while deferring all visible reminder activity.
-            if (now >= _nextCalendarPoll)
-            {
-                _ = PollCalendarAsync();
-            }
-
-            if (!_calendarErrorActive && IsVisible && _currentMeeting is not null)
-            {
-                UpdateCountdownDisplay(_currentMeeting.StartTime - now);
-            }
-
-            return;
-        }
 
         if (_alarmActive && _currentMeeting is not null)
         {
@@ -537,15 +397,6 @@ public partial class MainWindow : Window
         if (now >= _nextCalendarPoll)
         {
             _ = PollCalendarAsync();
-        }
-
-        if (_presentationDeferredMeeting is not null)
-        {
-            var deferredMeeting = _presentationDeferredMeeting;
-            _currentMeeting = deferredMeeting;
-            _reminderAt = DateTime.MinValue;
-            StartAlarm(deferredMeeting);
-            return;
         }
 
         if (_currentMeeting is not null && now >= _reminderAt)
@@ -678,116 +529,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private bool UpdatePresentationProtectionState(DateTime now)
-    {
-        var windowsStatus = PresentationProtectionService.Query();
-        var windowsProtectionActive =
-            _settings.PresentationProtectionEnabled &&
-            (_windowsSessionLocked ||
-             _windowsPresentationSettingsActive ||
-             windowsStatus.IsProtected);
-        var protectionActive = _manualPresentationProtectionActive || windowsProtectionActive;
-
-        if (!windowsStatus.IsAvailable)
-        {
-            if (!_presentationDetectionUnavailableLogged)
-            {
-                DiagnosticsLog.Write(
-                    "PresentationProtectionDetectionUnavailable",
-                    detail: $"HRESULT=0x{windowsStatus.HResult.GetValueOrDefault():X8}");
-                _presentationDetectionUnavailableLogged = true;
-            }
-        }
-        else
-        {
-            _presentationDetectionUnavailableLogged = false;
-        }
-
-        var reason = _manualPresentationProtectionActive
-            ? "manuell aktiviert"
-            : windowsProtectionActive
-                ? windowsStatus.Description
-                : _settings.PresentationProtectionEnabled && !windowsStatus.IsAvailable
-                    ? "Windows-Erkennung nicht verfügbar – manueller Schutz verfügbar"
-                    : _settings.PresentationProtectionEnabled
-                        ? "automatische Erkennung aktiv"
-                        : "automatische Erkennung deaktiviert";
-
-        if (_presentationProtectionActive != protectionActive)
-        {
-            DiagnosticsLog.Write(
-                protectionActive ? "PresentationProtectionActivated" : "PresentationProtectionReleased",
-                detail: reason);
-        }
-
-        _presentationProtectionActive = protectionActive;
-
-        var statusText = protectionActive
-            ? $"Präsentationsschutz aktiv · {reason}"
-            : _settings.PresentationProtectionEnabled
-                ? "Präsentationsschutz bereit · automatische Erkennung aktiv"
-                : "Präsentationsschutz aus · manuell aktivierbar";
-        if (!string.Equals(PresentationProtectionStatusText.Text, statusText, StringComparison.Ordinal))
-        {
-            PresentationProtectionStatusText.Text = statusText;
-        }
-
-        ManualPresentationProtectionButton.Content = _manualPresentationProtectionActive
-            ? "Präsentationsschutz beenden"
-            : "Präsentation schützen";
-
-        if (_trayIcon is not null)
-        {
-            _trayIcon.Text = protectionActive
-                ? "Outlook Termin Assistent – Präsentationsschutz aktiv"
-                : "Outlook Termin Assistent";
-        }
-
-        if (protectionActive && _alarmActive)
-        {
-            SuspendAlarmForPresentation(now);
-        }
-
-        return protectionActive;
-    }
-
-    private void SuspendAlarmForPresentation(DateTime now)
-    {
-        if (_currentMeeting is not null)
-        {
-            _presentationDeferredMeeting = _currentMeeting;
-        }
-
-        SetEmergencyHotKeyEnabled(false);
-        _alarmActive = false;
-        _nextAlarmAt = DateTime.MinValue;
-        _nextFocusAttemptAt = DateTime.MinValue;
-        _overlays.CloseAll();
-
-        FooterStatusText.Text =
-            "Erinnerung zurückgestellt. Sie wird nach Ende des Präsentationsschutzes erneut angezeigt.";
-        if (_currentMeeting is not null)
-        {
-            UpdateDashboard(now);
-        }
-
-        if (_runInBackground)
-        {
-            HideToTray();
-        }
-    }
-
     private void StartAlarm(Meeting meeting)
     {
-        if (UpdatePresentationProtectionState(DateTime.Now))
-        {
-            _presentationDeferredMeeting = meeting;
-            FooterStatusText.Text =
-                "Erinnerung zurückgestellt. Präsentationsschutz ist aktiv; der Termin bleibt vorgemerkt.";
-            return;
-        }
-
-        _presentationDeferredMeeting = null;
         ShowDashboard();
         _alarmActive = true;
         _nextAlarmAt = DateTime.MinValue;
@@ -819,7 +562,6 @@ public partial class MainWindow : Window
 
         SetEmergencyHotKeyEnabled(false);
         _alarmActive = false;
-        _presentationDeferredMeeting = null;
         _settings.SnoozedMeetingEntryId = _currentMeeting.EntryId;
         _settings.SnoozedUntilLocal = DateTime.Now.Add(delay);
         _reminderAt = _settings.SnoozedUntilLocal.Value;
@@ -845,7 +587,6 @@ public partial class MainWindow : Window
         }
 
         _alarmActive = false;
-        _presentationDeferredMeeting = null;
         _overlays.CloseAll();
         _currentMeeting = null;
         _nextCalendarPoll = DateTime.MinValue;
@@ -925,7 +666,6 @@ public partial class MainWindow : Window
         }
 
         _alarmActive = false;
-        _presentationDeferredMeeting = null;
         _overlays.CloseAll();
         _currentMeeting = null;
         _nextCalendarPoll = DateTime.MinValue;
@@ -1073,12 +813,6 @@ public partial class MainWindow : Window
 
         SetEmergencyHotKeyEnabled(false);
         _source?.RemoveHook(WindowMessageHook);
-        if (_sessionNotificationsRegistered && _windowHandle != IntPtr.Zero)
-        {
-            NativeMethods.WTSUnRegisterSessionNotification(_windowHandle);
-            _sessionNotificationsRegistered = false;
-        }
-
         if (_trayIcon is not null)
         {
             _trayIcon.Visible = false;

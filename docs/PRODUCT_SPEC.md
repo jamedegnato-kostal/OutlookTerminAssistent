@@ -40,14 +40,6 @@ Der Terminassistent soll dieses Risiko reduzieren, indem er vorab erinnert und k
 - Verhalten beim Verlust des Fokus und beim Minimieren explizit definieren.
 - Kein Versuch, den Windows Secure Desktop oder UAC nachzubilden oder zu umgehen.
 
-### Präsentationsschutz
-- Automatische Erkennung von Windows-Präsentationsmodus, Vollbildanwendungen, exklusivem Direct3D-Vollbild sowie gesperrten oder nicht aktiven Windows-Sitzungen über SHQueryUserNotificationState.
-- Während eines erkannten Schutzstatus keine Erinnerungs-Overlays, Fokusübernahme, Alarmtöne oder Hintergrund-Balloon-Benachrichtigungen anzeigen.
-- Fällige Erinnerungen bleiben vorgemerkt und werden nach Ende des Schutzstatus nachgeholt; eine bereits laufende Erinnerung wird ohne Erledigt-/Snooze-Markierung geschlossen und später erneut angezeigt.
-- Automatische Erkennung ist standardmäßig aktiviert und kann im Infobereich-Menü deaktiviert werden.
-- Manuelle Aktivierung über Dashboard und Infobereich für Teams-/Zoom-Besprechungen und Bildschirmfreigaben, die Windows nicht zuverlässig als Präsentation meldet.
-- Das manuelle Aktivieren gilt nur bis zum Beenden der Anwendung; es darf nicht versehentlich nach einem Neustart dauerhaft aktiv bleiben.
-
 ### Aktionen
 - Teilnehmen-Schaltfläche nur anzeigen, wenn ein unterstützter Meeting-Link erkannt wurde.
 - Meeting-Link nur nach bewusstem Klick öffnen.
@@ -88,6 +80,7 @@ Alle Werte müssen in den Einstellungen änderbar sein:
 - Kein Umgehen von Windows-Sicherheitsmechanismen oder Fokusregeln.
 - Keine globale Sperre von Betriebssystem-Shortcuts, Secure Desktop, Strg+Alt+Entf, Task-Manager oder Anmelde-/Sicherheitsbildschirmen.
 - Kein Versuch, andere Prozesse zu suspendieren, Eingabegeräte systemweit zu deaktivieren oder Hooks zur Unterdrückung von Notfall-Tastenkombinationen einzusetzen.
+- Kein Präsentationsschutz in der aktuellen Version: Windows-Präsentationszustände, Vollbildanwendungen und Teams-Präsenz werden nicht ausgewertet; Erinnerungen laufen normal weiter.
 - Kein automatischer Beitritt zu Meetings.
 - Kein Ersatz für Outlook-Kalender, E-Mail oder Teams.
 - Keine heimliche Aufzeichnung von Bildschirm, Tastatureingaben oder Audio.

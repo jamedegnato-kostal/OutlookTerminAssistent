@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" role="img" aria-labelledby="title desc">
   <title id="title">Outlook Termin Assistent – Dashboard Designvorschau</title>
-  <desc id="desc">Statische Designvorschau des Windows-Dashboards mit Outlook-Verbindung, nächster Besprechung, dunkelblauem Countdown und Präsentationsschutz.</desc>
+  <desc id="desc">Statische Designvorschau des Windows-Dashboards mit Outlook-Verbindung, nächster Besprechung, dunkelblauem Countdown und KOSTAL-Wortmarke auf weißer Fläche.</desc>
   <defs>
     <filter id="windowShadow" x="-10%" y="-10%" width="120%" height="130%">
       <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#1f2a34" flood-opacity=".16"/>
@@ -31,8 +31,9 @@
 
   <rect x="19" y="69" width="1162" height="772" fill="#ebeded"/>
 
-  <!-- Brand header -->
-  <g transform="translate(50 91)">
+  <!-- White brand header; the official KOSTAL wordmark is placed only on white. -->
+  <rect x="50" y="91" width="1100" height="58" rx="10" fill="#ffffff" stroke="#c8cdcd"/>
+  <g transform="translate(50 96)">
     <rect width="48" height="48" rx="12" fill="#d2e3eb"/>
     <rect x="12" y="9" width="24" height="27" rx="4" fill="#4b73a5"/>
     <rect x="15" y="15" width="18" height="17" rx="2" fill="#ffffff"/>
@@ -40,13 +41,9 @@
     <path d="M24 28l4-5" stroke="#4b73a5" stroke-width="1.8" stroke-linecap="round"/>
     <circle cx="27" cy="27" r="6.5" fill="none" stroke="#4b73a5" stroke-width="1.7"/>
   </g>
-  <text x="114" y="111" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="650" fill="#1f2a34">Outlook Termin Assistent</text>
-  <text x="114" y="134" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#505c66">Wichtige Besprechungen. Im Blick. Zur richtigen Zeit.</text>
-  <g transform="translate(1028 101)">
-    <text x="0" y="18" font-family="Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="1.4" fill="#222222">KOSTAL</text>
-    <path d="M0 26h98" stroke="#4b73a5" stroke-width="2.5"/>
-  </g>
-
+  <text x="114" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="650" fill="#1f2a34">Outlook Termin Assistent</text>
+  <text x="114" y="137" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#505c66">Dein Überblick über anstehende Besprechungen</text>
+  <image href="data:image/png;base64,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" x="1018" y="103" width="116" height="34" preserveAspectRatio="xMidYMid meet"/>
   <!-- Outlook connection -->
   <rect x="50" y="157" width="1100" height="64" rx="10" fill="#ffffff" stroke="#c8cdcd"/>
   <circle cx="76" cy="189" r="5" fill="#3c9b73"/>
@@ -81,23 +78,13 @@
   <text x="726" y="519" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="650" fill="#ffffff">Erinnerung 5 Minuten vorher</text>
 
   <!-- Reminder settings -->
-  <rect x="50" y="582" width="615" height="152" rx="14" fill="#ffffff" stroke="#c8cdcd"/>
+  <rect x="50" y="582" width="1100" height="152" rx="14" fill="#ffffff" stroke="#c8cdcd"/>
   <text x="76" y="615" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#505c66">ERINNERUNG EINSTELLEN</text>
   <text x="76" y="662" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="650" fill="#1f2a34">Vorlaufzeit</text>
   <text x="76" y="685" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">Wie früh soll der Alarm erscheinen?</text>
-  <rect x="438" y="644" width="202" height="44" rx="7" fill="#ffffff" stroke="#c8cdcd"/>
-  <text x="455" y="671" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2a34">5 Minuten vorher</text>
-  <path d="M615 662l5 5 5-5" fill="none" stroke="#505c66" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Presentation protection -->
-  <rect x="682" y="582" width="468" height="152" rx="14" fill="#ffffff" stroke="#c8cdcd"/>
-  <text x="708" y="615" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#505c66">PRÄSENTATIONSSCHUTZ</text>
-  <rect x="1067" y="596" width="56" height="22" rx="6" fill="#d2e3eb"/>
-  <text x="1095" y="611" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#1f2a34">FOKUS</text>
-  <text x="708" y="658" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">Automatische Erkennung aktiv.</text>
-  <text x="708" y="679" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">Bei Bedarf manuell schaltbar.</text>
-  <rect x="918" y="647" width="205" height="43" rx="8" fill="#ffffff" stroke="#c8cdcd"/>
-  <text x="1020" y="673" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1f2a34">Präsentation schützen</text>
+  <rect x="888" y="644" width="236" height="44" rx="7" fill="#ffffff" stroke="#c8cdcd"/>
+  <text x="905" y="671" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2a34">5 Minuten vorher</text>
+  <path d="M1099 662l5 5 5-5" fill="none" stroke="#505c66" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- Footer actions -->
   <text x="50" y="788" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#505c66">Bereit · Beispielansicht</text>

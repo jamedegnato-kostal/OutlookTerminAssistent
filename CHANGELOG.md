@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.8 – 2026-12-04
+
+### Präsentationsschutz entfernt
+- Dashboard und Erinnerungsdialog für bessere Lesbarkeit überarbeitet: größere Abschnittslabels, klarere Hierarchie und einheitlichere Abstände.
+- KOSTAL-Wortmarke in Dashboard, Mehrmonitor-Dialog und Vorschauen ausschließlich auf weißer Fläche platziert; die Originaldatei bleibt unverändert.
+- Automatische Windows-/Vollbild-/Sitzungserkennung und manuelle Schutzschalter vollständig aus der Anwendung entfernt.
+- Fällige Erinnerungen werden nicht mehr aufgrund von Präsentations- oder Vollbildzuständen zurückgehalten.
+- Windows-Sitzungsbenachrichtigungen und die dazugehörigen Interop-Aufrufe entfernt.
+- Die Dashboard-Vorschau, README, Produktspezifikation und technische Dokumentation auf den aktuellen Funktionsumfang abgestimmt.
+- Ein möglicher Teams-Schutz über Microsoft Graph ist nur als spätere, optionale Funktion vorgemerkt.
+
+### Unverändert
+- Outlook-Kalenderzugriff, Vorlaufzeit, Snooze, Mehrmonitor-Alarm, Testalarm und Notausstieg.
+
 ## 0.10.7 – 2026-12-04
 
 ### Repository-Vorschau

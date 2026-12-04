@@ -3,30 +3,30 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Outlook Termin Assistent"
         Icon="Assets/OutlookTerminAssistent.ico"
-        Width="1120" Height="760" MinWidth="920" MinHeight="660"
+        Width="1180" Height="800" MinWidth="980" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BrandGrayLightBrush}"
         FontFamily="Segoe UI"
         Foreground="{StaticResource BrandTextBrush}">
     <Window.Resources>
         <DropShadowEffect x:Key="SubtleCardShadow"
-                          BlurRadius="16"
-                          ShadowDepth="2"
+                          BlurRadius="12"
+                          ShadowDepth="1"
                           Direction="270"
-                          Opacity="0.07"
+                          Opacity="0.04"
                           Color="#1F2A34"/>
 
         <Style x:Key="CardSurface" TargetType="{x:Type Border}">
             <Setter Property="Background" Value="{StaticResource BrandSurfaceBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BrandGrayMediumBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="24"/>
         </Style>
 
         <Style x:Key="SectionLabel" TargetType="{x:Type TextBlock}">
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource BrandMutedTextBrush}"/>
         </Style>
 
@@ -34,7 +34,7 @@
             <Setter Property="Padding" Value="20,11"/>
             <Setter Property="MinHeight" Value="44"/>
             <Setter Property="MinWidth" Value="124"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="Background" Value="{StaticResource BrandBlueDarkBrush}"/>
@@ -77,7 +77,7 @@
         <Style x:Key="SecondaryButton" TargetType="{x:Type Button}">
             <Setter Property="Padding" Value="16,10"/>
             <Setter Property="MinHeight" Value="44"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource BrandTextBrush}"/>
             <Setter Property="Background" Value="{StaticResource BrandSurfaceBrush}"/>
@@ -123,7 +123,7 @@
             <Setter Property="MinWidth" Value="190"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="{StaticResource BrandTextBrush}"/>
             <Setter Property="Background" Value="{StaticResource BrandSurfaceBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BrandGrayMediumBrush}"/>
@@ -132,7 +132,7 @@
         </Style>
     </Window.Resources>
 
-    <Grid Margin="28">
+    <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -140,50 +140,59 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Brand header -->
-        <Grid Grid.Row="0" Margin="0,0,0,18">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="54"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+        <!-- Brand header: the official KOSTAL wordmark remains on a pure-white surface. -->
+        <Border Grid.Row="0"
+                Background="{StaticResource BrandSurfaceBrush}"
+                BorderBrush="{StaticResource BrandGrayMediumBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="16,12"
+                Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="56"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="160"/>
+                </Grid.ColumnDefinitions>
 
-            <Border Width="46" Height="46"
-                    Background="{StaticResource BrandBlueLightBrush}"
-                    CornerRadius="12"
-                    VerticalAlignment="Center">
-                <Image Width="36" Height="36"
-                       Source="Assets/OutlookTerminAssistent.ico"
-                       Stretch="Uniform"
-                       AutomationProperties.Name="Programmsymbol Outlook Termin Assistent"/>
-            </Border>
-
-            <StackPanel Grid.Column="1"
-                        Margin="14,0,18,0"
+                <Border Width="48"
+                        Height="48"
+                        Background="{StaticResource BrandBlueLightBrush}"
+                        CornerRadius="12"
                         VerticalAlignment="Center">
-                <TextBlock Text="Outlook Termin Assistent"
-                           FontSize="21"
-                           FontWeight="SemiBold"
-                           Foreground="{StaticResource BrandTextBrush}"/>
-                <TextBlock Text="Wichtige Besprechungen. Im Blick. Zur richtigen Zeit."
-                           FontSize="12"
-                           Foreground="{StaticResource BrandMutedTextBrush}"
-                           Margin="0,4,0,0"/>
-            </StackPanel>
+                    <Image Width="38"
+                           Height="38"
+                           Source="Assets/OutlookTerminAssistent.ico"
+                           Stretch="Uniform"
+                           AutomationProperties.Name="Programmsymbol Outlook Termin Assistent"/>
+                </Border>
 
-            <Border Grid.Column="2"
-                    Background="{StaticResource BrandSurfaceBrush}"
-                    BorderBrush="{StaticResource BrandGrayMediumBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="14,9"
-                    VerticalAlignment="Center">
-                <Image Width="108" Height="25"
-                       Source="Assets/kostal-logo.png"
-                       Stretch="Uniform"
-                       AutomationProperties.Name="KOSTAL-Wortmarke"/>
-            </Border>
-        </Grid>
+                <StackPanel Grid.Column="1"
+                            Margin="14,0,18,0"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="Outlook Termin Assistent"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource BrandTextBrush}"/>
+                    <TextBlock Text="Dein Überblick über anstehende Besprechungen"
+                               FontSize="13"
+                               Foreground="{StaticResource BrandMutedTextBrush}"
+                               Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <Border Grid.Column="2"
+                        Background="#FFFFFF"
+                        Padding="8,5"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                    <Image Width="132"
+                           Height="36"
+                           Source="Assets/kostal-logo.png"
+                           Stretch="Uniform"
+                           AutomationProperties.Name="KOSTAL-Wortmarke auf weißem Hintergrund"/>
+                </Border>
+            </Grid>
+        </Border>
 
         <!-- Outlook connection strip -->
         <Border Grid.Row="1"
@@ -210,7 +219,7 @@
                 <StackPanel Grid.Column="1"
                             Margin="12,0,16,0"
                             VerticalAlignment="Center">
-                    <TextBlock Text="OUTLOOK-VERBINDUNG"
+                    <TextBlock Text="Outlook-Verbindung"
                                Style="{StaticResource SectionLabel}"/>
                     <TextBlock x:Name="OutlookStatusText"
                                Text="Verbindung wird geprüft …"
@@ -242,13 +251,13 @@
             <Border Grid.Row="0"
                     Grid.Column="0"
                     Style="{StaticResource CardSurface}"
-                    Margin="0,0,9,9"
+                    Margin="0,0,8,8"
                     Effect="{StaticResource SubtleCardShadow}">
                 <Grid>
                     <Border Width="5"
                             HorizontalAlignment="Left"
                             Background="{StaticResource BrandBlueMediumBrush}"
-                            CornerRadius="14,0,0,14"/>
+                            CornerRadius="12,0,0,12"/>
 
                     <Grid Margin="12,0,0,0">
                         <Grid.RowDefinitions>
@@ -264,15 +273,15 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="NÄCHSTE BESPRECHUNG"
+                            <TextBlock Text="Nächste Besprechung"
                                        Style="{StaticResource SectionLabel}"/>
 
                             <Border Grid.Column="1"
                                     Background="{StaticResource BrandBlueLightBrush}"
                                     CornerRadius="6"
                                     Padding="9,5">
-                                <TextBlock Text="OUTLOOK-KALENDER"
-                                           FontSize="9"
+                                <TextBlock Text="Standardkalender"
+                                           FontSize="11"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource BrandTextBrush}"/>
                             </Border>
@@ -283,7 +292,7 @@
                                     Margin="0,16,16,16">
                             <TextBlock x:Name="NextMeetingText"
                                        Text="Kalender wird vorbereitet"
-                                       FontSize="29"
+                                       FontSize="26"
                                        FontWeight="SemiBold"
                                        Foreground="{StaticResource BrandTextBrush}"
                                        TextWrapping="Wrap"
@@ -305,7 +314,7 @@
 
                         <TextBlock Grid.Row="3"
                                    Text="Terminquelle  ·  Outlook-Standardkalender"
-                                   FontSize="10"
+                                   FontSize="11"
                                    Foreground="{StaticResource BrandGrayDarkBrush}"
                                    Margin="0,8,0,0"
                                    VerticalAlignment="Bottom"/>
@@ -318,15 +327,15 @@
                     Background="{StaticResource BrandBlueDarkBrush}"
                     BorderBrush="{StaticResource BrandBlueDarkBrush}"
                     BorderThickness="1"
-                    CornerRadius="14"
+                    CornerRadius="12"
                     Padding="24"
-                    Margin="9,0,0,9"
+                    Margin="8,0,0,8"
                     Effect="{StaticResource SubtleCardShadow}">
                 <Grid>
                     <Border Height="5"
                             VerticalAlignment="Top"
                             Background="{StaticResource BrandBlueMediumBrush}"
-                            CornerRadius="14,14,0,0"
+                            CornerRadius="12,12,0,0"
                             Margin="-24,-24,-24,0"/>
 
                     <Grid Margin="0,4,0,0">
@@ -342,8 +351,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="MEETING-COUNTDOWN"
-                                       FontSize="10"
+                            <TextBlock Text="Countdown bis zum Meeting"
+                                       FontSize="12"
                                        FontWeight="Bold"
                                        Foreground="#FFFFFF"
                                        VerticalAlignment="Center"/>
@@ -353,7 +362,7 @@
                                     CornerRadius="6"
                                     Padding="9,4">
                                 <TextBlock Text="LIVE"
-                                           FontSize="9"
+                                           FontSize="10"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource BrandTextBrush}"/>
                             </Border>
@@ -364,15 +373,15 @@
                                     Margin="0,12,0,12">
                             <TextBlock x:Name="CountdownText"
                                        Text="--:--"
-                                       FontSize="60"
+                                       FontSize="54"
                                        FontWeight="Bold"
                                        FontFamily="Segoe UI Variable Display, Segoe UI"
                                        Foreground="#FFFFFF"
                                        TextWrapping="NoWrap"
                                        Margin="-3,0,0,0"/>
                             <TextBlock x:Name="CountdownStateText"
-                                       Text="BIS ZUM MEETING"
-                                       FontSize="10"
+                                       Text="Bis zum Meeting"
+                                       FontSize="11"
                                        FontWeight="Bold"
                                        Foreground="#FFFFFF"
                                        Margin="1,4,0,0"/>
@@ -383,8 +392,8 @@
                                 CornerRadius="8"
                                 Padding="12,10">
                             <StackPanel>
-                                <TextBlock Text="ERINNERUNG"
-                                           FontSize="9"
+                                <TextBlock Text="Erinnerung"
+                                           FontSize="11"
                                            FontWeight="Bold"
                                            Foreground="#FFFFFF"
                                            Opacity="0.82"/>
@@ -401,19 +410,20 @@
                 </Grid>
             </Border>
 
-            <!-- Configuration and protection controls -->
+            <!-- Reminder settings -->
             <Border Grid.Row="1"
                     Grid.Column="0"
+                    Grid.ColumnSpan="2"
                     Style="{StaticResource CardSurface}"
                     Padding="20"
-                    Margin="0,9,9,0">
+                    Margin="0,8,0,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="ERINNERUNG EINSTELLEN"
+                    <TextBlock Text="Erinnerung einstellen"
                                Style="{StaticResource SectionLabel}"/>
 
                     <Grid Grid.Row="1" Margin="0,12,0,0">
@@ -452,61 +462,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1"
-                    Grid.Column="1"
-                    Style="{StaticResource CardSurface}"
-                    Padding="20"
-                    Margin="9,9,0,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Text="PRÄSENTATIONSSCHUTZ"
-                                   Style="{StaticResource SectionLabel}"/>
-
-                        <Border Grid.Column="1"
-                                Background="{StaticResource BrandBlueLightBrush}"
-                                CornerRadius="6"
-                                Padding="8,4">
-                            <TextBlock Text="FOKUS"
-                                       FontSize="9"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource BrandTextBrush}"/>
-                        </Border>
-                    </Grid>
-
-                    <Grid Grid.Row="1" Margin="0,12,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock x:Name="PresentationProtectionStatusText"
-                                   Text="Präsentationsschutz wird geprüft …"
-                                   FontSize="12"
-                                   Foreground="{StaticResource BrandMutedTextBrush}"
-                                   TextWrapping="Wrap"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,14,0"/>
-
-                        <Button x:Name="ManualPresentationProtectionButton"
-                                Grid.Column="1"
-                                Content="Präsentation schützen"
-                                Style="{StaticResource SecondaryButton}"
-                                MinWidth="176"
-                                Click="ManualPresentationProtection_Click"
-                                AutomationProperties.Name="Manuellen Präsentationsschutz umschalten"/>
-                    </Grid>
-                </Grid>
-            </Border>
         </Grid>
 
         <!-- Persistent status and actions -->
@@ -519,7 +475,7 @@
 
             <TextBlock x:Name="FooterStatusText"
                        Text="Bereit"
-                       FontSize="11"
+                       FontSize="12"
                        Foreground="{StaticResource BrandMutedTextBrush}"
                        VerticalAlignment="Center"
                        TextWrapping="Wrap"

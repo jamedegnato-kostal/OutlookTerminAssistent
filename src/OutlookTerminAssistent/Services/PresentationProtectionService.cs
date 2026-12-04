@@ -18,7 +18,8 @@ internal readonly record struct PresentationProtectionResult(
     bool IsProtected,
     UserNotificationState? State,
     string Description,
-    int? HResult);
+    int? HResult,
+    bool HasExternalFullscreenWindow);
 
 internal static class PresentationProtectionService
 {
@@ -67,8 +68,14 @@ internal static class PresentationProtectionService
             isProtected,
             state,
             description,
-            hResult);
+            hResult,
+            externalFullscreenDetected);
     }
+
+    internal static bool IsPresentationSettingsChangeActive(
+        UserNotificationState? state,
+        bool externalFullscreenWindowDetected) =>
+        state == UserNotificationState.Busy && !externalFullscreenWindowDetected;
 
     internal static bool ShouldDeferReminder(UserNotificationState state) =>
         state is UserNotificationState.NotPresent

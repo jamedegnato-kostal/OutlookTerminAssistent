@@ -22,6 +22,18 @@ Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht d
 
 ---
 
+## UI-Vorschau
+
+<p align="center">
+  <img src="docs/assets/preview-dashboard.svg" alt="Designvorschau des Outlook Termin Assistent Dashboards" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/assets/preview-reminder.svg" alt="Designvorschau des Mehrmonitor-Meeting-Overlays" width="92%" />
+</p>
+
+<sub>Statische Designvorschau mit Beispielterminen – keine Live-Aufnahme der Anwendung. Die Vorschau folgt der KOSTAL-Blau- und Graupalette. [Vorschau und Erläuterungen](docs/UI_PREVIEW.md).</sub>
+
 ## Auf einen Blick
 
 | | |

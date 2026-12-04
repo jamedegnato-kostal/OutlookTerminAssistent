@@ -666,7 +666,6 @@ public partial class MainWindow : Window
 
     private bool UpdatePresentationProtectionState(DateTime now)
     {
-        var ownReminderOverlayVisible = _alarmActive && _overlays.IsVisible;
         var windowsStatus = PresentationProtectionService.Query();
         var windowsProtectionActive =
             _settings.PresentationProtectionEnabled &&

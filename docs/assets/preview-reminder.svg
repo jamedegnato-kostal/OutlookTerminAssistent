@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
-  <title id="title">Outlook Termin Assistent – Meeting-Erinnerung Designvorschau</title>
-  <desc id="desc">Statische Designvorschau des bildschirmfüllenden Erinnerungszustands mit abgedunkeltem Hintergrund, zentralem Dialog, Countdown und vier Aktionen.</desc>
+  <title id="title">Outlook Meeting Assistant — Meeting reminder preview</title>
+  <desc id="desc">Static design preview of the full-screen reminder state with a dimmed background, central dialog, countdown and four actions.</desc>
   <defs>
     <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
       <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity=".28"/>
@@ -13,7 +13,7 @@
   <rect x="44" y="42" width="520" height="42" rx="12" fill="#f4f6f7"/>
   <path d="M44 84h520" stroke="#c8cdcd"/>
   <circle cx="70" cy="63" r="5" fill="#8cafd2"/>
-  <text x="88" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">Projektübersicht</text>
+  <text x="88" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">Project overview</text>
   <rect x="74" y="112" width="188" height="14" rx="5" fill="#d2e3eb"/>
   <rect x="74" y="144" width="430" height="10" rx="5" fill="#ebeded"/>
   <rect x="74" y="164" width="380" height="10" rx="5" fill="#ebeded"/>
@@ -24,7 +24,7 @@
   <rect x="656" y="72" width="496" height="235" rx="12" fill="#ffffff" stroke="#c8cdcd"/>
   <rect x="656" y="72" width="496" height="42" rx="12" fill="#f4f6f7"/>
   <path d="M656 114h496" stroke="#c8cdcd"/>
-  <text x="682" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">Kalender · Tagesansicht</text>
+  <text x="682" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">Calendar · Day view</text>
   <g stroke="#ebeded">
     <path d="M682 150h445M682 188h445M682 226h445M682 264h445"/>
     <path d="M760 130v150M854 130v150M948 130v150M1042 130v150"/>
@@ -39,34 +39,34 @@
     <rect x="214" y="117" width="772" height="526" rx="12" fill="#ffffff"/>
   </g>
   <path d="M226 117h748a12 12 0 0 1 12 12v0H214v0a12 12 0 0 1 12-12z" fill="#8cafd2"/>
-  <text x="248" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1" fill="#505c66">BESPRECHUNGSERINNERUNG · OUTLOOK TERMIN ASSISTENT</text>
+  <text x="248" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1" fill="#505c66">MEETING REMINDER · OUTLOOK MEETING ASSISTANT</text>
   <rect x="836" y="128" width="150" height="44" rx="4" fill="#ffffff"/>
   <image href="data:image/png;base64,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" x="848" y="135" width="126" height="30" preserveAspectRatio="xMidYMid meet"/>
 
-  <text x="248" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="650" fill="#1f2a34">Zeit für dein Meeting</text>
-  <text x="248" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="650" fill="#1f2a34">Projektabstimmung</text>
-  <text x="250" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#505c66">Freitag, 04. Dezember 2026 · 10:30 · Besprechungsraum 2.14</text>
+  <text x="248" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="650" fill="#1f2a34">Time for your meeting</text>
+  <text x="248" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="650" fill="#1f2a34">Project sync</text>
+  <text x="250" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#505c66">Friday, December 4, 2026 · 10:30 · Meeting room 2.14</text>
 
   <!-- Countdown panel -->
   <rect x="244" y="331" width="712" height="108" rx="12" fill="#4b73a5"/>
-  <text x="268" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="#ffffff">BEGINNT IN</text>
+  <text x="268" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="#ffffff">STARTS IN</text>
   <text x="266" y="416" font-family="Segoe UI Variable Display, Segoe UI, Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.5" fill="#ffffff">00:35</text>
   <path d="M506 351v68" stroke="#8cafd2" stroke-width="1.3" opacity=".9"/>
-  <text x="530" y="378" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#ffffff">Mit „Meeting beitreten“ öffnest du</text>
-  <text x="530" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#ffffff">den hinterlegten Einwahllink.</text>
+  <text x="530" y="378" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#ffffff">Select “Join meeting” to open</text>
+  <text x="530" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#ffffff">the saved meeting link.</text>
 
-  <text x="248" y="474" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">Du kannst jetzt direkt zum Meeting wechseln oder später erinnert werden.</text>
+  <text x="248" y="474" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#505c66">You can join the meeting now or snooze this reminder.</text>
 
   <!-- Four actions -->
   <rect x="238" y="494" width="174" height="46" rx="8" fill="#4b73a5"/>
-  <text x="325" y="522" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="650" fill="#ffffff">Meeting beitreten</text>
+  <text x="325" y="522" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="650" fill="#ffffff">Join meeting</text>
   <rect x="422" y="494" width="166" height="46" rx="8" fill="#ebeded" stroke="#c8cdcd"/>
-  <text x="505" y="522" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2a34">1 Min. später</text>
+  <text x="505" y="522" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2a34">Snooze 1 min</text>
   <rect x="598" y="494" width="166" height="46" rx="8" fill="#ebeded" stroke="#c8cdcd"/>
-  <text x="681" y="522" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2a34">5 Min. später</text>
+  <text x="681" y="522" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2a34">Snooze 5 min</text>
   <rect x="774" y="494" width="174" height="46" rx="8" fill="#ebeded" stroke="#c8cdcd"/>
-  <text x="861" y="522" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#505c66">Erledigt</text>
+  <text x="861" y="522" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#505c66">Dismiss</text>
 
-  <text x="248" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#828787">Auf allen angeschlossenen Monitoren angezeigt.</text>
-  <text x="948" y="598" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#505c66">Notausstieg · Strg + Shift + T</text>
+  <text x="248" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#828787">Shown on all connected displays.</text>
+  <text x="948" y="598" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#505c66">Emergency exit · Ctrl + Shift + T</text>
 </svg>

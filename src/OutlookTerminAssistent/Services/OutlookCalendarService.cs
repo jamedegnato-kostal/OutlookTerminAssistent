@@ -195,49 +195,49 @@ internal sealed class OutlookCalendarService : IDisposable
                     }
                     else
                     {
-                    var entryId = $"{outlookItemId}|{start.Ticks}";
-                    var isPreferred = needsPreferredMeeting &&
-                                      string.Equals(
-                                          outlookItemId,
-                                          preferredOutlookItemId,
-                                          StringComparison.OrdinalIgnoreCase);
-                    var isNextCandidate = nextCandidate is null &&
-                                          !dismissedEntryIds.Contains(entryId);
+                        var entryId = $"{outlookItemId}|{start.Ticks}";
+                        var isPreferred = needsPreferredMeeting &&
+                                          string.Equals(
+                                              outlookItemId,
+                                              preferredOutlookItemId,
+                                              StringComparison.OrdinalIgnoreCase);
+                        var isNextCandidate = nextCandidate is null &&
+                                              !dismissedEntryIds.Contains(entryId);
 
-                    if (isPreferred || isNextCandidate)
-                    {
-                        // Body is the potentially large property. Read it only for
-                        // the one or two records that the reminder scheduler needs.
-                        var end = Convert.ToDateTime(item.End, CultureInfo.CurrentCulture);
-                        var subject = Convert.ToString(
-                            item.Subject,
-                            CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
-                        var location = Convert.ToString(
-                            item.Location,
-                            CultureInfo.CurrentCulture) ?? string.Empty;
-                        var body = Convert.ToString(
-                            item.Body,
-                            CultureInfo.CurrentCulture) ?? string.Empty;
-
-                        var meeting = new Meeting(
-                            entryId,
-                            outlookItemId,
-                            subject,
-                            start,
-                            end,
-                            location,
-                            MeetingLinkExtractor.Extract(body));
-
-                        if (isNextCandidate)
+                        if (isPreferred || isNextCandidate)
                         {
-                            nextCandidate = meeting;
-                        }
+                            // Body is the potentially large property. Read it only for
+                            // the one or two records that the reminder scheduler needs.
+                            var end = Convert.ToDateTime(item.End, CultureInfo.CurrentCulture);
+                            var subject = Convert.ToString(
+                                item.Subject,
+                                CultureInfo.CurrentCulture) ?? "(Ohne Betreff)";
+                            var location = Convert.ToString(
+                                item.Location,
+                                CultureInfo.CurrentCulture) ?? string.Empty;
+                            var body = Convert.ToString(
+                                item.Body,
+                                CultureInfo.CurrentCulture) ?? string.Empty;
 
-                        if (isPreferred)
-                        {
-                            preferredMeeting = meeting;
+                            var meeting = new Meeting(
+                                entryId,
+                                outlookItemId,
+                                subject,
+                                start,
+                                end,
+                                location,
+                                MeetingLinkExtractor.Extract(body));
+
+                            if (isNextCandidate)
+                            {
+                                nextCandidate = meeting;
+                            }
+
+                            if (isPreferred)
+                            {
+                                preferredMeeting = meeting;
+                            }
                         }
-                    }
 
                     }
                 }

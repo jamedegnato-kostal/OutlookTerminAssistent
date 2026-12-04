@@ -1,3 +1,10 @@
+## Unreleased
+
+- Präsentationsschutz: Windows-Präsentationsmodus, Vollbildanwendungen und gesperrte Sitzungen werden automatisch erkannt.
+- Fällige Erinnerungen werden während des Schutzes zurückgehalten und nach dessen Ende erneut ausgelöst.
+- Manuelle Aktivierung über Dashboard und Infobereich ergänzt, insbesondere für Teams-/Zoom-Sitzungen und Bildschirmfreigaben.
+- Unit-Tests für die Klassifizierung der Windows-Benachrichtigungszustände ergänzt.
+
 # Changelog
 
 ## 0.10.4 – 2026-12-01

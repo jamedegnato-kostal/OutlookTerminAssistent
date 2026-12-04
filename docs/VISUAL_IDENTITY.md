@@ -2,6 +2,18 @@
 
 Die Anwendung nutzt die vorgegebenen KOSTAL-Blau- und Grauabstufungen als konsistentes Gestaltungssystem. Die Farbwerte bleiben unverändert; abgeleitete Töne werden ausschließlich für Interaktionszustände und lesbare Textfarben eingesetzt.
 
+## Gestaltungsprinzip
+
+Die Oberfläche ist eine native Windows-Desktop-Anwendung und folgt einer ruhigen, sachlichen Informationshierarchie:
+
+- Klare, helle Flächen statt transparenter Glas- oder Frost-Effekte.
+- Keine dekorativen Hintergrundverläufe oder großflächigen Schatten.
+- Karten mit feinen Konturen und moderaten Radien (etwa 8–12 px).
+- Einheitliches 8-px-Abstands­raster und ausreichend Freiraum zwischen Funktionsgruppen.
+- Eine primäre Aktion je Ansicht; sekundäre Aktionen bleiben visuell zurückhaltend.
+- Die Oberfläche priorisiert den nächsten Termin und den Countdown. Vorlaufzeit und Präsentationsschutz bilden die zweite Informationsebene.
+- Keine rein dekorativen Elemente, die Status oder Aktionen visuell konkurrieren lassen.
+
 ## Kernpalette
 
 | Token | Verwendung | HEX |
@@ -23,8 +35,19 @@ Die Kernfarben werden nicht unkritisch als kleine Textfarben eingesetzt. Für gu
 - Karten und Overlay-Inhalt: #ffffff
 - Primäre Schaltfläche: #4b73a5 mit weißer Schrift
 - Hover/Pressed: #3f6593 / #355780
+- Fokusrahmen: #1f2a34 mit sichtbarer Kontur
+- Statusfarben für Verbindung, Warnung und Fehler bleiben semantisch eindeutig.
 
 Die abgeleiteten Interaktionsfarben ersetzen nicht die vorgegebenen Kernfarben. Warnungen und Fehler behalten eindeutige Statusfarben.
+
+## Typografie
+
+- Schriftfamilie: Segoe UI; für den Countdown darf Segoe UI Variable Display verwendet werden.
+- Fließtext: 12–13 px mit gut lesbarem Zeilenabstand.
+- Abschnittsbezeichnungen: 10 px, semibold/bold und in Sekundärtextfarbe.
+- Haupttermin: 26–28 px, semibold.
+- Countdown: 52–56 px, bold.
+- Beschriftungen bleiben kurz und funktional; Großbuchstaben sind auf kleine Abschnittsüberschriften begrenzt.
 
 ## Wortmarke und Platzierung
 
@@ -33,7 +56,7 @@ Die vom Projektverantwortlichen bereitgestellte KOSTAL-Wortmarke liegt lokal unt
 - `docs/assets/kostal-logo.png` für README und Repository-Banner
 - `src/OutlookTerminAssistent/Assets/kostal-logo.png` für den Anwendungskopf und das Mehrmonitor-Erinnerungsfenster
 
-Die Wortmarke wird unverändert auf weißem Grund dargestellt. Sie wird weder neu eingefärbt noch gestaucht oder angeschnitten. Im Repository-Banner steht sie frei auf der weißen Bannerfläche – ohne zusätzliche Box, Rahmen oder Schatten. Eine lokale Datei stellt sicher, dass README und Programm nicht von einem externen Logo-Server abhängig sind.
+Die Wortmarke wird unverändert auf weißem Grund dargestellt. Sie wird weder neu eingefärbt noch gestaucht oder angeschnitten. Im Repository-Banner steht sie frei auf der weißen Bannerfläche – ohne zusätzliche Box, Rahmen oder Schatten. In der Anwendung befindet sie sich in einem klar abgegrenzten weißen Kopfbereich. Eine lokale Datei stellt sicher, dass README und Programm nicht von einem externen Logo-Server abhängig sind.
 
 ## Programmsymbol
 
@@ -59,8 +82,8 @@ Hauptaktionen sind mindestens 44 px hoch. Der Notausstieg bleibt als kleine, abe
 
 ## Umgesetzte Bereiche
 
-- WPF-Hauptfenster: zentrale Palette, helle neutrale Karten, KOSTAL-Wortmarke und sichtbare Tastatur-Fokusrahmen.
-- WinForms-Meeting-Overlay: dieselbe Palette, konsistente Text-Hierarchie und lokale KOSTAL-Wortmarke oben rechts auf weißer Fläche.
+- WPF-Hauptfenster: helle, klar abgegrenzte Karten, reduzierte Konturen, konsistente Typografie, sichtbare Tastatur-Fokusrahmen und KOSTAL-Wortmarke auf weißem Grund.
+- WinForms-Meeting-Overlay: dieselbe Kernpalette, konsistente Text-Hierarchie und lokale KOSTAL-Wortmarke oben rechts auf weißer Fläche.
 - Mehrmonitor-Dimmer: neutrales dunkelblaues Overlay.
 - App- und Tray-Icon: eigenständiges Kalender-Uhr-Symbol in Blau, Hellblau und Grau.
 - Repository-Banner und Status-Badges: reduzierte, helle Gestaltung in der gleichen Farbwelt; die Wortmarke steht ohne zusätzliche Umrandung auf weißem Grund.

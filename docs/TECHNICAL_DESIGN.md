@@ -1,134 +1,134 @@
-# Technischer Entwurf – Outlook Termin Assistent
+# Technical design — Outlook Meeting Assistant
 
-## Ziel und unterstützte Plattform
+## Goal and supported platform
 
-- Sprache / Runtime: C# auf .NET 10 für Windows
-- Hauptfenster: WPF
-- Erinnerungsfenster und Bildschirm-Dimmer: WinForms
-- Kalenderzugriff: Outlook Object Model (COM), ausschließlich zur bereits laufenden klassischen Outlook-Instanz
-- Ziel: Windows 10/11 x64 und klassisches Outlook für Windows
-- Nicht unterstützt: neues Outlook für Windows und Outlook im Browser
+- Language/runtime: C# on .NET 10 for Windows
+- Main window: WPF
+- Reminder windows and screen dimmers: WinForms
+- Calendar access: Outlook Object Model (COM), only through an already running classic Outlook instance
+- Target: Windows 10/11 x64 and classic Outlook for Windows
+- Not supported: new Outlook for Windows and Outlook on the web
 
-Die Anwendung startet Outlook nicht selbst und erstellt kein neues MAPI-Profil. Sie bindet sich an die in der Windows Running Object Table registrierte Instanz von `Outlook.Application`.
+The application does not start Outlook and does not create a new MAPI profile. It attaches to the registered `Outlook.Application` instance in the Windows Running Object Table.
 
-## Architektur
+## Architecture
 
-### Start und Prozesslebenszyklus
+### Startup and process lifecycle
 
-- Das WPF-Hauptfenster wird unmittelbar erstellt.
-- Die Outlook-COM-Komponente wird verzögert über einen Hintergrundtask initialisiert, damit die erste Fensterdarstellung nicht auf Outlook wartet.
-- Ein langlebiger STA-Dispatcher mit Windows-Nachrichtenpumpe serialisiert sämtliche Outlook Object Model-Aufrufe.
-- Das Hauptfenster verwendet einen DispatcherTimer mit einem Sekundentakt für Countdown und Alarmplanung.
-- Im versteckten Tray-Modus werden keine unsichtbaren Dashboard-Texte sekündlich neu geschrieben; Kalender-Polling und Alarmplanung laufen weiter.
-- Eine lokale Mutex-Sperre mit dem Namen `Local\\OutlookTerminAssistent` verhindert doppelte Anwendungsinstanzen.
+- The WPF main window is created immediately.
+- Outlook COM initialization is deferred to a background task so the first window render does not wait for Outlook.
+- A long-lived STA dispatcher with a Windows message pump serializes all Outlook Object Model calls.
+- The main window uses a DispatcherTimer with a one-second interval for the countdown and reminder scheduling.
+- In hidden tray mode, invisible dashboard text is not rewritten every second; calendar polling and reminder scheduling continue.
+- A local mutex named `Local\OutlookTerminAssistent` prevents multiple application instances.
 
 ### OutlookCalendarService
 
-- Prüft zunächst, ob `OUTLOOK.EXE` läuft.
-- Verbindet sich über `CLSIDFromProgID` und `GetActiveObject` mit der laufenden COM-Instanz.
-- Wiederholt eine verzögerte ROT-Registrierung (`MK_E_UNAVAILABLE`) bis zu acht Sekunden in 250-ms-Abständen.
-- Öffnet den Standardkalender des MAPI-Namespace.
-- Sortiert nach `[Start]`, aktiviert `IncludeRecurrences` und filtert auf das Zeitfenster.
-- Zeitfilter werden im lokalen Windows-Datums-/Zeitformat an Outlook übergeben.
-- Berücksichtigt den Zeitraum der nächsten 24 Stunden sowie die letzten drei Minuten für bereits begonnene Termine.
-- Begrenzt die Traversierung auf maximal 200 Einträge pro Scan.
-- Materialisiert nur den frühesten nicht erledigten Termin und – sofern ein anderer Termin bereits überwacht wird – eine aktualisierte Kopie dieses Termins.
-- Der potenziell große Outlook-Terminkörper (`Body`) und der darin erkannte Beitrittslink werden nur für diese maximal zwei Termine gelesen.
-- Einzelne nicht mehr verfügbare oder nicht konvertierbare Kalendereinträge werden übersprungen und ohne Betreff, Ort, Body oder Meeting-Link lokal protokolliert.
-- Wenn eine normale `EntryID` fehlt, wird `GlobalAppointmentID` zusammen mit der Startzeit als Identität verwendet. Fehlen beide IDs, wird der Eintrag übersprungen; ein Terminbetreff wird niemals als persistierbare ID verwendet.
-- Das Erreichen des 200-Einträge-Limits wird protokolliert, weil spätere Termine in einem stark belegten Kalender sonst außerhalb des Scans liegen können.
-- COM-Referenzen werden explizit freigegeben.
-- Kalender-Polling erfolgt alle 15 Sekunden; parallele Scans werden verhindert.
+- First checks whether `OUTLOOK.EXE` is running.
+- Connects to the running COM instance through `CLSIDFromProgID` and `GetActiveObject`.
+- Retries delayed ROT registration (`MK_E_UNAVAILABLE`) for up to eight seconds in 250 ms intervals.
+- Opens the default calendar in the MAPI namespace.
+- Sorts by `[Start]`, enables `IncludeRecurrences` and filters to the requested time window.
+- Passes time filters to Outlook using the local Windows date/time format.
+- Scans the next 24 hours and includes the previous three minutes for appointments that have already started.
+- Limits traversal to a maximum of 200 items per scan.
+- Materializes only the earliest pending appointment and, if a different appointment is already being monitored, an updated copy of that appointment.
+- Reads the potentially large Outlook appointment body and any meeting link found in it only for those maximum two appointments.
+- Skips individual calendar items that are unavailable or cannot be converted; logs them locally without subject, location, body or meeting link.
+- If the normal `EntryID` is missing, uses `GlobalAppointmentID` together with the start time as the identity. If both IDs are missing, the item is skipped; an appointment subject is never used as a persistent identifier.
+- Logs when the 200-item limit is reached, because later appointments in a busy calendar may otherwise fall outside the scan.
+- Explicitly releases COM references.
+- Polls the calendar every 15 seconds and prevents concurrent scans.
 
-### Outlook-COM-Robustheit
+### Outlook COM robustness
 
-- Ein OLE Message Filter behandelt vorübergehende Server-Busy-/Call-Rejected-Antworten.
-- Aufrufe werden alle 250 ms bis maximal 15 Sekunden erneut versucht.
-- Alle COM-Aufrufe bleiben auf demselben STA-Thread; es wird kein neuer COM-Thread pro Poll erzeugt.
-- Der Message Filter wird nach dem Kalenderaufruf zurückgesetzt.
-- Kritische COM-Fehler werden mit betroffenem Schritt und HRESULT angezeigt und lokal protokolliert.
-- Diese Architektur ersetzt keine Tests gegen echte Outlook-Profile und produktive Microsoft-365-Synchronisierung.
+- An OLE Message Filter handles temporary server-busy and call-rejected responses.
+- Calls are retried every 250 ms for up to 15 seconds.
+- All COM calls remain on the same STA thread; a new COM thread is not created for every poll.
+- The Message Filter is reset after the calendar call.
+- Critical COM errors are displayed with the affected stage and HRESULT and are logged locally.
+- This architecture does not replace tests with real Outlook profiles and production Microsoft 365 synchronization.
 
 ### MeetingLinkExtractor
 
-- Erkennt Beitrittslinks für Microsoft Teams, Zoom und Webex im Outlook-Terminkörper.
-- Kandidaten werden als URI geparst und nur akzeptiert, wenn HTTPS, der Standardport und ein passendes URL-Pfadformat verwendet werden.
-- Teams-Links müssen exakt den Host `teams.microsoft.com` verwenden. Zoom- und Webex-Links müssen zur jeweiligen Basisdomain oder zu einer echten Subdomain mit DNS-Label-Grenze gehören; ähnlich aussehende Domains werden abgelehnt.
-- Links mit URI-Benutzerdaten oder abweichenden Ports werden nicht als unterstützte Meeting-Links angeboten.
-- Es findet kein automatischer Meeting-Beitritt statt. Ein gefundener Link wird nur nach bewusstem Klick auf „Meeting beitreten“ geöffnet.
+- Detects Microsoft Teams, Zoom and Webex join links in the Outlook appointment body.
+- Parses candidates as URIs and accepts them only when HTTPS, the standard port and an approved URL path format are used.
+- Teams links must use exactly the host `teams.microsoft.com`. Zoom and Webex links must belong to their base domain or a genuine subdomain with a DNS label boundary; look-alike domains are rejected.
+- Links containing URI user information or non-standard ports are not offered as supported meeting links.
+- No automatic meeting join takes place. A detected link is opened only after the user deliberately selects “Join meeting”.
 
-### Alarmplanung und persistenter Zustand
+### Reminder scheduling and persisted state
 
-- Konfigurierbare Vorlaufzeit: 1, 2, 5, 10, 15 oder 30 Minuten.
-- Alarmton wird während des aktiven Alarms alle fünf Sekunden wiederholt.
-- Die Anwendung fordert den Vordergrund während des Alarms alle zwei Sekunden erneut an.
-- Snooze: eine oder fünf Minuten.
-- Erledigte Termininstanzen werden lokal in den Benutzereinstellungen gespeichert. Die Liste ist auf 256 Einträge begrenzt.
-- Wiederkehrende Vorkommen werden anhand von Outlook-Element-ID und Startzeit getrennt.
-- Ein Snooze speichert die zugehörige Termininstanz und den lokalen Zeitpunkt. Beim Neustart wird der Zeitpunkt nur auf diese Termininstanz angewendet.
-- Die Erinnerungszeit-Berechnung liegt in einer separaten, automatisiert getesteten Klasse.
-- Überlappende Besprechungen und mehrere gestaffelte Erinnerungen pro Termin sind noch nicht vollständig umgesetzt.
+- Configurable lead time: 1, 2, 5, 10, 15 or 30 minutes.
+- Reminder sound repeats every five seconds while the reminder is active.
+- The application requests foreground activation every two seconds during the alarm.
+- Snooze: one or five minutes.
+- Dismissed appointment instances are stored locally in user settings. The list is limited to 256 entries.
+- Recurring occurrences are distinguished by Outlook item ID and start time.
+- A snooze stores the associated appointment instance and local time. After restart, the snooze is applied only to that appointment instance.
+- Reminder-time calculation is implemented in a separate, automatically tested class.
+- Overlapping meetings and multiple staged reminders per appointment are not yet fully implemented.
 
 ### MultiMonitorOverlayService
 
-- Erstellt pro erkanntem `Screen.AllScreens`-Monitor ein rahmenloses Dimmer-Fenster und ein synchronisiertes Erinnerungsfenster.
-- Die Fenster werden als Topmost angezeigt und fangen normale Mausinteraktionen auf den abgedeckten Monitoren ab.
-- Die Fokusanforderung wird für die Monitore koordiniert.
-- Bei blockierter Windows-Fokusübernahme laufen Alarmton und erneute Aktivierungsversuche weiter.
-- Änderungen an der Windows-Monitoranordnung werden über `SystemEvents.DisplaySettingsChanged` erkannt. Aktive Dimmer und Erinnerungsfenster werden auf dem WPF-UI-Thread mit der neuen Monitorliste neu aufgebaut.
-- UAC Secure Desktop, Strg+Alt+Entf, Task-Manager und geschützte Systemoberflächen werden nicht nachgebildet oder umgangen.
+- Creates one borderless dimmer window and one synchronized reminder window for each detected `Screen.AllScreens` monitor.
+- Windows are displayed as topmost and intercept normal mouse interaction on the covered monitors.
+- Foreground activation is coordinated across monitors.
+- If Windows blocks foreground activation, the reminder sound and activation retries continue.
+- Windows display topology changes are detected through `SystemEvents.DisplaySettingsChanged`. Active dimmers and reminder windows are rebuilt on the WPF UI thread using the new monitor list.
+- UAC Secure Desktop, Ctrl+Alt+Delete, Task Manager and protected system surfaces are neither imitated nor bypassed.
 
-### FocusManager und Notausstieg
+### FocusManager and emergency exit
 
-- Die Anwendung versucht normale Windows-Fensteraktivierung über dokumentierte Fensterfunktionen.
-- Wenn Windows die Fokusübernahme blockiert, wird zusätzlich ein Taskleisten-Blinkhinweis angefordert.
-- Der globale Notausstieg `Strg + Shift + T` wird nur während eines aktiven Alarms registriert und danach freigegeben.
-- Ist die Tastenkombination belegt, bleibt der anklickbare Notausstieg im Alarmfenster verfügbar.
-- Es werden keine globalen Low-Level-Tastatur- oder Maushooks installiert.
+- The application requests normal Windows window activation through documented window functions.
+- If Windows blocks foreground activation, it also requests a taskbar flashing notification.
+- The global emergency shortcut Ctrl + Shift + T is registered only during an active alarm and released afterwards.
+- If the shortcut is already in use, the clickable emergency-exit action remains available in the reminder window.
+- No global low-level keyboard or mouse hooks are installed.
 
-## Einstellungen, Diagnose und Hintergrundbetrieb
+## Settings, diagnostics and background mode
 
-Die Benutzereinstellungen liegen lokal unter:
+User settings are stored locally at:
 
-`%LOCALAPPDATA%\\OutlookTerminAssistent\\settings.json`
+`%LOCALAPPDATA%\OutlookTerminAssistent\settings.json`
 
-Gespeichert werden:
+Stored values:
 - `RunInBackground`
 - `StartWithWindows`
 - `ReminderLeadTimeSeconds`
-- `DismissedMeetingIds` (maximal 256 IDs)
+- `DismissedMeetingIds` (maximum 256 IDs)
 - `SnoozedMeetingEntryId`
 - `SnoozedUntilLocal`
 
-Der optionale Windows-Autostart verwendet den benutzerbezogenen Registry-Pfad `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` und benötigt keine Administratorrechte.
+Optional Windows startup uses the per-user registry path `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` and does not require administrator privileges.
 
-Die Einstellungen werden zunächst in eine temporäre Datei im selben Verzeichnis geschrieben, auf den Datenträger geleert und anschließend atomar ersetzt. Fehlerhaftes JSON wird vor dem Rückfall auf Standardwerte unter einem zeitgestempelten Dateinamen gesichert. Eine versionierte Konfigurationsmigration ist noch offen.
+Settings are first written to a temporary file in the same directory, flushed to disk and then atomically replaced. Invalid JSON is backed up under a timestamped filename before defaults are loaded. Versioned configuration migration is still open.
 
-Das Diagnoseprotokoll liegt unter `%LOCALAPPDATA%\\OutlookTerminAssistent\\logs\\application.log`. Es speichert Kategorien, Zeitstempel, Exception-Typen und HRESULT-Werte. Kalenderinhalte wie Betreff, Ort, Body und Meeting-URLs gehören nicht in dieses Protokoll. Die Logdatei ist auf 512 KB begrenzt; eine vorherige Datei wird als `.1` aufbewahrt.
+The diagnostic log is stored at `%LOCALAPPDATA%\OutlookTerminAssistent\logs\application.log`. It stores categories, timestamps, exception types and HRESULT values. Calendar data such as subject, location, body and meeting URLs must not be written to this log. The log file is limited to 512 KB; the previous file is retained as `.1`.
 
-## Visuelles Erscheinungsbild
+## Visual identity
 
-Die Anwendung verwendet eine zentrale Klasse `BrandPalette` mit den abgestimmten Blau- und Grauwerten. Die Originalfarben bleiben unverändert; abgeleitete Farben werden nur für Interaktionszustände und lesbare Textkontraste eingesetzt. Das Produkt selbst bleibt eine eigenständige Entwicklung von Jeff Amedegnato, vorgesehen für den Einsatz bei KOSTAL. Eine offizielle KOSTAL-Veröffentlichung oder -Freigabe wird nicht behauptet.
+The application uses a central `BrandPalette` class with the defined blue and gray values. Original color values remain unchanged; derived colors are used only for interaction states and readable text contrast. The product remains an independent development by Jeff Amedegnato, intended for use at KOSTAL. No official KOSTAL release or approval is claimed.
 
-Die Farb- und Kontrastregeln stehen in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md). Das App-Symbol ist ein eigenständiges Kalender-Symbol und kein offizielles Unternehmenslogo.
+Color and contrast rules are documented in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md). The app icon is an independent calendar icon, not an official corporate logo.
 
-## Build und Verteilung
+## Build and distribution
 
-- Windows x64, Single-File-Publish.
-- Fast-Start-Ausgabe benötigt die .NET 10 Desktop Runtime x64.
-- Self-contained-Ausgabe enthält die .NET-Laufzeit.
-- CI baut beide Varianten, führt automatisierte Tests aus, signiert sie und prüft die Authenticode-Signaturen.
-- Ohne öffentlich vertrauenswürdiges Zertifikat kann Windows weiterhin „Unbekannter Herausgeber“ bzw. eine SmartScreen-Warnung anzeigen.
-- Das Release wird nach einem erfolgreichen Build auf `main` aus dem zugehörigen Workflow-Artefakt und den passenden Release Notes erzeugt.
+- Windows x64, single-file publish.
+- The fast-start package requires the .NET 10 Desktop Runtime x64.
+- The self-contained package includes the .NET runtime.
+- CI builds both variants, runs automated tests, signs them and verifies the Authenticode signatures.
+- Without a publicly trusted certificate, Windows may still display “Unknown Publisher” or a SmartScreen warning.
+- A release is created from the matching workflow artifact and release notes after a successful build on `main`.
 
-## Bekannte Einschränkungen und nächste technische Schritte
+## Known limitations and next technical steps
 
-1. Die automatisierten Tests decken bislang nur die deterministische Erinnerungszeit- und Snooze-Berechnung sowie die Meeting-Link-Erkennung ab.
-2. Der COM-Zugriff ist an den Standardkalender gebunden; zusätzliche Konten und freigegebene Kalender sind offen.
-3. Neue, geänderte, abgesagte und gelöschte Termine sowie Serienausnahmen müssen gegen echte Outlook-Profile getestet werden.
-4. Überlappende Besprechungen und mehrere Erinnerungsstufen sind offen.
-5. Die Einstellungsdatei hat noch keine Schema-Version oder Migration.
-6. Standby/Wiederaufnahme, Uhrzeitänderung und lange Synchronisationsunterbrechungen benötigen Tests auf Zielgeräten.
-7. Monitorwechsel, unterschiedliche DPI-Skalierung und Fokusverhalten müssen auf realer Windows-Hardware geprüft werden.
+1. Current automated tests cover deterministic reminder-time and snooze calculation as well as meeting-link detection.
+2. COM access is limited to the default calendar; additional accounts and shared calendars remain open.
+3. New, changed, cancelled and deleted appointments and recurring exceptions must be tested with real Outlook profiles.
+4. Overlapping meetings and multiple reminder stages remain open.
+5. The settings file does not yet have a schema version or migration.
+6. Sleep/resume, clock changes and extended synchronization interruptions require target-device tests.
+7. Monitor changes, different DPI scales and focus behavior must be validated on real Windows hardware.
 
-Ein erfolgreicher CI-Build belegt Kompilierung, Publish und automatisierte Tests. Er belegt ausdrücklich keinen erfolgreichen Outlook-COM-Laufzeittest auf einem bestimmten Benutzer-PC.
+A successful CI build confirms compilation, publishing and automated tests. It does not prove that Outlook COM works on a specific user's PC.

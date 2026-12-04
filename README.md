@@ -1,16 +1,16 @@
-# Outlook Termin Assistent
+# Outlook Meeting Assistant
 
 <p align="center">
-  <img src="docs/repository-banner.svg" alt="Outlook Termin Assistent – Windows-Assistent für klassisches Outlook mit Kalender-Uhr-Symbol" width="100%" />
+  <img src="docs/repository-banner.svg" alt="Outlook Meeting Assistant — Windows meeting assistant for classic Outlook" width="100%" />
 </p>
 
 <div align="center">
 
-Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht den Standardkalender und erinnert rechtzeitig mit Live-Countdown und einem bildschirmübergreifenden Alarmfenster.
+A Windows assistant for **classic Microsoft Outlook**. It monitors the default calendar and provides timely reminders with a live countdown and a multi-monitor alarm window.
 
-**Eigenständig von Jeff Amedegnato entwickelt – für den vorgesehenen Einsatz bei KOSTAL.**
+**Independently developed by Jeff Amedegnato for the intended use at KOSTAL.**
 
-[Download](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/latest) · [Dokumentation](#dokumentation) · [Roadmap](docs/ROADMAP.md) · [Fehler melden](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/issues)
+[Download](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/latest) · [Documentation](#documentation) · [Roadmap](docs/ROADMAP.md) · [Report an issue](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/issues)
 
 [![Build](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/actions/workflows/build.yml)
 [![Latest Release](https://img.shields.io/github/v/release/jamedegnato-kostal/OutlookTerminAssistent?style=flat-square&color=4B73A5)](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/latest)
@@ -22,122 +22,120 @@ Ein Windows-Assistent für das **klassische Microsoft Outlook**. Er überwacht d
 
 ---
 
-## UI-Vorschau
+## UI preview
 
 <p align="center">
-  <img src="docs/assets/preview-dashboard.svg" alt="Designvorschau des Outlook Termin Assistent Dashboards" width="100%" />
+  <img src="docs/assets/preview-dashboard.svg" alt="Outlook Meeting Assistant dashboard preview" width="100%" />
 </p>
 
 <p align="center">
-  <img src="docs/assets/preview-reminder.svg" alt="Designvorschau des Mehrmonitor-Meeting-Overlays" width="92%" />
+  <img src="docs/assets/preview-reminder.svg" alt="Multi-monitor meeting reminder preview" width="92%" />
 </p>
 
-<sub>Statische Designvorschau mit Beispielterminen – keine Live-Aufnahme der Anwendung. Die Vorschau folgt der KOSTAL-Blau- und Graupalette. [Vorschau und Erläuterungen](docs/UI_PREVIEW.md).</sub>
+<sub>Static design previews with sample appointments, not live application screenshots. The previews follow the KOSTAL blue and gray palette. See [preview notes](docs/UI_PREVIEW.md).</sub>
 
-## Auf einen Blick
+## At a glance
 
 | | |
 |---|---|
-| **Plattform** | Windows 10 / 11, 64-Bit |
-| **Kalender** | Klassisches Microsoft Outlook für Windows |
-| **Technologie** | C# · .NET 10 · WPF · WinForms |
-| **Aktuelle Version** | [0.10.9](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.9) |
-| **Projektverantwortung** | Jeff Amedegnato |
+| **Platform** | Windows 10 / 11, 64-bit |
+| **Calendar** | Classic Microsoft Outlook for Windows |
+| **Technology** | C# · .NET 10 · WPF · WinForms |
+| **Current version** | [0.10.9](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.9) |
+| **Project owner** | Jeff Amedegnato |
 
-## Was das Tool macht
+## What it does
 
-Der Assistent liest Termine aus dem Outlook-Standardkalender und löst vor Beginn eine Erinnerung aus. Bei aktiver Erinnerung wird der Bildschirm abgedunkelt und ein deutlich sichtbares Fenster mit Countdown eingeblendet. Das Alarmfenster kann auf allen angeschlossenen Monitoren erscheinen.
+The assistant reads appointments from the Outlook default calendar and triggers a reminder before a meeting starts. While a reminder is active, the desktop is dimmed and a prominent window with a countdown is displayed. The reminder window can appear on every connected monitor.
 
-### Funktionen
+### Features
 
-- **Kalenderüberwachung:** Termine aus dem Standardkalender des klassischen Outlook
-- **Flexible Vorlaufzeit:** 1, 2, 5, 10, 15 oder 30 Minuten
-- **Mehrmonitor-Alarm:** Abdunklung und Erinnerungsfenster auf allen angeschlossenen Bildschirmen
-- **Live-Countdown:** Restzeit und überfällige Termine auf einen Blick
-- **Direktaktionen:** Meeting-Link öffnen, später erinnern oder Termin erledigen
-- **Hintergrundbetrieb:** Optional im Windows-Infobereich weiterlaufen
-- **Bedienung:** Testalarm und Notausstieg über Strg + Shift + T
-- **Zustandserhalt:** Erledigte Termine und Snooze-Zeitpunkte bleiben nach einem Neustart gespeichert
-- **Diagnose:** Lokales, datensparsames Fehlerprotokoll ohne Kalenderbetreff, Textkörper oder Meeting-Links
+- **Calendar monitoring:** appointments from the classic Outlook default calendar
+- **Configurable lead time:** 1, 2, 5, 10, 15 or 30 minutes
+- **Multi-monitor reminder:** dimming and reminder windows on all connected displays
+- **Live countdown:** remaining time and overdue status at a glance
+- **Direct actions:** open the meeting link, snooze or dismiss the reminder
+- **Background operation:** optionally keep running in the Windows notification area
+- **Controls:** test reminder and emergency exit using Ctrl + Shift + T
+- **State persistence:** dismissed appointments and snooze times survive application restarts
+- **Diagnostics:** local, data-minimizing error log without calendar subjects, message bodies or meeting links
 
 ## Download
 
-Die zuletzt veröffentlichte Version ist **[0.10.9](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.9)** vom 4. Dezember 2026. Die beiden Windows-x64-Pakete stehen im [GitHub Release v0.10.9](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.9) bereit. Frühere Versionen findest du unter [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
+The latest published version is **[0.10.9](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.9)**, released on December 4, 2026. Both Windows x64 packages are available from [GitHub Release v0.10.9](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases/tag/v0.10.9). Earlier versions are listed under [Releases](https://github.com/jamedegnato-kostal/OutlookTerminAssistent/releases).
 
-Die Windows-x64-Einzeldateien werden mit ReadyToRun veröffentlicht. Das kann den JIT-Aufwand beim Start reduzieren; ein tatsächlicher Zeitgewinn muss auf dem Ziel-PC gemessen werden.
+The Windows x64 single-file packages are published with ReadyToRun enabled. This can reduce JIT work during startup; any actual improvement must be measured on the target PC.
 
-Die Pakete sind:
-
-| Paket | Voraussetzung |
+| Package | Requirement |
 |---|---|
-| **Self-contained** | Keine separate .NET-Installation erforderlich |
-| **Fast-Start** | .NET 10 Desktop Runtime für Windows x64 |
+| **Self-contained** | No separate .NET installation required |
+| **Fast-start** | .NET 10 Desktop Runtime for Windows x64 |
 
-## Schnellstart
+## Quick start
 
-1. Das **klassische Outlook für Windows** starten und warten, bis der Kalender geladen ist.
-2. Eine EXE-Datei aus dem aktuellen GitHub-Release herunterladen.
-3. Den Assistenten starten und zunächst **Testalarm** auslösen.
-4. Über **Jetzt aktualisieren** den Kalenderzugriff prüfen.
-5. Vorlaufzeit einstellen. Tray- und Autostart-Betrieb sind optional.
+1. Start **classic Outlook for Windows** and wait until the calendar has finished loading.
+2. Download one of the EXE files from the latest GitHub release.
+3. Start the assistant and run **Start test reminder** first.
+4. Select **Refresh now** to check calendar access.
+5. Set the reminder lead time. Background and Windows startup modes are optional.
 
-**Notausstieg:** Während eines aktiven Alarms Strg + Shift + T drücken. Der Notausstieg ist zusätzlich als kleine Textaktion im Alarmfenster verfügbar.
+**Emergency exit:** press Ctrl + Shift + T while a reminder is active. The reminder window also provides a small clickable emergency-exit link.
 
-## Voraussetzungen und Grenzen
+## Requirements and limitations
 
-- Windows 10 oder Windows 11 (64-Bit)
-- Klassisches Outlook für Windows, geöffnet und mit einem Profil angemeldet
-- Zugriff auf den Outlook-Standardkalender
+- Windows 10 or Windows 11 (64-bit)
+- Classic Outlook for Windows, running and signed in to a profile
+- Access to the Outlook default calendar
 
-Das **neue Outlook für Windows** und Outlook im Browser werden nicht unterstützt. Die Anwendung verwendet das Outlook-COM-Objektmodell und benötigt daher eine laufende klassische Outlook-Instanz.
+**New Outlook for Windows** and Outlook on the web are not supported. The application uses the Outlook COM object model and therefore requires a running classic Outlook instance.
 
-Die aktuelle Version enthält keinen Präsentationsschutz: Windows-Präsentationszustände, Vollbildanwendungen und Teams-Präsenz werden nicht erkannt. Erinnerungen werden auch während einer Präsentation normal ausgelöst.
+The current version does not include presentation protection: Windows presentation states, full-screen applications and Teams presence are not detected. Reminders are triggered normally during presentations.
 
-Die Mehrmonitor-Overlays decken den normalen Windows-Desktop ab. Sie sind keine UAC- oder Secure-Desktop-Sperre und umgehen keine geschützten Windows-Oberflächen.
+The multi-monitor overlays cover the normal Windows desktop. They are not a UAC or Secure Desktop lock and do not bypass protected Windows surfaces.
 
-## Oberfläche und Farbgestaltung
+## Interface and colors
 
-Die Benutzeroberfläche verwendet die abgestimmten Blau- und Grauabstufungen. Die Farbwerte sind zentral in der Anwendung definiert; die Entwicklung und Projektverantwortung liegen bei Jeff Amedegnato.
+The user interface uses the defined blue and gray shades. Color values are centralized in the application; development and project ownership remain with Jeff Amedegnato.
 
-| Farbton | HEX |
+| Color | HEX |
 |---|---|
-| Dunkelblau | #4b73a5 |
-| Mittelblau | #8cafd2 |
-| Hellblau | #d2e3eb |
-| Schwarz | #000000 |
-| Dunkelgrau | #828787 |
-| Mittelgrau | #c8cdcd |
-| Hellgrau | #ebeded |
+| Dark blue | #4b73a5 |
+| Medium blue | #8cafd2 |
+| Light blue | #d2e3eb |
+| Black | #000000 |
+| Dark gray | #828787 |
+| Medium gray | #c8cdcd |
+| Light gray | #ebeded |
 
-Weitere Details: [Visuelles Erscheinungsbild](docs/VISUAL_IDENTITY.md).
+See [Visual identity](docs/VISUAL_IDENTITY.md) for details.
 
-## Diagnoseprotokoll
+## Diagnostic log
 
-Kalender- und Anwendungsfehler werden lokal unter
+Calendar and application errors are logged locally at:
 
 `%LOCALAPPDATA%\OutlookTerminAssistent\logs\application.log`
 
-protokolliert. Das Protokoll enthält technische Fehlerkategorien und HRESULT-Werte, aber keine Terminbetreffzeilen, Nachrichtentexte oder Meeting-Links. Die Datei kann bei der Fehlersuche gezielt bereitgestellt werden.
+The log contains technical error categories and HRESULT values, but no appointment subjects, message bodies or meeting links. The file can be shared selectively when troubleshooting.
 
-## Dokumentation
+## Documentation
 
-| Dokument | Inhalt |
+| Document | Contents |
 |---|---|
-| [Roadmap](docs/ROADMAP.md) | Umgesetzte und geplante Arbeiten |
-| [Produktspezifikation](docs/PRODUCT_SPEC.md) | Funktionsumfang und Produktverhalten |
-| [Technisches Design](docs/TECHNICAL_DESIGN.md) | Architektur und technische Entscheidungen |
-| [Visuelles Erscheinungsbild](docs/VISUAL_IDENTITY.md) | Farbwerte, Kontrast und UI-Regeln |
-| [Performance & Hintergrundbetrieb](docs/PERFORMANCE_AND_BACKGROUND_MODE.md) | Tray-Modus und Performance |
-| [Release-Signierung](docs/RELEASE_SIGNING.md) | Code-Signing und Vertrauensmodell |
-| [Git-Commit-Signierung](docs/COMMIT_SIGNING.md) | Signierte Commits und GitHub-Verifizierung |
-| [Support](SUPPORT.md) | Hilfe und Fehlerbehebung |
-| [Sicherheit](SECURITY.md) | Sicherheitsmeldungen |
-| [Mitwirken](CONTRIBUTING.md) | Hinweise für Beiträge |
-| [Changelog](CHANGELOG.md) | Änderungen nach Version |
+| [Roadmap](docs/ROADMAP.md) | Completed and planned work |
+| [Product specification](docs/PRODUCT_SPEC.md) | Scope and expected product behavior |
+| [Technical design](docs/TECHNICAL_DESIGN.md) | Architecture and technical decisions |
+| [Visual identity](docs/VISUAL_IDENTITY.md) | Colors, contrast and interface rules |
+| [Performance and background mode](docs/PERFORMANCE_AND_BACKGROUND_MODE.md) | Tray mode and performance |
+| [Release signing](docs/RELEASE_SIGNING.md) | Code signing and trust model |
+| [Git commit signing](docs/COMMIT_SIGNING.md) | Signed commits and GitHub verification |
+| [Support](SUPPORT.md) | Help and troubleshooting |
+| [Security](SECURITY.md) | Security reporting |
+| [Contributing](CONTRIBUTING.md) | Contribution guidelines |
+| [Changelog](CHANGELOG.md) | Changes by version |
 
-## Lokal bauen und testen
+## Build and test locally
 
-Zum Kompilieren werden Windows und das **.NET 10 SDK** benötigt.
+Windows and the **.NET 10 SDK** are required.
 
 ```powershell
 dotnet restore OutlookTerminAssistent.sln
@@ -146,35 +144,35 @@ dotnet test tests/OutlookTerminAssistent.Tests/OutlookTerminAssistent.Tests.cspr
 dotnet publish src/OutlookTerminAssistent/OutlookTerminAssistent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-## Signatur und Sicherheit
+## Signature and security
 
-Die aktuellen CI-Build-Dateien werden mit einem selbstsignierten Code-Signing-Zertifikat mit dem Betreff **Jeff Amedegnato** signiert. Da keine öffentliche Zertifizierungsstelle diese Identität bestätigt, kann Windows weiterhin „Unbekannter Herausgeber“ oder eine SmartScreen-Warnung anzeigen. Das ist keine öffentliche Vertrauensbestätigung.
+Current CI build files are signed with a self-signed code-signing certificate whose subject is **Jeff Amedegnato**. Since no public certificate authority has verified this identity, Windows may still display “Unknown Publisher” or a SmartScreen warning. This is not a public trust assertion.
 
-Weitere Informationen: [Release-Signierung](docs/RELEASE_SIGNING.md).
+See [Release signing](docs/RELEASE_SIGNING.md) for details.
 
-## Git-Commits signieren
+## Sign Git commits
 
-Die Git-Commit-Signatur ist unabhängig von der Authenticode-Signatur der Windows-EXEs. Neue Projekt-Commits werden mit `git commit -S` signiert. Die Einrichtung für Windows und GitHub ist in der [Anleitung zur Commit-Signierung](docs/COMMIT_SIGNING.md) beschrieben.
+Git commit signing is independent of the Authenticode signature applied to the Windows EXE files. New project commits should be signed with `git commit -S`. The Windows and GitHub setup is described in the [commit signing guide](docs/COMMIT_SIGNING.md).
 
-## Fehlerbehebung
+## Troubleshooting
 
-| Problem | Prüfen |
+| Problem | Check |
 |---|---|
-| Kalenderzugriff nicht möglich | Klassisches Outlook geöffnet und Postfach vollständig geladen? |
-| Outlook wird nicht erkannt | Outlook und Assistent unter demselben Windows-Benutzer und mit derselben Berechtigungsstufe starten |
-| Kalenderfehler | Fehlertyp, Meldung, HRESULT und angezeigten Verbindungsschritt notieren |
-| Termin wird erneut erinnert | Prüfen, ob die Termininstanz nach einer Änderung eine neue Outlook-ID erhalten hat |
+| Calendar access unavailable | Is classic Outlook open and has the mailbox fully loaded? |
+| Outlook is not detected | Run Outlook and the assistant as the same Windows user and at the same privilege level |
+| Calendar error | Record the error type, message, HRESULT and displayed connection stage |
+| Appointment is reminded again | Check whether the appointment instance received a new Outlook ID after it was changed |
 
-Weitere Hinweise: [Support & Fehlerbehebung](SUPPORT.md).
+See [Support and troubleshooting](SUPPORT.md) for more guidance.
 
 ---
 
 <div align="center">
 
-**Outlook Termin Assistent**
+**Outlook Meeting Assistant**
 
-Eigenständige Entwicklung von **Jeff Amedegnato** · vorgesehen für den Einsatz bei **KOSTAL**
+Independent development by **Jeff Amedegnato** · intended for use at **KOSTAL**
 
 </div>
 
-> Hinweis: Dieses Repository dokumentiert ein eigenständiges, persönlich entwickeltes Werkzeug. KOSTAL-Farbwerte und die Wortmarke werden zur Kennzeichnung des vorgesehenen Einsatzkontexts verwendet. Das Projekt ist keine offizielle KOSTAL-Softwareveröffentlichung; eine Freigabe oder Unterstützung durch das Unternehmen wird nicht behauptet. Markenrechte verbleiben bei ihren jeweiligen Inhabern.
+> Note: This repository documents an independently developed personal tool. KOSTAL color values and the wordmark identify the intended usage context. This project is not an official KOSTAL software release, and no company approval or support is implied. Trademark rights remain with their respective owners.

@@ -1,33 +1,33 @@
-# Outlook Termin Assistent v0.10.9
+# Outlook Meeting Assistant v0.10.9
 
-## Sicherheit und Datenschutz
+## Security and privacy
 
-- Meeting-Link-Kandidaten werden als URI geparst und nur bei HTTPS, Standardport und passendem Anbieter-Host sowie URL-Pfad akzeptiert.
-- Teams-Links müssen exakt den Host `teams.microsoft.com` verwenden. Zoom- und Webex-Links dürfen die jeweilige Basisdomain oder eine echte Subdomain verwenden.
-- Anbieterähnliche Fremddomains, irreführende Subdomain-Konstruktionen, URI-Benutzerdaten, abweichende Ports und nicht unterstützte Pfade werden abgelehnt.
-- Fehlt Outlooks normale `EntryID`, wird die globale Outlook-Termin-ID zusammen mit der Startzeit als Identität verwendet. Fehlen beide IDs, wird der Eintrag übersprungen. Terminbetreffzeilen werden niemals als persistierbare Ersatz-ID verwendet.
+- Meeting-link candidates are parsed as URIs and accepted only when they use HTTPS, the standard port and an approved provider host and URL path.
+- Teams links must use exactly the host `teams.microsoft.com`. Zoom and Webex links may use the respective base domain or a genuine subdomain.
+- Look-alike external domains, misleading subdomain constructions, URI user information, non-standard ports and unsupported paths are rejected.
+- If Outlook's normal `EntryID` is missing, the global Outlook appointment ID and start time are used as the identity. If both IDs are missing, the item is skipped. Appointment subjects are never used as persistent fallback identifiers.
 
-## Robustheit
+## Robustness
 
-- Der Outlook-Enumerationscursor wird erst weitergeschaltet, nachdem das aktuelle COM-Objekt freigegeben wurde. Fehlende Terminidentitäten führen nicht mehr zu einer vorzeitigen Cursorbewegung innerhalb des `try`-Blocks.
-- Ein Regex-Match-Timeout bei der Meeting-Link-Erkennung wird abgefangen und als nicht erkannter Meeting-Link behandelt. Der Kalenderabruf wird nicht durch eine problematische Terminbeschreibung abgebrochen.
-- Die Link-Suche setzt nach einem abgelehnten Kandidaten fort, sodass ein späterer gültiger Teams-, Zoom- oder Webex-Link noch gefunden werden kann.
+- The Outlook enumeration cursor advances only after the current COM object has been released. Missing appointment identities no longer cause premature cursor movement inside the `try` block.
+- Regex match timeouts in meeting-link detection are caught and treated as an unrecognized meeting link. A problematic appointment description can no longer abort the calendar scan.
+- Link scanning continues after a rejected candidate, so a later valid Teams, Zoom or Webex link can still be found.
 
-## Tests und Repository
+## Tests and repository
 
-- Regressionstests decken unterstützte Provider-Hosts, Look-alike-Domains, ungültige URI-Varianten und einen gültigen Teams-Link nach einem abgelehnten Look-alike-Link ab.
-- Die datensparsame Outlook-Identitätsauflösung besitzt eigene Tests.
-- README, Roadmap, Changelog und technisches Design entsprechen dem Sicherheits- und Funktionsstand.
-- Commit-Signierung, Mitwirkungsregeln und Schutz lokaler Signaturdateien sind dokumentiert.
+- Regression tests cover supported provider hosts, look-alike domains, invalid URI variants and a valid Teams link after a rejected look-alike link.
+- Privacy-conscious Outlook identity resolution has dedicated tests.
+- README, roadmap, changelog and technical design now reflect the security and feature baseline.
+- Commit signing, contribution rules and protection of local signing material are documented.
 
-## Unverändert
+## Unchanged
 
-- Kalenderzugriff auf das klassische Outlook, Vorlaufzeit, Countdown, Testalarm, Snooze, Mehrmonitor-Erinnerung, Meeting-Link-Aktionen nach bewusstem Klick und Notausstieg.
-- Kein Präsentationsschutz, keine Microsoft-Graph-Anmeldung und keine Windows-/Vollbild-Erkennung.
+- Classic Outlook calendar access, lead time, countdown, test reminder, snooze, multi-monitor reminder, explicit-click meeting-link actions and emergency exit.
+- No presentation protection, Microsoft Graph sign-in or Windows/full-screen detection.
 
 ## Downloads
 
-- **Self-contained:** `OutlookTerminAssistent-0.10.9-win-x64-self-contained.exe` – benötigt keine separate .NET-Installation.
-- **Fast-Start:** `OutlookTerminAssistent-0.10.9-win-x64-fast-start-dotnet10.exe` – setzt die .NET 10 Desktop Runtime für Windows x64 voraus.
+- **Self-contained:** `OutlookTerminAssistent-0.10.9-win-x64-self-contained.exe` — no separate .NET installation required.
+- **Fast-start:** `OutlookTerminAssistent-0.10.9-win-x64-fast-start-dotnet10.exe` — requires the .NET 10 Desktop Runtime for Windows x64.
 
-Beide Windows-x64-Einzeldateien werden nach erfolgreichem Windows-Build und Testlauf automatisch an diesen GitHub-Release angehängt. Die CI erstellt und prüft die Authenticode-Signaturen.
+Both Windows x64 single-file packages are attached to the GitHub release automatically after a successful Windows build and test run. CI creates and verifies the Authenticode signatures.

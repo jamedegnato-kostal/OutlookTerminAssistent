@@ -1,19 +1,19 @@
-# UI-Vorschau
+# UI preview
 
-Die folgenden Abbildungen zeigen eine **statische Designvorschau** der Oberfläche des Outlook Termin Assistenten. Sie sind keine Bildschirmaufnahmen einer laufenden Anwendung.
+The images below show a **static design preview** of the Outlook Meeting Assistant interface. They are not screenshots of a running application.
 
 ## Dashboard
 
-![Dashboard-Vorschau des Outlook Termin Assistenten](assets/preview-dashboard.svg)
+![Outlook Meeting Assistant dashboard preview](assets/preview-dashboard.svg)
 
-Die Beispielwerte („Projektabstimmung“, Terminzeit und Countdown) dienen ausschließlich der Veranschaulichung. In der Anwendung werden die Inhalte aus dem Outlook-Standardkalender geladen. Die Erinnerungszeiteinstellung füllt die gesamte untere Kartenreihe; eine Präsentationsschutz-Karte ist nicht Bestandteil der aktuellen Version.
+Sample values (“Project sync”, meeting time and countdown) are for illustration only. In the application, content is loaded from the Outlook default calendar. The reminder lead-time setting fills the entire lower card row; a presentation-protection card is not part of the current version.
 
-## Meeting-Erinnerung
+## Meeting reminder
 
-![Vorschau des Mehrmonitor-Erinnerungsfensters](assets/preview-reminder.svg)
+![Multi-monitor reminder preview](assets/preview-reminder.svg)
 
-Die Vorschau zeigt die zentrale Erinnerungskarte mit Countdown, optionalem Beitrittslink, Snooze-Aktionen und Notausstieg. Im Betrieb wird die Karte auf den angeschlossenen Monitoren über dem abgedunkelten Desktop dargestellt.
+The preview shows the central reminder card with countdown, optional join link, snooze actions and emergency exit. At runtime, the card is displayed on connected monitors above the dimmed desktop.
 
-## Gestaltung
+## Design
 
-Die Vorschau verwendet die im Projekt dokumentierte KOSTAL-Blau- und Graupalette. Die offizielle KOSTAL-Wortmarke wird in Dashboard und Erinnerungsdialog ausschließlich auf weißem Hintergrund dargestellt. Die Farbwerte und Regeln stehen in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md).
+The preview uses the KOSTAL blue and gray palette documented in the project. The official KOSTAL wordmark is shown only on a white background in both dashboard and reminder dialog. Color values and rules are documented in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md).

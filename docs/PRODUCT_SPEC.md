@@ -1,94 +1,94 @@
-# Produktanforderungen
+# Product requirements
 
-## 1. Nutzerproblem
+## 1. User problem
 
-Die Standard-Erinnerung von Outlook kann übersehen werden, wenn sie hinter der gerade verwendeten Anwendung erscheint oder akustisch nicht ausreichend auffällt. Das führt dazu, dass Besprechungen zu spät oder gar nicht besucht werden.
+Outlook's standard reminder can be missed when it appears behind the application currently in use or is not sufficiently noticeable. As a result, users may join meetings late or miss them entirely.
 
-Der Terminassistent soll dieses Risiko reduzieren, indem er vorab erinnert und kurz vor Beginn aktiv Aufmerksamkeit anfordert.
+The assistant should reduce this risk by notifying users in advance and actively requesting attention shortly before a meeting starts.
 
-## 2. Zielplattform
+## 2. Target platform
 
-- Primär: Windows 10/11 und klassisches Outlook für Microsoft 365 (Desktop).
-- Der Zugriff auf Kalenderdaten muss mit dem tatsächlich angemeldeten Outlook-/Microsoft-365-Profil funktionieren.
-- Andere Outlook-Varianten werden erst nach separater Prüfung unterstützt.
+- Primary target: Windows 10/11 and classic Outlook for Microsoft 365 (desktop).
+- Calendar access must work with the actually signed-in Outlook/Microsoft 365 profile.
+- Other Outlook variants are supported only after separate validation.
 
-## 3. Muss-Anforderungen (MVP)
+## 3. Must-have requirements (MVP)
 
-### Kalender
-- Termine aus dem Standardkalender erkennen.
-- Neue, geänderte, abgesagte und gelöschte Termine korrekt verarbeiten.
-- Wiederkehrende Termine ohne Duplikate behandeln.
-- Ganztägige Termine standardmäßig nicht als Meeting-Alarm behandeln.
-- Lokale Zeit, Zeitzone und Sommerzeit korrekt berücksichtigen.
+### Calendar
+- Detect appointments in the default calendar.
+- Handle new, changed, cancelled and deleted appointments correctly.
+- Handle recurring appointments without duplicates.
+- Exclude all-day appointments from meeting reminders by default.
+- Respect local time, time zones and daylight-saving time.
 
-### Erinnerungs- und Alarm-Engine
-- Pro Termin mehrere Vorwarnzeiten unterstützen.
-- Alarmregeln zentral und nachvollziehbar konfigurieren.
-- Countdown bis zum Beginn und Anzeige der Überfälligkeit.
-- Snooze in Sekunden und Minuten.
-- Ein Termin darf nicht durch parallele Prüfungen mehrfach denselben Alarm erzeugen.
-- Nach Neustart oder Ruhezustand die nächste Erinnerung korrekt neu berechnen.
+### Reminder and alarm engine
+- Support multiple advance reminders per appointment.
+- Configure reminder rules centrally and transparently.
+- Display a countdown to the start time and an overdue state.
+- Support snooze in seconds and minutes.
+- Prevent parallel calendar checks from generating duplicate alarms for the same appointment.
+- Recalculate the next reminder correctly after restart or resume from sleep.
 
-### Aufmerksamkeit
-- Großes, gut sichtbares Erinnerungsfenster.
-- Optionaler Mehrbildschirm-Unterbrechungsmodus: auf jedem angeschlossenen Monitor ein randloses, abgedunkeltes Topmost-Vollbildfenster anzeigen; Countdown und Meeting-Aktionen synchron auf allen Displays darstellen.
-- Die Overlay-Fenster fangen normale Mausinteraktionen auf den abgedeckten Monitoren ab, sodass darunterliegende Anwendungen während des Alarms nicht angeklickt werden können.
-- Einen dezenten, kleinen Notausstieg als Textaktion und die globale Notfall-Tastenkombination Strg + Shift + T bereitstellen; die Tastenkombination nur während eines aktiven Alarms registrieren und nach dessen Ende freigeben. Der Notausstieg darf nicht durch normale Alarmaktionen blockiert werden.
-- Monitoränderungen (Anschluss, Trennung, Auflösungs-/DPI-Wechsel) während des Alarms erkennen und die Overlay-Fenster sicher neu anordnen.
-- Fenster als Topmost anzeigen und Vordergrundaktivierung anfordern.
-- Bei blockierter Fokusübernahme: Taskleistenblinken, wiederholbarer Ton und erneute Aktivierungsversuche.
-- Verhalten beim Verlust des Fokus und beim Minimieren explizit definieren.
-- Kein Versuch, den Windows Secure Desktop oder UAC nachzubilden oder zu umgehen.
+### Attention
+- Provide a large, clearly visible reminder window.
+- Optional multi-monitor interruption mode: display a borderless, dimmed, topmost full-screen window on every connected monitor; synchronize the countdown and meeting actions across all displays.
+- Overlay windows intercept normal mouse interaction on covered monitors so underlying applications cannot be clicked during the reminder.
+- Provide a subtle, small emergency-exit text action and the global emergency shortcut Ctrl + Shift + T. Register the shortcut only while a reminder is active and release it afterwards. Normal reminder actions must not block the emergency exit.
+- Detect monitor changes (connect/disconnect, resolution and DPI changes) during an alarm and safely reposition the overlays.
+- Display windows as topmost and request foreground activation.
+- If foreground activation is blocked, use taskbar flashing, a repeating sound and activation retries.
+- Define behavior when focus is lost or the window is minimized.
+- Never attempt to imitate or bypass Windows Secure Desktop or UAC.
 
-### Aktionen
-- Teilnehmen-Schaltfläche nur anzeigen, wenn ein unterstützter Meeting-Link erkannt wurde.
-- Meeting-Link nur nach bewusstem Klick öffnen.
-- Snooze, bewusstes Schließen und Öffnen des Outlook-Termins anbieten.
-- Keine Aktion allein durch versehentliches Drücken von Enter während des Tippens auslösen.
+### Actions
+- Show the Join button only when a supported meeting link is detected.
+- Open a meeting link only after an explicit click.
+- Offer snooze, deliberate dismissal and opening the Outlook appointment.
+- Do not trigger an action merely because Enter is pressed accidentally while typing.
 
-### Diagnose und Konfiguration
-- Testalarm aus den Einstellungen.
-- Diagnoseprotokoll ohne unnötige Kalender- oder Meeting-Inhalte.
-- Verständlicher Status, wenn Outlook/Kalenderverbindung nicht verfügbar ist.
-- Lautstärke, Alarmton, Wiederholung, Erinnerungsstufen und Fokusverhalten konfigurierbar.
+### Diagnostics and configuration
+- Provide a test reminder from the settings.
+- Keep diagnostic logs free of unnecessary calendar or meeting content.
+- Show a clear status when Outlook or the calendar connection is unavailable.
+- Make volume, reminder sound, repetition, reminder stages and focus behavior configurable.
 
-## 4. Qualitätsanforderungen
+## 4. Quality requirements
 
-- Stabiler Betrieb über einen normalen Arbeitstag.
-- Niedrige CPU- und Speicherauslastung im Leerlauf.
-- Keine dauerhafte Speicherung von OAuth-Tokens oder Kalenderdetails im Klartext.
-- Bedienbar mit Tastatur und Maus.
-- Unterstützung für mehrere Monitore und Windows-Anzeigeskalierung.
-- Fehler dürfen nicht zum Verlust von bereits geplanten Erinnerungen führen.
+- Stable operation throughout a normal workday.
+- Low CPU and memory usage while idle.
+- No persistent storage of OAuth tokens or plain-text calendar details.
+- Fully operable with keyboard and mouse.
+- Support multiple monitors and Windows display scaling.
+- Errors must not cause already scheduled reminders to be lost.
 
-## 5. Gewünschtes Eskalationsprofil (Startvorschlag)
+## 5. Proposed escalation profile (initial suggestion)
 
-Alle Werte müssen in den Einstellungen änderbar sein:
+All values must be configurable:
 
-| Zeitpunkt | Vorgeschlagene Reaktion |
+| Time | Proposed response |
 |---|---|
-| 5 Minuten vorher | Kleine Vorwarnung |
-| 1 Minute vorher | Großes Erinnerungsfenster |
-| 30 Sekunden vorher | Wiederholter Alarmton |
-| 10 Sekunden vorher | Deutlichere Alarmstufe |
-| Zum Beginn | Countdown auf „Jetzt“ und Alarm fortsetzen |
-| Nach Beginn | Überfällig anzeigen und in konfigurierbaren Abständen erneut erinnern |
+| 5 minutes before | Small advance notice |
+| 1 minute before | Large reminder window |
+| 30 seconds before | Repeating reminder sound |
+| 10 seconds before | Stronger reminder level |
+| At start | Countdown changes to “Now” and alarm continues |
+| After start | Show overdue state and remind again at configurable intervals |
 
-## 6. Nicht-Ziele
+## 6. Non-goals
 
-- Keine UAC-/Secure-Desktop-Imitation.
-- Kein Umgehen von Windows-Sicherheitsmechanismen oder Fokusregeln.
-- Keine globale Sperre von Betriebssystem-Shortcuts, Secure Desktop, Strg+Alt+Entf, Task-Manager oder Anmelde-/Sicherheitsbildschirmen.
-- Kein Versuch, andere Prozesse zu suspendieren, Eingabegeräte systemweit zu deaktivieren oder Hooks zur Unterdrückung von Notfall-Tastenkombinationen einzusetzen.
-- Kein Präsentationsschutz in der aktuellen Version: Windows-Präsentationszustände, Vollbildanwendungen und Teams-Präsenz werden nicht ausgewertet; Erinnerungen laufen normal weiter.
-- Kein automatischer Beitritt zu Meetings.
-- Kein Ersatz für Outlook-Kalender, E-Mail oder Teams.
-- Keine heimliche Aufzeichnung von Bildschirm, Tastatureingaben oder Audio.
+- No UAC or Secure Desktop imitation.
+- No bypassing Windows security mechanisms or focus rules.
+- No global blocking of operating-system shortcuts, Secure Desktop, Ctrl+Alt+Delete, Task Manager or sign-in/security screens.
+- No suspending other processes, disabling system-wide input devices or installing hooks to suppress emergency shortcuts.
+- No presentation protection in the current version: Windows presentation states, full-screen applications and Teams presence are not evaluated; reminders continue normally.
+- No automatic meeting join.
+- No replacement for Outlook calendar, email or Teams.
+- No covert recording of the screen, keyboard input or audio.
 
-## 7. Offene Produktentscheidungen
+## 7. Open product decisions
 
-- Soll der Mehrbildschirm-Unterbrechungsmodus standardmäßig aktiviert sein oder pro Terminprofil eingeschaltet werden?
-- Wie lange darf ein Alarm ohne Reaktion wiederholt werden?
-- Welche Aktion beendet eine Eskalation: Teilnehmen, Snooze oder explizites Bestätigen?
-- Wie sollen überlappende Besprechungen priorisiert werden?
-- Welche Ansagen und Töne sollen standardmäßig enthalten sein?
+- Should multi-monitor interruption mode be enabled by default or per appointment profile?
+- How long should an alarm repeat without a response?
+- Which action ends an escalation: join, snooze or explicit acknowledgement?
+- How should overlapping meetings be prioritized?
+- Which spoken prompts and sounds should be included by default?

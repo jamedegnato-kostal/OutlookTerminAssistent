@@ -22,10 +22,10 @@ public partial class MainWindow : Window
 
     // Countdown colors are immutable and reused instead of allocating two new
     // SolidColorBrush instances on every one-second dashboard refresh.
-    private static readonly SolidColorBrush CountdownNormalBrush = CreateFrozenBrush(75, 115, 165);
-    private static readonly SolidColorBrush CountdownOverdueBrush = CreateFrozenBrush(164, 86, 63);
-    private static readonly SolidColorBrush CountdownUnavailableBrush = CreateFrozenBrush(80, 92, 102);
-    private static readonly SolidColorBrush CountdownStateNormalBrush = CreateFrozenBrush(80, 92, 102);
+    private static readonly SolidColorBrush CountdownNormalBrush = CreateFrozenBrush(255, 255, 255);
+    private static readonly SolidColorBrush CountdownOverdueBrush = CreateFrozenBrush(255, 255, 255);
+    private static readonly SolidColorBrush CountdownUnavailableBrush = CreateFrozenBrush(255, 255, 255);
+    private static readonly SolidColorBrush CountdownStateNormalBrush = CreateFrozenBrush(255, 255, 255);
     private static readonly SolidColorBrush OutlookConnectedBrush = CreateFrozenBrush(75, 115, 165);
     private static readonly SolidColorBrush OutlookWarningBrush = CreateFrozenBrush(217, 153, 54);
     private static readonly SolidColorBrush OutlookErrorBrush = CreateFrozenBrush(198, 71, 71);
@@ -623,7 +623,8 @@ public partial class MainWindow : Window
 
     private bool UpdatePresentationProtectionState(DateTime now)
     {
-        var windowsStatus = PresentationProtectionService.Query();
+        var ownReminderOverlayVisible = _alarmActive && _overlays.IsVisible;
+        var windowsStatus = PresentationProtectionService.Query(ownReminderOverlayVisible);
         var windowsProtectionActive =
             _settings.PresentationProtectionEnabled && windowsStatus.IsProtected;
         var protectionActive = _manualPresentationProtectionActive || windowsProtectionActive;

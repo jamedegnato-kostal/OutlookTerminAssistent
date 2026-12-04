@@ -41,11 +41,24 @@ pub struct AssistantApp {
     overlay_viewports: Vec<egui::ViewportId>,
     alarm_sound: crate::alarm_sound::AlarmSound,
     last_focus_retry: Option<std::time::Instant>,
+    kostal_logo: egui::TextureHandle,
 }
 
 impl AssistantApp {
     pub fn new(creation_context: &eframe::CreationContext<'_>) -> Self {
         apply_theme(&creation_context.egui_ctx);
+        let logo_rgba = image::load_from_memory(include_bytes!("assets/kostal-logo.png"))
+            .expect("Embedded KOSTAL logo must be a valid PNG")
+            .to_rgba8();
+        let logo_size = [logo_rgba.width() as usize, logo_rgba.height() as usize];
+        let logo_image =
+            egui::ColorImage::from_rgba_unmultiplied(logo_size, logo_rgba.as_raw());
+        let kostal_logo = creation_context.egui_ctx.load_texture(
+            "kostal-logo",
+            logo_image,
+            egui::TextureOptions::LINEAR,
+        );
+
         let settings = SettingsStore::load();
         let worker = CalendarWorker::spawn();
         worker.refresh(&settings.dismissed_meeting_ids, None);
@@ -71,6 +84,7 @@ impl AssistantApp {
             overlay_viewports: Vec::new(),
             alarm_sound: crate::alarm_sound::AlarmSound::spawn(),
             last_focus_retry: None,
+            kostal_logo,
         }
     }
 
@@ -169,10 +183,7 @@ impl AssistantApp {
                         restore_window = true;
                     }
                 }
-                "exit-app" => {
-                    self.exit_requested = true;
-                    context.send_viewport_cmd(egui::ViewportCommand::Visible(false));
-                }
+                "exit-app" => self.request_exit(context),
                 _ => {}
             }
         }
@@ -188,6 +199,15 @@ impl AssistantApp {
             return;
         }
         context.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+    }
+
+    fn request_exit(&mut self, context: &egui::Context) {
+        self.exit_requested = true;
+        self.alarm_active = false;
+        self.alarm_meeting = None;
+        self.set_hotkey_active(false);
+        self.hide_alarm_viewports(context);
+        context.send_viewport_cmd(egui::ViewportCommand::Close);
     }
 
     fn save_settings(&mut self) {
@@ -523,39 +543,50 @@ impl eframe::App for AssistantApp {
                     .inner_margin(egui::Margin::same(24)),
             )
             .show(root, |ui| {
-                ui.horizontal(|ui| {
-                    ui.vertical(|ui| {
-                        ui.label(
-                            egui::RichText::new("OUTLOOK TERMIN ASSISTENT")
-                                .size(11.0)
-                                .strong()
-                                .color(branding::KOSTAL_BLUE),
-                        );
-                        ui.heading(
-                            egui::RichText::new("Besprechungen. Im Blick.")
-                                .size(28.0)
-                                .strong()
-                                .color(branding::BLACK),
-                        );
-                        ui.label(
-                            egui::RichText::new(
-                                "Ein verlässlicher Hinweis vor dem nächsten Termin.",
-                            )
-                            .size(13.0)
-                            .color(branding::GRAY_DARK),
-                        );
-                    });
+                egui::Frame::new()
+                    .fill(branding::WHITE)
+                    .inner_margin(egui::Margin::same(18))
+                    .corner_radius(egui::CornerRadius::same(8))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.add(
+                                egui::Image::new(&self.kostal_logo)
+                                    .fit_to_exact_size(egui::vec2(147.0, 32.0)),
+                            );
+                            ui.add_space(18.0);
+                            ui.vertical(|ui| {
+                                ui.label(
+                                    egui::RichText::new("OUTLOOK TERMIN ASSISTENT")
+                                        .size(11.0)
+                                        .strong()
+                                        .color(branding::KOSTAL_BLUE),
+                                );
+                                ui.heading(
+                                    egui::RichText::new("Besprechungen. Im Blick.")
+                                        .size(28.0)
+                                        .strong()
+                                        .color(branding::BLACK),
+                                );
+                                ui.label(
+                                    egui::RichText::new(
+                                        "Ein verlässlicher Hinweis vor dem nächsten Termin.",
+                                    )
+                                    .size(13.0)
+                                    .color(branding::GRAY_DARK),
+                                );
+                            });
 
-                    ui.with_layout(
-                        egui::Layout::right_to_left(egui::Align::Center),
-                        |ui| {
-                            if ui.button("Jetzt aktualisieren").clicked() {
-                                self.refresh_calendar();
-                            }
-                            ui.colored_label(branding::KOSTAL_BLUE, "RUST · BETA");
-                        },
-                    );
-                });
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui.button("Jetzt aktualisieren").clicked() {
+                                        self.refresh_calendar();
+                                    }
+                                    ui.colored_label(branding::KOSTAL_BLUE, "RUST · BETA");
+                                },
+                            );
+                        });
+                    });
 
                 ui.add_space(18.0);
                 ui.horizontal(|ui| {
@@ -692,8 +723,7 @@ impl eframe::App for AssistantApp {
                                 self.hide_to_tray(&context);
                             }
                             if ui.button("Beenden").clicked() {
-                                self.exit_requested = true;
-                                context.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+                                self.request_exit(&context);
                             }
                         });
 

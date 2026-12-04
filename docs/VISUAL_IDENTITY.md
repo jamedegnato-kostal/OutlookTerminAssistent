@@ -6,6 +6,8 @@ Die Anwendung nutzt die vorgegebenen KOSTAL-Blau- und Grauabstufungen als konsis
 
 Die Oberfläche ist eine native Windows-Desktop-Anwendung und folgt einer ruhigen, sachlichen Informationshierarchie:
 
+Die Gestaltung nutzt eine klare Zweiteilung: eine helle, informationsorientierte Terminfläche und ein dunkelblaues Countdown-Panel als primären visuellen Fokus. Der Countdown bleibt auch bei Statuswechseln kontraststark; Aktionen folgen einer eindeutigen Primär-/Sekundärhierarchie. Der Alarmdialog verwendet denselben Kontrastaufbau.
+
 - Klare, helle Flächen statt transparenter Glas- oder Frost-Effekte.
 - Keine dekorativen Hintergrundverläufe oder großflächigen Schatten.
 - Karten mit feinen Konturen und moderaten Radien (etwa 8–12 px).
